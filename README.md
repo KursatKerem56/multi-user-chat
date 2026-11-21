@@ -2,7 +2,7 @@
 
 Computer Networks course project 4: a multi-user chat over TCP with rooms, private messages and a custom application-level protocol, written in Node.js.
 
-> **Status: work in progress.** Sections marked _TBD_ are filled in as the features they describe are merged (tracking issue #30). The protocol itself is specified in `docs/PROTOCOL.md` (issue #3).
+> **Status: work in progress.** Sections marked _TBD_ are filled in as the features they describe are merged (tracking issue #30). The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Contents
 
@@ -59,7 +59,7 @@ npm run server
 npm run server -- --host 127.0.0.1 --port 6000
 ```
 
-Stop the server with `Ctrl+C`. _TBD (#12, #16): connected clients are notified when the server shuts down._
+Stop the server with `Ctrl+C`. _TBD (#6, #16): connected clients are notified when the server shuts down._
 
 ## Starting the client
 
@@ -148,7 +148,7 @@ _TBD (#28): results and notes from our multi-machine runs._
 - **Windows:** the first time Node listens, Windows Defender Firewall asks whether to allow it. Tick **Private networks**. To add a rule by hand, run this in an administrator PowerShell:
   `New-NetFirewallRule -DisplayName "multi-user-chat 5050" -Direction Inbound -Protocol TCP -LocalPort 5050 -Action Allow`
 - **macOS:** if the application firewall is on, allow incoming connections for `node` when prompted (System Settings → Network → Firewall → Options).
-- **Linux:** with `ufw`, run `sudo ufw allow 5050/tcp`. With `firewalld`, run `sudo firewall-cmd --add-port=5050/tcp`.
+- **Linux:** with `ufw`, run `sudo ufw allow 5050/tcp`. With `firewalld`, run `sudo firewall-cmd --permanent --add-port=5050/tcp && sudo firewall-cmd --reload`. Without `--permanent`, the rule is lost at the next reload or reboot.
 
 If the network itself blocks traffic, run the server and all clients on one machine (`--host 127.0.0.1`) or in VMs on a host-only network.
 
