@@ -4,7 +4,7 @@ Issue #26. Required scenario from the assignment: _"Error conditions: disconnect
 
 For every case we record the **initial conditions, steps, expected result and observed result**, as the assignment requires. Screenshots and logs go in this folder and are named after the case ID (see [Evidence files](#evidence-files)).
 
-> **Status: plan.** The cases below are ready to run once the client (#14–#16), the server (#6–#12) and the malformed-frame tool (#20) are merged. Error codes and message wording must be checked against `docs/PROTOCOL.md` (#3) before the run, and the "Observed" fields are filled in during the run.
+> **Status: plan.** The cases below are ready to run once the client (#14–#16), the server (#6–#12) and the malformed-frame tool (#20) are merged. Error codes and limits are taken from `docs/PROTOCOL.md` as proposed in PR #47 (#3); re-check them if the spec changes before the run. The "Observed" fields are filled in during the run.
 
 Related scenarios run by teammates, not repeated here: existing username (#24), sudden termination of a client (#25), dead-connection detection (#17).
 
@@ -24,6 +24,8 @@ Related scenarios run by teammates, not repeated here: existing username (#24), 
 | E10 | Private message to an unknown user    | Invalid commands    | –      |
 | E11 | Leave a room you are not in           | Invalid commands    | –      |
 | E12 | Chat commands before registration     | Invalid commands    | –      |
+| E13 | Message longer than the frame limit   | Invalid commands    | –      |
+| E14 | Connection that never registers       | Registration        | –      |
 
 Result is `PASS`, `FAIL` (link the bug issue) or `–` (not run yet).
 
@@ -88,8 +90,16 @@ Run the client with `node client/index.js …` rather than `npm run client` for 
 ### E5: Invalid username
 
 - **Initial conditions:** server running.
-- **Steps:** start a client without `--username`. At the prompt, enter in turn: an empty name, a name with spaces (`a b`), a name longer than the protocol's limit, and a name with characters the protocol forbids. Then enter a valid name.
-- **Expected:** for each invalid name the server answers `INVALID_USERNAME`, and the client shows the reason and asks again without disconnecting. The valid name is accepted.
+- **Steps:** start a client without `--username`. Usernames must match `^[A-Za-z0-9_-]{1,20}$`. At the prompt, enter in turn:
+  - an empty name
+  - `a b` (space)
+  - `abcdefghijklmnopqrstu` (21 characters)
+  - `ali$ce` (forbidden character)
+  - `ömer` (non-ASCII)
+
+  Then enter `alice_01`.
+
+- **Expected:** for each invalid name the client shows the reason (`INVALID_USERNAME`) and asks again on the same connection. The client may reject a name locally before sending it, and the server log shows whether the request was sent. `alice_01` is accepted.
 - **Observed:**
 - **Evidence:** `E05-invalid-username.png`
 
@@ -99,7 +109,7 @@ Run the client with `node client/index.js …` rather than `npm run client` for 
 
 - **Initial conditions:** server running; three clients registered (alice, bob, carol); alice and bob in room `general`; carol idle.
 - **Steps:** press `Ctrl+C` in the server terminal. Note the time. Check every client and its exit code.
-- **Expected:** every client prints the server's shutdown notice (if the protocol sends one) or a clear "connection lost" message within a few seconds, then exits on its own. No client hangs or needs a second `Ctrl+C`. The server log shows a clean shutdown.
+- **Expected:** the server sends a `shutdown` event to every client. Each client prints the shutdown notice with its reason within a few seconds, then exits on its own. No client hangs or needs a second `Ctrl+C`. The server log shows a clean shutdown.
 - **Observed:** (record how many seconds each client took)
 - **Evidence:** `E06-server-stopped.png`, `E06-server.log`
 
@@ -120,19 +130,25 @@ Run the client with `node client/index.js …` rather than `npm run client` for 
 
 ### E8: Malformed and corrupted frames
 
-Uses the raw-frame tool from #20. The exact list of frames comes from #20 and `docs/PROTOCOL.md`; at a minimum it should cover:
+Uses the raw-frame tool from #20. A frame is a 4-byte big-endian length followed by a UTF-8 JSON payload of 1 to 65 536 bytes. Framing errors close the connection; payload and request errors keep it open (PROTOCOL.md §6.1).
 
-| Sub-case | Frame sent                                                                              |
-| -------- | --------------------------------------------------------------------------------------- |
-| E8a      | Random bytes that are not a valid frame                                                 |
-| E8b      | A length header larger than the protocol's maximum frame size                           |
-| E8c      | A truncated frame (header promises more bytes than are sent), then the socket is closed |
-| E8d      | A complete frame whose payload is not valid (bad encoding or syntax)                    |
-| E8e      | A valid frame with an unknown message type                                              |
+E8a–E8c each use a fresh connection. E8d–E8i are sent in order on **one** connection, to show that it stays open and in sync after each error.
 
-- **Initial conditions:** server running; two normal clients (alice, bob) registered and chatting in `general`.
+| Sub-case | Frame sent                                                                | Expected reply                                     | Connection   |
+| -------- | ------------------------------------------------------------------------- | -------------------------------------------------- | ------------ |
+| E8a      | Length header `00 00 00 00` (zero length)                                 | `error` `FRAME_TOO_LARGE`, `id: null`              | closed       |
+| E8b      | Length header `00 10 00 00` (1 MiB), with no payload                      | `error` `FRAME_TOO_LARGE`, `id: null`              | closed       |
+| E8c      | Header for 100 bytes, then only 10 bytes, then the tool closes the socket | none: the partial frame is discarded               | closed by us |
+| E8d      | Valid header, payload `{"type":"register",` (invalid JSON)                | `error` `MALFORMED`                                | stays open   |
+| E8e      | Valid header, payload bytes `ff fe fd` (invalid UTF-8)                    | `error` `MALFORMED`                                | stays open   |
+| E8f      | Valid header, payload `[1,2,3]` (JSON but not an object)                  | `error` `MALFORMED`                                | stays open   |
+| E8g      | Valid frame `{"type":"dance"}`                                            | `error` `UNKNOWN_TYPE`                             | stays open   |
+| E8h      | A valid `register` frame                                                  | `ok`: the stream is still in sync after the errors | stays open   |
+| E8i      | `{"type":"join"}` (missing `room`)                                        | `error` `BAD_REQUEST`                              | stays open   |
+
+- **Initial conditions:** server running; two normal clients (alice, bob) registered and in room `general`.
 - **Steps:** send each sub-case from the raw-frame tool. After each one, have alice send a message to `general`.
-- **Expected:** for each sub-case the server either answers with a protocol error or closes only the offending connection, and logs what happened. It never crashes, never hangs, and does not affect other clients: bob still receives alice's message. Memory use does not grow for E8b (the server does not try to allocate the claimed size).
+- **Expected:** each sub-case gets the reply in the table, and the server logs it. The server never crashes or hangs, and other clients are not affected: bob still receives alice's message after every sub-case. For E8b the server's memory use does not grow, because it rejects the frame from its header alone.
 - **Observed:** (one line per sub-case)
 - **Evidence:** `E08-malformed-frames.png`, `E08-server.log`, and the raw-frame tool output
 
@@ -150,15 +166,16 @@ Uses the raw-frame tool from #20. The exact list of frames comes from #20 and `d
 
 - **Initial conditions:** alice registered; no user called `nobody`.
 - **Steps:** in alice's client, type `/msg nobody hello`.
-- **Expected:** the server answers with an error (for example a "user not found" code) and the client shows it. alice stays connected.
+- **Steps (continued):** type `/msg alice hi` (to yourself).
+- **Expected:** the first is rejected with `NO_SUCH_USER`, the second with `INVALID_TARGET`. The client shows both errors, and alice stays connected.
 - **Observed:**
-- **Evidence:** `E10-pm-unknown-user.png`
+- **Evidence:** `E10-pm-errors.png`
 
 ### E11: Leave a room you are not in
 
-- **Initial conditions:** alice registered and in no rooms.
-- **Steps:** type `/leave general`, then `/leave no-such-room`.
-- **Expected:** for each, the server answers with an error (not a member / no such room) and the client shows it. alice stays connected.
+- **Initial conditions:** alice and bob registered; bob is in `general`; alice is in no rooms.
+- **Steps:** in alice's client, type `/leave general` (a room that exists), then `/leave nowhere` (a room that does not exist), then `/who nowhere`.
+- **Expected:** both `/leave` commands are rejected with `NOT_IN_ROOM`. `/who nowhere` is rejected with `NO_SUCH_ROOM`. bob gets no `left` notice, and alice stays connected.
 - **Observed:**
 - **Evidence:** `E11-leave-not-member.png`
 
@@ -168,9 +185,25 @@ The normal client registers before it lets the user type commands, so this case 
 
 - **Initial conditions:** server running.
 - **Steps:** open a connection with the raw-frame tool and, without registering, send valid frames for: join a room, send a room message, send a private message, list users.
-- **Expected:** the server rejects each request with a "not registered" error (or closes the connection, as `docs/PROTOCOL.md` specifies) and does not deliver any message to other clients.
+- **Expected:** each request is rejected with `NOT_REGISTERED` and the connection stays open. No message reaches other clients. A `ping` on the same connection still gets `pong`.
 - **Observed:**
 - **Evidence:** `E12-before-registration.png`, raw-frame tool output
+
+### E13: Message longer than the frame limit
+
+- **Initial conditions:** alice and bob registered and in `general`.
+- **Steps:** in alice's client, paste a message of about 70 KB, which is over the 64 KiB frame limit. Then send a normal message.
+- **Expected:** the client refuses to send it and explains that it is too long, instead of sending a frame the server would reject and losing the connection. The client stays connected, and the normal message is delivered to bob.
+- **Observed:**
+- **Evidence:** `E13-message-too-long.png`
+
+### E14: Connection that never registers
+
+- **Initial conditions:** server running.
+- **Steps:** open a connection with the raw-frame tool (or `nc <host> 5050`) and send nothing. Time how long the connection stays open.
+- **Expected:** the server sends `welcome` immediately, and closes the connection after `REGISTER_TIMEOUT` (30 s). The server log records the timeout.
+- **Observed:** (record the time until close)
+- **Evidence:** `E14-register-timeout.png`, `E14-server.log`
 
 ## Evidence files
 
