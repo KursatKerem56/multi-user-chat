@@ -39,9 +39,4 @@ test('server rejects an invalid port', () => {
   );
 });
 
-test('client entry point starts', () => {
-  const out = execFileSync(process.execPath, [entry('../client/index.js'), '--host', '10.0.0.5'], {
-    encoding: 'utf8',
-  });
-  assert.match(out, /10\.0\.0\.5:5050/);
-});
+// The client's command line is tested in client.test.js.

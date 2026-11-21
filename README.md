@@ -44,10 +44,12 @@ npm run server -- [options]
 node server/index.js [options]
 ```
 
-| Option          | Default   | Description                                                                    |
-| --------------- | --------- | ------------------------------------------------------------------------------ |
-| `--host <addr>` | `0.0.0.0` | Interface to listen on. `0.0.0.0` accepts connections from other machines too. |
-| `--port <n>`    | `5050`    | TCP port to listen on.                                                         |
+| Option              | Default   | Description                                                                    |
+| ------------------- | --------- | ------------------------------------------------------------------------------ |
+| `--host <addr>`     | `0.0.0.0` | Interface to listen on. `0.0.0.0` accepts connections from other machines too. |
+| `--port <n>`        | `5050`    | TCP port to listen on. `0` picks a free port.                                  |
+| `--max-clients <n>` | `100`     | Connections accepted at once. Further clients are refused with `SERVER_FULL`.  |
+| `--help`            |           | Show the options and exit.                                                     |
 
 Examples:
 
@@ -59,7 +61,7 @@ npm run server
 npm run server -- --host 127.0.0.1 --port 6000
 ```
 
-Stop the server with `Ctrl+C`. _TBD (#6, #16): connected clients are notified when the server shuts down._
+Stop the server with `Ctrl+C`. It sends a `shutdown` notice to every connected client and closes their connections, forcing any that are still open after 2 s. Each client prints the notice and exits.
 
 ## Starting the client
 
@@ -69,23 +71,42 @@ npm run client -- [options]
 node client/index.js [options]
 ```
 
-| Option              | Default     | Description                                                       |
-| ------------------- | ----------- | ----------------------------------------------------------------- |
-| `--host <addr>`     | `127.0.0.1` | Server hostname or IP address.                                    |
-| `--port <n>`        | `5050`      | Server TCP port.                                                  |
-| `--username <name>` | _(prompt)_  | _TBD (#14)._ Username to register; the client asks if left empty. |
+| Option              | Default     | Description                                                              |
+| ------------------- | ----------- | ------------------------------------------------------------------------ |
+| `--host <addr>`     | `127.0.0.1` | Server hostname or IP address.                                           |
+| `--port <n>`        | `5050`      | Server TCP port.                                                         |
+| `--username <name>` | _(prompt)_  | Username to register. The client asks for one if it is missing or taken. |
+| `--help`            |             | Show the options and exit.                                               |
 
 Examples:
 
 ```sh
-# Server on the same machine
+# Server on the same machine; the client asks for a username
 npm run client
 
 # Server on another machine in the LAN
-npm run client -- --host 192.168.1.20 --port 5050
+npm run client -- --host 192.168.1.20 --port 5050 --username alice
 ```
 
-_TBD (#14):_ if the server cannot be reached (not running, wrong port, unknown host), the client prints the reason and exits with a non-zero exit code.
+Usernames are 1–20 letters, digits, `_` or `-`, and are not case-sensitive (`Alice` and `alice` are the same user). If the name is invalid or already taken, the client says why and asks again on the same connection.
+
+If the server cannot be reached, the client prints one line saying why, and exits with code 1:
+
+| Situation                             | Message (abridged)                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| Server not running, or wrong port     | `connection refused (is the server running, and is the port right?)`               |
+| Host name does not exist              | `unknown host "…" (check the spelling or use an IP address)`                       |
+| No answer within 5 s                  | `timed out after 5 s (host unreachable, or a firewall is dropping the connection)` |
+| Server at its `--max-clients` limit   | `refused the connection: the server is full`                                       |
+| Something else listening on that port | `no chat server answered within 5 s (is this the right port?)`                     |
+
+Exit codes: `0` left normally (`/quit`, `Ctrl+C` or end of input), `1` could not connect or lost the connection, `2` invalid options.
+
+The client also reads from a pipe, which is handy for scripted tests:
+
+```sh
+printf '/quit\n' | node client/index.js --username alice
+```
 
 ### Chat commands
 
