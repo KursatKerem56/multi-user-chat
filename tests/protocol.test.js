@@ -18,6 +18,14 @@ test('every error code is documented in PROTOCOL.md', () => {
   }
 });
 
+test('every request error has a place in the order of checks (section 6.3)', () => {
+  const section = spec.split('### 6.3 Order of checks')[1].split('\n## ')[0];
+  for (const code of Object.values(ErrorCode)) {
+    if (code === ErrorCode.SERVER_FULL) continue; // sent on accept, not in reply to a request
+    assert.ok(section.includes(`\`${code}\``), `${code} missing from section 6.3`);
+  }
+});
+
 test('every request type is documented in PROTOCOL.md', () => {
   for (const type of Object.values(Request)) {
     assert.ok(spec.includes(`| \`${type}\``), `${type} missing from the request table`);

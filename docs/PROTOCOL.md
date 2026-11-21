@@ -142,7 +142,7 @@ A misbehaving client therefore never affects other clients, and the server never
 | `MALFORMED`          | payload | Payload is not valid UTF-8, not valid JSON, not an object, or has no string `type`. |
 | `UNKNOWN_TYPE`       | request | `type` is not a request type from section 4.                                        |
 | `BAD_REQUEST`        | request | A required field is missing or has the wrong type.                                  |
-| `NOT_REGISTERED`     | request | Request other than `register`/`ping`/`quit` sent before registering.                |
+| `NOT_REGISTERED`     | request | Known request other than `register`/`ping`/`quit` sent before registering.          |
 | `ALREADY_REGISTERED` | request | `register` sent on a connection that already has a username.                        |
 | `INVALID_USERNAME`   | request | Username breaks the rules in section 7.                                             |
 | `USERNAME_TAKEN`     | request | Another connected user already has this username (case-insensitive).                |
@@ -154,6 +154,32 @@ A misbehaving client therefore never affects other clients, and the server never
 | `NO_SUCH_USER`       | request | `pm` to a username that is not online.                                              |
 | `INVALID_TARGET`     | request | `pm` to yourself.                                                                   |
 | `EMPTY_MESSAGE`      | request | `text` is empty or only whitespace.                                                 |
+
+### 6.3 Order of checks
+
+A request can break several rules at once (for example an unknown `type` sent before registering). The server checks in this fixed order and replies with **only the first error it finds**, so every request has exactly one well-defined reply:
+
+1. **Framing:** length prefix is 0 or larger than `MAX_FRAME_SIZE` → `FRAME_TOO_LARGE`, connection closed. Checked by the decoder before the payload is read.
+2. **Payload:** not valid UTF-8, not valid JSON, not an object, or no string `type` → `MALFORMED`.
+3. **Type:** `type` is not one of the requests in section 4 → `UNKNOWN_TYPE`.
+4. **Session state** (section 8): a known request other than `register`/`ping`/`quit` before registering → `NOT_REGISTERED`; `register` after registering → `ALREADY_REGISTERED`.
+5. **Fields:** a required field is missing or has the wrong JSON type, or `id` is present but not a non-negative integer → `BAD_REQUEST`.
+6. **Field values:** `INVALID_USERNAME`, `INVALID_ROOM`, `EMPTY_MESSAGE`. These only look at the request itself.
+7. **Server state:** `USERNAME_TAKEN`, `ALREADY_IN_ROOM`, `NOT_IN_ROOM`, `ROOM_LIMIT`, `NO_SUCH_ROOM`, `NO_SUCH_USER`, `INVALID_TARGET`. These depend on users and rooms at that moment.
+
+Examples:
+
+| Request                                   | Sent when          | Reply            | Decided at step |
+| ----------------------------------------- | ------------------ | ---------------- | --------------- |
+| `{"type":"dance"}`                        | before registering | `UNKNOWN_TYPE`   | 3               |
+| `{"type":"join"}`                         | before registering | `NOT_REGISTERED` | 4               |
+| `{"type":"join"}`                         | after registering  | `BAD_REQUEST`    | 5               |
+| `{"type":"say","room":"a b","text":" "}`  | after registering  | `INVALID_ROOM`   | 6               |
+| `{"type":"say","room":"lab","text":" "}`  | not a member       | `EMPTY_MESSAGE`  | 6               |
+| `{"type":"say","room":"lab","text":"hi"}` | not a member       | `NOT_IN_ROOM`    | 7               |
+| `{"type":"register","username":"ALICE"}`  | `alice` is online  | `USERNAME_TAKEN` | 7               |
+
+If the request has a usable `id`, the error reply carries it; if the payload could not be parsed (step 2) or `id` itself is invalid (step 5), the reply has `"id": null`.
 
 ## 7. Names
 
@@ -182,6 +208,8 @@ stateDiagram-v2
 | `Connected`  | `register`, `ping`, `quit`   | `error` `NOT_REGISTERED`          |
 | `Registered` | everything except `register` | `register` → `ALREADY_REGISTERED` |
 | `Closed`     | –                            | –                                 |
+
+"Anything else" means any other request type from section 4. A frame that is malformed or has an unknown `type` gets `MALFORMED` or `UNKNOWN_TYPE` in every state, because those checks come first (section 6.3).
 
 A client that does not register within `REGISTER_TIMEOUT = 30 s` is disconnected, so idle half-open connections cannot hold server resources forever.
 
