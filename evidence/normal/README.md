@@ -4,7 +4,7 @@ Issue #21. Required scenario from the assignment: _"Normal operation: correct fu
 
 For every step we record the **initial conditions, steps, expected result and observed result**, as the assignment requires. Screenshots and logs go in this folder and are named after the step ID (see [Evidence files](#evidence-files)).
 
-> **Status: plan.** The steps below are ready to run once the server (#6–#12) and client (#14, #15) are merged. Expected behaviour follows `docs/PROTOCOL.md` as proposed in PR #47 (#3); re-check it if the spec changes before the run. The "Observed" fields are filled in during the run.
+> **Status: plan.** The steps below are ready to run once the server (#6–#12) and client (#14, #15) are merged. Expected behaviour follows [`docs/PROTOCOL.md`](../../docs/PROTOCOL.md) and [`docs/DESIGN.md`](../../docs/DESIGN.md). The "Observed" fields are filled in during the run.
 
 ## Results summary
 
@@ -45,15 +45,17 @@ Six terminals: one for the server and one per user. On one machine use `127.0.0.
 
 ```sh
 # Terminal 0: server, logging to a file for evidence
-npm run server -- --port 5050 2>&1 | tee evidence/normal/server.log
+node server/index.js --port 5050 2>&1 | tee evidence/normal/server.log
 
 # Terminals 1–5: one client each
-npm run client -- --host 127.0.0.1 --port 5050 --username alice
-npm run client -- --host 127.0.0.1 --port 5050 --username bob
-npm run client -- --host 127.0.0.1 --port 5050 --username carol
-npm run client -- --host 127.0.0.1 --port 5050 --username dave
-npm run client -- --host 127.0.0.1 --port 5050 --username eve
+node client/index.js --host 127.0.0.1 --port 5050 --username alice
+node client/index.js --host 127.0.0.1 --port 5050 --username bob
+node client/index.js --host 127.0.0.1 --port 5050 --username carol
+node client/index.js --host 127.0.0.1 --port 5050 --username dave
+node client/index.js --host 127.0.0.1 --port 5050 --username eve
 ```
+
+The commands run `node` directly rather than `npm run …`, so npm's own `npm notice …` lines do not end up in the evidence log. Once #13 adds a log-file option for the server, use that instead of `tee`.
 
 On Windows PowerShell, replace `| tee …` with `| Tee-Object -FilePath evidence/normal/server.log`.
 
