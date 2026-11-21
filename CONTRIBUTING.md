@@ -41,8 +41,9 @@ npm run client -- --host 127.0.0.1 --port 5050
    `#7: reject duplicate usernames`.
 4. **Before pushing**, run `npm run check` (lint + format check + tests) and make sure it passes.
 5. **Open a pull request** into `main`. Put `Closes #<issue>` in the description so the issue closes on merge, and describe how you tested the change.
-6. **At least one teammate reviews** the PR before it is merged. The author merges after approval.
-7. Never push directly to `main`.
+6. **CI must pass.** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `npm ci`, lint, the format check and the tests on Node 22 and 24 for every PR and every push to `main`. If it fails, open the run from the PR's "Checks" tab, fix it locally with `npm run check`, and push again.
+7. **At least one teammate reviews** the PR before it is merged. The author merges after approval.
+8. Never push directly to `main`. Branch protection enforces steps 6 and 7.
 
 ## Code style
 
