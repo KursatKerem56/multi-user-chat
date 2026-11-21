@@ -4,7 +4,7 @@ Issue #26. Required scenario from the assignment: _"Error conditions: disconnect
 
 For every case we record the **initial conditions, steps, expected result and observed result**, as the assignment requires. Screenshots and logs go in this folder and are named after the case ID (see [Evidence files](#evidence-files)).
 
-> **Status: plan.** The cases below are ready to run once the client (#14–#16), the server (#6–#12) and the malformed-frame tool (#20) are merged. Error codes and limits are taken from `docs/PROTOCOL.md` as proposed in PR #47 (#3); re-check them if the spec changes before the run. The "Observed" fields are filled in during the run.
+> **Status: plan.** The cases below are ready to run once the client (#14–#16), the server (#6–#12) and the malformed-frame tool (#20) are merged. Error codes and limits are taken from [`docs/PROTOCOL.md`](../../docs/PROTOCOL.md) and [`docs/DESIGN.md`](../../docs/DESIGN.md). The "Observed" fields are filled in during the run.
 
 Related scenarios run by teammates, not repeated here: existing username (#24), sudden termination of a client (#25), dead-connection detection (#17).
 
@@ -81,7 +81,7 @@ Run the client with `node client/index.js …` rather than `npm run client` for 
 
 - **Initial conditions:** none. `10.255.255.1` is an address that normally drops packets, so the TCP handshake never completes.
 - **Steps:** `node client/index.js --host 10.255.255.1 --port 5050`, time how long it takes, then check the exit code.
-- **Expected:** after the client's connect timeout (a few seconds, not the OS default of a minute or more), a clear "timed out" message, exit code non-zero.
+- **Expected:** after the client's 5-second connect timeout (specified in #14), not the OS default of a minute or more, the client prints a clear "timed out" message and exits with a non-zero code.
 - **Observed:** (record the time taken)
 - **Evidence:** `E04-timeout.png`
 
@@ -134,6 +134,8 @@ Uses the raw-frame tool from #20. A frame is a 4-byte big-endian length followed
 
 E8a–E8c each use a fresh connection. E8d–E8i are sent in order on **one** connection, to show that it stays open and in sync after each error.
 
+E8d–E8g are sent before registering. They still get `MALFORMED` or `UNKNOWN_TYPE`, not `NOT_REGISTERED`, because the server checks the payload and the type before the session state (order of checks, PROTOCOL.md §6.3).
+
 | Sub-case | Frame sent                                                                | Expected reply                                     | Connection   |
 | -------- | ------------------------------------------------------------------------- | -------------------------------------------------- | ------------ |
 | E8a      | Length header `00 00 00 00` (zero length)                                 | `error` `FRAME_TOO_LARGE`, `id: null`              | closed       |
@@ -165,8 +167,7 @@ E8a–E8c each use a fresh connection. E8d–E8i are sent in order on **one** co
 ### E10: Private message to an unknown user
 
 - **Initial conditions:** alice registered; no user called `nobody`.
-- **Steps:** in alice's client, type `/msg nobody hello`.
-- **Steps (continued):** type `/msg alice hi` (to yourself).
+- **Steps:** in alice's client, type `/msg nobody hello`, then `/msg alice hi` (a message to yourself).
 - **Expected:** the first is rejected with `NO_SUCH_USER`, the second with `INVALID_TARGET`. The client shows both errors, and alice stays connected.
 - **Observed:**
 - **Evidence:** `E10-pm-errors.png`
@@ -191,9 +192,16 @@ The normal client registers before it lets the user type commands, so this case 
 
 ### E13: Message longer than the frame limit
 
-- **Initial conditions:** alice and bob registered and in `general`.
-- **Steps:** in alice's client, paste a message of about 70 KB, which is over the 64 KiB frame limit. Then send a normal message.
-- **Expected:** the client refuses to send it and explains that it is too long, instead of sending a frame the server would reject and losing the connection. The client stays connected, and the normal message is delivered to bob.
+- **Initial conditions:** bob registered (interactive client) and in `general`; no user called alice.
+- **Steps:** pasting about 70 KB into a terminal is unreliable, especially on Windows, so the input is generated and piped into alice's client. The same command works in bash and PowerShell:
+
+  ```sh
+  node -e "console.log('/join general'); console.log('x'.repeat(70000)); console.log('after the long one'); console.log('/quit')" | node client/index.js --host 127.0.0.1 --port 5050 --username alice
+  ```
+
+  This needs the client to read commands from piped stdin, and to hold typed lines until registration has finished (#14, #15).
+
+- **Expected:** alice's client refuses to send the 70,000-character line (over the 64 KiB frame limit) and explains that it is too long, instead of sending a frame the server would reject and losing the connection. bob receives `after the long one` from alice and nothing else. alice's client then quits with exit code 0.
 - **Observed:**
 - **Evidence:** `E13-message-too-long.png`
 
