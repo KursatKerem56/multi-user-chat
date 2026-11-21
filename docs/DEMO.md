@@ -2,7 +2,7 @@
 
 Issue #41. The assignment says screenshots taken in advance are not enough: the application must run live during the presentation. This file is the demo script, the pre-flight checklist, the rehearsal log and the mock Q&A question bank.
 
-> **Status: draft.** Commands and expected output are written against the planned client commands (#15) and must be re-checked once the server and client are merged. Timings are filled in at the rehearsals. The slot split depends on the slides (#40).
+> **Status: draft.** Commands and expected output are written against the planned client commands (#15) and the protocol proposed in PR #47 (#3), and must be re-checked once the server and client are merged. Timings are filled in at the rehearsals. The slot split depends on the slides (#40).
 
 ## Time budget
 
@@ -67,14 +67,14 @@ Below, `<A>` stands for machine A's IP address.
 ### D5: A client dies suddenly (≈45 s)
 
 - **Machine B:** close bob's terminal window (do not type `/quit`).
-- **Show:** the server log notes the disconnect; `/users` in carol's client no longer lists bob; alice and carol can still chat.
-- **Say:** "The server notices the closed connection, removes bob from every room and keeps serving everyone else."
+- **Show:** the server log notes the disconnect. alice and carol see a leave notice for bob with reason "disconnect". `/users` in carol's client no longer lists bob, and alice and carol can still chat.
+- **Say:** "The server notices the closed connection, removes bob from every room, tells the remaining members, and keeps serving everyone else."
 
 ### D6: The protocol on the wire (≈45 s)
 
 - **Machine A:** in Wireshark, capture on the network interface with the display filter `tcp.port == 5050` (started before D2).
-- **Show:** the three-way handshake of a client connecting, then one chat message: the frame header and payload in the packet bytes.
-- **Say:** explain the frame format in one sentence, pointing at the bytes.
+- **Show:** the three-way handshake of a client connecting, then one `say` frame in the packet bytes: the first 4 bytes (for example `00 00 00 33` = 51) followed by the JSON payload.
+- **Say:** "Every message is a 4-byte big-endian length followed by that many bytes of UTF-8 JSON, up to 64 KiB. The receiver reads the length first, so it always knows where a message ends, and it can reject an oversized message from the header alone."
 
 ### D7: Server shutdown (≈30 s)
 
