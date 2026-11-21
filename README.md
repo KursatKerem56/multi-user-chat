@@ -204,10 +204,10 @@ Manual test scenarios, with their initial conditions, steps, expected and observ
 
 ## Helper tools
 
-| Tool                 | Issue | Usage |
-| -------------------- | ----- | ----- |
-| Load generator       | #19   | _TBD_ |
-| Malformed-frame tool | #20   | _TBD_ |
+| Tool                 | Issue | Usage                                                                                                                       |
+| -------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| Load generator       | #19   | _TBD_                                                                                                                       |
+| Malformed-frame tool | #20   | `node tools/raw-frame/index.js --list` shows the cases; run them with `--case <ids>` or `--all` (`--help` for every option) |
 
 ## Running across several machines
 
