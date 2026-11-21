@@ -6,8 +6,8 @@ import { spawn } from 'node:child_process';
 import net from 'node:net';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { encode, FrameDecoder, parsePayload, ProtocolError } from '../common/framing.js';
-import { ErrorCode, MAX_FRAME_SIZE, nameKey, USERNAME_PATTERN } from '../common/protocol.js';
+import { encode, FrameDecoder, parsePayload } from '../common/framing.js';
+import { ErrorCode, MAX_FRAME_SIZE } from '../common/protocol.js';
 import {
   ChatConnection,
   ConnectError,
@@ -16,29 +16,12 @@ import {
 } from '../client/connection.js';
 import { LineReader } from '../client/line-reader.js';
 import { register } from '../client/register.js';
-import { fakeRegister, startServer, TestClient, waitFor } from './helpers.js';
-
-/**
- * The `register` handler (#7) is not merged yet. helpers.js's fakeRegister
- * accepts any name, so this wraps it with the two checks the client reacts
- * to (PROTOCOL.md sections 4 and 7): INVALID_USERNAME and USERNAME_TAKEN.
- */
-const strictRegister = {
-  register(ctx) {
-    const { username } = ctx.message;
-    if (typeof username !== 'string' || !USERNAME_PATTERN.test(username)) {
-      throw new ProtocolError(ErrorCode.INVALID_USERNAME, `invalid username "${username}"`);
-    }
-    if (ctx.server.users.has(nameKey(username))) {
-      throw new ProtocolError(ErrorCode.USERNAME_TAKEN, `username "${username}" is already in use`);
-    }
-    fakeRegister.register(ctx);
-  },
-};
+import { specHandlers } from './fixtures/spec-handlers.js';
+import { startServer, TestClient, waitFor } from './helpers.js';
 
 const servers = [];
 async function setup(options = {}) {
-  const ctx = await startServer({ handlers: strictRegister, ...options });
+  const ctx = await startServer({ handlers: specHandlers, ...options });
   servers.push(ctx.server);
   return ctx;
 }

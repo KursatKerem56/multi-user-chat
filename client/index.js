@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Chat client entry point: parse options, connect, register a username.
-// Chat commands and message display are added in issue #15, and full
-// handling of a lost connection in issue #16.
+// Chat client entry point: parse options, connect, register a username,
+// then run chat commands (client/chat.js) until the user quits. Fuller
+// handling of a lost connection (e.g. reconnecting) is issue #16.
 //
 // Exit codes: 0 = left normally, 1 = could not connect or lost the
 // connection, 2 = invalid command-line options, 130 = a second Ctrl+C
@@ -9,7 +9,8 @@
 
 import { parseArgs } from 'node:util';
 import { DEFAULT_HOST, DEFAULT_PORT } from '../common/config.js';
-import { Event, Request } from '../common/protocol.js';
+import { Request } from '../common/protocol.js';
+import { ChatSession } from './chat.js';
 import { ChatConnection, CONNECT_TIMEOUT_MS, ConnectError } from './connection.js';
 import { LineReader } from './line-reader.js';
 import { register } from './register.js';
@@ -52,8 +53,11 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   usageError('--port must be an integer 1–65535');
 }
 
-const print = (text) => console.log(text);
-const printError = (text) => console.error(`error: ${text}`);
+// All output goes through the LineReader, so lines that arrive while the user
+// is typing are printed above the prompt instead of breaking into it.
+const print = (text) => lines.print(text);
+const printError = (text) => lines.print(`error: ${text}`, process.stderr);
+const printWarning = (text) => lines.print(`warning: ${text}`, process.stderr);
 
 let connection = null;
 let quitting = false;
@@ -94,9 +98,7 @@ async function quit() {
       () => false, // the server is gone already; nothing left to say goodbye to
     );
     if (await Promise.race([answered, timedOut])) {
-      console.error(
-        `warning: the server did not answer within ${QUIT_TIMEOUT_MS / 1000} s; closing anyway.`,
-      );
+      printWarning(`the server did not answer within ${QUIT_TIMEOUT_MS / 1000} s; closing anyway.`);
     }
     clearTimeout(timer);
     connection.end();
@@ -127,11 +129,12 @@ try {
 }
 
 if (connection) {
-  connection.on('warning', (text) => console.error(`warning: ${text}`));
-  connection.on('event', (event) => {
-    // Full display of room messages, PMs and notices comes in #15.
-    if (event.type === Event.SHUTDOWN) print(`*** The server is shutting down: ${event.reason}`);
-  });
+  // Incoming messages are handled as they arrive (Node's event loop), even
+  // while the client is waiting for the user to type: the receive path never
+  // waits for input.
+  const chat = new ChatSession(connection, { print, printError });
+  connection.on('warning', printWarning);
+  connection.on('event', (event) => chat.handleEvent(event));
   connection.on('close', (info) => {
     // We closed it ourselves (quit, or exit after an error already explained).
     if (quitting || exiting) return;
@@ -165,14 +168,13 @@ if (connection) {
       exit(1);
     }
   } else {
-    print(`Registered as ${username}. Type /quit to leave.`);
-    // Placeholder input loop until the chat commands of #15 are added.
+    chat.username = username;
+    print(`Registered as ${username}. Type /help for commands, /join <room> to start.`);
+    // Commands run one at a time, in the order typed (or piped).
     for (;;) {
-      const line = await lines.next('> ');
-      if (line === null || line.trim() === '/quit') break;
-      if (line.trim() !== '') {
-        print('Chat commands are not available yet (issue #15). Type /quit to leave.');
-      }
+      const line = await lines.next(chat.prompt);
+      if (line === null || exiting) break;
+      if ((await chat.handleLine(line)) === 'quit') break;
     }
     await quit();
   }

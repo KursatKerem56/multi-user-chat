@@ -2,6 +2,7 @@
 
 import { ErrorCode, Request, USERNAME_PATTERN } from '../common/protocol.js';
 import { ServerError } from './connection.js';
+import { clean } from './format.js';
 
 const NAME_RULES = '1–20 letters, digits, _ or -';
 
@@ -45,7 +46,7 @@ export async function register(connection, lines, { username, print }) {
       return reply.username ?? name;
     } catch (err) {
       if (err instanceof ServerError && RETRYABLE.has(err.code)) {
-        print(`${err.message} (${err.code}). Please choose another username.`);
+        print(`${clean(err.message)} (${clean(err.code)}). Please choose another username.`);
         continue;
       }
       throw err;
