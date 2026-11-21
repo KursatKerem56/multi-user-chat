@@ -9,6 +9,7 @@ import readline from 'node:readline';
 
 export class LineReader {
   #rl;
+  #output;
   #queue = [];
   #waiters = [];
   #ended = false;
@@ -23,6 +24,7 @@ export class LineReader {
    */
   constructor({ input = process.stdin, output = process.stdout, onInterrupt } = {}) {
     this.interactive = Boolean(input.isTTY);
+    this.#output = output;
     this.#rl = readline.createInterface({
       input,
       output: this.interactive ? output : undefined,
@@ -53,6 +55,26 @@ export class LineReader {
       this.#rl.prompt();
     }
     return new Promise((resolve) => this.#waiters.push(resolve));
+  }
+
+  /**
+   * Print a line of output. In a terminal, while the user is typing at the
+   * prompt, the line is printed above the prompt and the prompt is redrawn
+   * with whatever was typed so far, so incoming messages never break into the
+   * line being edited.
+   *
+   * @param {string} text
+   * @param {NodeJS.WritableStream} [stream] defaults to the output stream
+   */
+  print(text, stream = this.#output) {
+    if (this.interactive && this.#waiters.length > 0 && !this.#ended) {
+      readline.clearLine(this.#output, 0);
+      readline.cursorTo(this.#output, 0);
+      stream.write(`${text}\n`);
+      this.#rl.prompt(true); // true: keep the cursor where the user left it
+    } else {
+      stream.write(`${text}\n`);
+    }
   }
 
   close() {

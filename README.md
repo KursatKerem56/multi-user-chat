@@ -110,23 +110,69 @@ printf '/quit\n' | node client/index.js --username alice
 
 ### Chat commands
 
-_TBD (#15): final list and exact syntax._ Planned commands:
+| Command              | Description                                                      |
+| -------------------- | ---------------------------------------------------------------- |
+| `<text>`             | Send `text` to your current room                                 |
+| `/join <room>`       | Join a room (created if new) and make it your current room       |
+| `/leave [room]`      | Leave a room (default: your current room)                        |
+| `/msg <user> <text>` | Send a private message                                           |
+| `/rooms`             | List all rooms and how many members they have                    |
+| `/users`             | List everyone online                                             |
+| `/who [room]`        | List the members of a room (default: your current room)          |
+| `/help`              | Show every command                                               |
+| `/quit`              | Leave the chat and close the connection (`Ctrl+C` does the same) |
 
-| Command              | Description                                 |
-| -------------------- | ------------------------------------------- |
-| `<text>`             | Send `text` to the current room             |
-| `/join <room>`       | Join (or create) a room and make it current |
-| `/leave <room>`      | Leave a room                                |
-| `/msg <user> <text>` | Send a private message                      |
-| `/rooms`             | List rooms                                  |
-| `/users`             | List online users                           |
-| `/who <room>`        | List the members of a room                  |
-| `/help`              | Show every command                          |
-| `/quit`              | Leave the chat and close the connection     |
+- Room names are 1–32 letters, digits, `_` or `-`, may be written with or without `#`, and are not case-sensitive.
+- You can be in several rooms (up to 10). Plain text goes to your **current room**, shown in the prompt (`[#general] > `). `/join` on a room you are already in just makes it current again.
+- Start a line with `//` to send text that begins with `/` (`//etc/hosts` sends `/etc/hosts`).
+- Incoming messages appear as soon as they arrive, above the line you are typing.
+- A message may be several KB long. One over the protocol's 64 KiB limit is refused before it is sent, with an error, and you stay connected.
+- Control characters in other users' messages (for example terminal escape codes) are shown as `?`.
+
+Output looks like this:
+
+```
+[14:05:09] [#general] alice: hello            room message (time from the server's clock)
+[14:05:12] [PM from bob] are you coming?      private message to you
+[14:05:15] [PM to bob] yes                    private message you sent
+*** carol joined #general                     notices start with ***
+error: nobody is not online (NO_SUCH_USER)    errors go to stderr
+```
 
 ## Sample session
 
-_TBD (#15): a real transcript of two clients chatting, copied from an actual run._
+Two clients against a local server. The output lines are from a real run. alice's part is shown as it looks in a terminal, with her prompts and typed commands added. bob's input was piped in, so his commands are not shown.
+
+alice:
+
+```
+$ node client/index.js --username alice
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+Registered as alice. Type /help for commands, /join <room> to start.
+> /join #general
+*** You joined #general. Members (2): bob, alice
+[#general] > hello bob
+[17:58:42] [#general] alice: hello bob
+[17:58:42] [PM from bob] hi alice, it's bob
+*** bob left #general (disconnected)
+[#general] > /rooms
+*** Rooms (1): #general (1)
+[#general] > /users
+*** Online (1): alice
+[#general] > /quit
+```
+
+bob:
+
+```
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+Registered as bob. Type /help for commands, /join <room> to start.
+*** You joined #general. Members (1): bob
+*** alice joined #general
+[17:58:42] [#general] alice: hello bob
+[17:58:42] [PM to alice] hi alice, it's bob
+*** Members of #general (2): bob, alice
+```
 
 ## Running the tests
 
