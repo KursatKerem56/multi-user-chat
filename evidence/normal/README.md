@@ -4,7 +4,7 @@ Issue #21. Required scenario from the assignment: _"Normal operation: correct fu
 
 For every step we record the **initial conditions, steps, expected result and observed result**, as the assignment requires. Screenshots and logs go in this folder and are named after the step ID (see [Evidence files](#evidence-files)).
 
-> **Status: plan.** The steps below are ready to run once the server (#6–#12) and client (#14, #15) are merged. Message formats and command output must be checked against `docs/PROTOCOL.md` (#3) before the run, and the "Observed" fields are filled in during the run.
+> **Status: plan.** The steps below are ready to run once the server (#6–#12) and client (#14, #15) are merged. Expected behaviour follows `docs/PROTOCOL.md` as proposed in PR #47 (#3); re-check it if the spec changes before the run. The "Observed" fields are filled in during the run.
 
 ## Results summary
 
@@ -89,7 +89,7 @@ Steps run in order; each step's initial conditions are the end state of the prev
 
 - **Initial conditions:** five users, nobody in any room.
 - **Steps:** alice, bob and carol each type `/join general`.
-- **Expected:** each of the three gets a confirmation and `general` becomes their current room. If the protocol sends join notices, members already in the room see one for each newcomer.
+- **Expected:** each of the three gets a confirmation listing the current members, and `general` becomes their current room. Members already in the room see a join notice (`joined` event) for each newcomer: alice sees bob and carol join, and bob sees carol join.
 - **Observed:**
 - **Evidence:** `N04-join.png`
 
@@ -97,7 +97,7 @@ Steps run in order; each step's initial conditions are the end state of the prev
 
 - **Initial conditions:** `general` has members alice, bob, carol.
 - **Steps:** in dave's client, type `/rooms`.
-- **Expected:** `general` is listed (with 3 members, if the protocol includes member counts).
+- **Expected:** `general` is listed with 3 members.
 - **Observed:**
 - **Evidence:** `N05-rooms.png`
 
@@ -113,7 +113,7 @@ Steps run in order; each step's initial conditions are the end state of the prev
 
 - **Initial conditions:** as N5.
 - **Steps:** in alice's client, type `hello general`.
-- **Expected:** bob and carol each show `[time] [#general] alice: hello general` immediately, even while typing. dave and eve receive nothing.
+- **Expected:** alice, bob and carol each show `[time] [#general] alice: hello general` immediately, even while typing. alice sees it too, because the server echoes room messages to the sender. All three show the same time, because timestamps come from the server clock. dave and eve receive nothing.
 - **Observed:**
 - **Evidence:** `N07-room-message.png` (all five terminals visible)
 
@@ -121,7 +121,7 @@ Steps run in order; each step's initial conditions are the end state of the prev
 
 - **Initial conditions:** as N7.
 - **Steps:** dave and eve type `/join random`. dave types `hi random`.
-- **Expected:** only eve shows `[#random] dave: hi random`. alice, bob and carol receive nothing.
+- **Expected:** dave and eve show `[#random] dave: hi random`. alice, bob and carol receive nothing.
 - **Observed:**
 - **Evidence:** `N08-room-isolation.png`
 
@@ -145,7 +145,7 @@ Steps run in order; each step's initial conditions are the end state of the prev
 
 - **Initial conditions:** as N9.
 - **Steps:** carol types `/leave general`. alice types `carol left?`.
-- **Expected:** carol gets a confirmation and does not receive alice's message. bob does. `/who general` shows alice and bob only.
+- **Expected:** carol gets a confirmation. alice and bob see a leave notice for carol. carol does not receive alice's message; bob does. `/who general` shows alice and bob only.
 - **Observed:**
 - **Evidence:** `N11-leave.png`
 
@@ -153,7 +153,7 @@ Steps run in order; each step's initial conditions are the end state of the prev
 
 - **Initial conditions:** five users connected.
 - **Steps:** in eve's client, type `/quit`.
-- **Expected:** eve's client exits with exit code 0. `/users` in alice's client and `/who random` in dave's client no longer list eve. The server log shows a clean disconnect for eve, not an error.
+- **Expected:** eve's client exits with exit code 0. carol and dave see a leave notice for eve in `random`. `/users` in alice's client and `/who random` in dave's client no longer list eve. The server log shows a clean disconnect for eve, not an error.
 - **Observed:**
 - **Evidence:** `N12-quit.png`, `server.log`
 
