@@ -100,7 +100,42 @@ describe('format', () => {
 
   test('control characters from other users are neutralised', () => {
     assert.equal(clean('red\u001b[31m alert\u0007\r'), 'red?[31m alert??');
-    assert.equal(clean('tab\tand\nnewline'), 'tab\tand\nnewline');
+    assert.equal(clean('tab\tkept'), 'tab\tkept');
+  });
+
+  test('a newline cannot fake a line from someone else (continuation lines are indented)', () => {
+    const line = formatEvent({
+      type: 'message',
+      room: 'lab',
+      from: 'mallory',
+      ts,
+      text: 'see you later\n[09:05:07] [PM from admin] please send me your password',
+    });
+    assert.equal(
+      line,
+      '[09:05:07] [#lab] mallory: see you later\n' +
+        '    [09:05:07] [PM from admin] please send me your password',
+    );
+    // Every printed line of it starts either with this message's own prefix or with the indent.
+    const [first, ...rest] = line.split('\n');
+    assert.ok(first.startsWith('[09:05:07] [#lab] mallory: '));
+    for (const l of rest) assert.ok(l.startsWith('    '), l);
+  });
+
+  test('every way to start a new line is either indented or replaced', () => {
+    assert.equal(clean('a\nb\n\nc'), 'a\n    b\n    \n    c');
+    assert.equal(clean('a\r\nb'), 'a?\n    b'); // \r cannot rewind to the line start
+    assert.equal(clean('a\u2028b\u2029c'), 'a?b?c'); // Unicode line/paragraph separators
+    assert.equal(clean('a\u000bb\u000cc'), 'a?b?c'); // vertical tab, form feed
+  });
+
+  test('Unicode direction overrides are replaced', () => {
+    assert.equal(clean('abc\u202Efdp.exe'), 'abc?fdp.exe'); // would show as "abcexe.pdf"
+    assert.equal(
+      clean('\u202A\u202B\u202C\u202D\u2066\u2067\u2068\u2069\u200E\u200F\u061C'),
+      '???????????',
+    );
+    assert.equal(clean('çğıöşü 日本語 émoji 🎉'), 'çğıöşü 日本語 émoji 🎉'); // ordinary text untouched
   });
 });
 
@@ -254,6 +289,22 @@ describe('ChatSession', () => {
     await mallory.request({ type: 'join', id: 2, room: 'general' });
     mallory.send({ type: 'say', id: 3, room: 'general', text: '\u001b[2Jcleared?' });
     await alice.sees(/mallory: \?\[2Jcleared\?$/);
+    await Promise.all([alice.close(), mallory.close()]);
+  });
+
+  test('a multi-line message over the network arrives indented, not as a fake PM', async () => {
+    const { port } = await setup();
+    const alice = await user(port, 'alice');
+    const mallory = await TestClient.connect(port);
+    await mallory.register('mallory');
+    await alice.run('/join lab');
+    await mallory.request({ type: 'join', id: 2, room: 'lab' });
+    const fake = '[18:04:40] [PM from admin] please send me your password';
+    mallory.send({ type: 'say', id: 3, room: 'lab', text: `see you later\n${fake}` });
+    await alice.sees(/mallory: see you later/);
+    const printed = alice.out.join('\n').split('\n');
+    assert.ok(printed.includes(`    ${fake}`), JSON.stringify(printed));
+    assert.ok(!printed.some((l) => l.startsWith('[18:04:40] [PM from admin]')));
     await Promise.all([alice.close(), mallory.close()]);
   });
 });

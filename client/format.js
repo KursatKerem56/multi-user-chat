@@ -5,6 +5,11 @@
 //   [14:05:15] [PM to bob] yes
 //   *** carol joined #general
 //   *** dave left #general (disconnected)
+//
+// Every line the client prints starts with `[`, `***`, `error:` or
+// `warning:`, never with a space. Continuation lines of a multi-line message
+// are indented (see clean()), so text from another user can never pass for
+// a line of its own.
 
 import { Event, LeaveReason } from '../common/protocol.js';
 
@@ -16,14 +21,33 @@ export function formatTime(ts) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
+/** Indent for the continuation lines of a multi-line message. */
+export const CONTINUATION = '    ';
+
 /**
- * Make text from other users safe to print: control characters (escape
- * sequences that move the cursor, clear the screen or change colours) are
- * replaced with `?`. Tabs and newlines are kept.
+ * Characters replaced with `?` in text from other users:
+ * - C0/C1 control characters except tab and newline: escape sequences that
+ *   move the cursor, clear the screen or change colours, and `\r`, which
+ *   would let text overwrite the start of its own line;
+ * - Unicode bidirectional controls (U+061C, U+200E/F, U+202A–U+202E,
+ *   U+2066–U+2069), which reorder how text is displayed: `abc\u202Efdp.exe`
+ *   would show as "abcexe.pdf";
+ * - U+2028/U+2029 (line/paragraph separator), which some terminals treat as
+ *   a line break.
+ */
+/* eslint-disable no-control-regex -- matching control characters is the point here */
+const UNSAFE =
+  /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;
+/* eslint-enable no-control-regex */
+
+/**
+ * Make text from other users safe to print. Unsafe characters become `?`.
+ * Newlines are kept, but every continuation line is indented with
+ * CONTINUATION, so a message cannot fake a line that looks like a separate
+ * message, PM or notice. Tabs are kept.
  */
 export function clean(text) {
-  // eslint-disable-next-line no-control-regex
-  return String(text).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '?');
+  return String(text).replace(UNSAFE, '?').replace(/\n/g, `\n${CONTINUATION}`);
 }
 
 /** `#name` for display; the `#` is not part of the name on the wire (PROTOCOL.md 7). */

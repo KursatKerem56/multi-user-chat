@@ -5,7 +5,7 @@
 import { ErrorCode, nameKey, Request, ROOM_PATTERN, USERNAME_PATTERN } from '../common/protocol.js';
 import { HELP_TEXT, parseCommand } from './commands.js';
 import { ServerError } from './connection.js';
-import { formatEvent, formatPrivateSent, nameList, roomLabel } from './format.js';
+import { clean, formatEvent, formatPrivateSent, nameList, roomLabel } from './format.js';
 
 const ROOM_RULES = '1–32 letters, digits, _ or -';
 
@@ -166,7 +166,8 @@ export class ChatSession {
 
   #showError(err) {
     if (err instanceof ServerError) {
-      this.printError(`${err.message} (${err.code})`);
+      // The server's text can quote what users typed, so it is cleaned too.
+      this.printError(`${clean(err.message)} (${clean(err.code)})`);
     } else if (err.code === ErrorCode.FRAME_TOO_LARGE) {
       // Refused before sending (PROTOCOL.md section 4): the connection is fine.
       this.printError(`message not sent: it is too long (${err.message})`);

@@ -127,7 +127,7 @@ printf '/quit\n' | node client/index.js --username alice
 - Start a line with `//` to send text that begins with `/` (`//etc/hosts` sends `/etc/hosts`).
 - Incoming messages appear as soon as they arrive, above the line you are typing.
 - A message may be several KB long. One over the protocol's 64 KiB limit is refused before it is sent, with an error, and you stay connected.
-- Control characters in other users' messages (for example terminal escape codes) are shown as `?`.
+- Text from other users is made safe to print: control characters (terminal escape codes, carriage returns) and Unicode direction overrides are shown as `?`. A message may span several lines, but its continuation lines are indented, so it can never look like a separate message, PM or notice.
 
 Output looks like this:
 
