@@ -9,7 +9,9 @@ import { encode, parsePayload, ProtocolError } from '../common/framing.js';
 import {
   ErrorCode,
   Event,
+  LeaveReason,
   MAX_FRAME_SIZE,
+  nameKey,
   PRE_REGISTER_REQUESTS,
   PROTOCOL_VERSION,
   REGISTER_TIMEOUT_MS,
@@ -24,6 +26,8 @@ const SERVER_NAME = 'multi-user-chat';
 
 export const DEFAULT_MAX_CLIENTS = 100;
 export const SHUTDOWN_GRACE_MS = 2000;
+/** Slow-consumer limit: bytes queued for one client (DESIGN.md section 5). */
+export const MAX_OUTBOUND_BUFFER = 1024 * 1024;
 
 /** Request ids must be non-negative integers (PROTOCOL.md section 3). */
 const isValidId = (id) => Number.isInteger(id) && id >= 0;
@@ -51,11 +55,13 @@ export class ChatServer {
   constructor({
     maxClients = DEFAULT_MAX_CLIENTS,
     registerTimeoutMs = REGISTER_TIMEOUT_MS,
+    maxOutboundBuffer = MAX_OUTBOUND_BUFFER,
     logger = consoleLogger,
     handlers = {},
   } = {}) {
     this.maxClients = maxClients;
     this.registerTimeoutMs = registerTimeoutMs;
+    this.maxOutboundBuffer = maxOutboundBuffer;
     this.log = logger;
     this.handlers = { ...defaultHandlers, ...handlers };
   }
@@ -134,7 +140,11 @@ export class ChatServer {
     socket.setNoDelay(true); // DESIGN.md section 3: no Nagle delay for small chat frames
     socket.setKeepAlive(true, 60_000);
 
-    const session = new Session(socket);
+    const session = new Session(socket, {
+      maxOutboundBuffer: this.maxOutboundBuffer,
+      onSlowConsumer: (s, queued) =>
+        this.log.warn(`${s.label} is not reading: ${queued} bytes queued, disconnecting`),
+    });
     this.sessions.add(session);
     this.stats.accepted++;
     this.stats.peak = Math.max(this.stats.peak, this.sessions.size);
@@ -147,8 +157,9 @@ export class ChatServer {
 
     socket.on('data', (chunk) => this.#onData(session, chunk));
     socket.on('end', () => session.setCloseReason('eof'));
+    // Errors (RST, broken pipe, ...) are logged, never rethrown; 'close' follows.
     socket.on('error', (err) => {
-      session.setCloseReason(err.code === 'ECONNRESET' ? 'reset' : `error ${err.code ?? ''}`);
+      session.setCloseReason(reasonFor(err));
       this.log.warn(`${session.label} socket error: ${err.code ?? err.message}`);
     });
     // 'close' fires exactly once per socket, whatever ended it.
@@ -239,18 +250,86 @@ export class ChatServer {
     if (session.username) session.clearRegisterTimer();
   }
 
+  /**
+   * Send one message to many sessions. The frame is encoded once and the same
+   * Buffer is written to every recipient (DESIGN.md section 2.4). A recipient
+   * whose connection is going away is skipped; it never stops delivery to the
+   * others. Returns the number of sessions the frame was written to.
+   */
+  broadcast(recipients, message, { except = null } = {}) {
+    const frame = encode(message);
+    let delivered = 0;
+    for (const session of recipients) {
+      if (session !== except && session.sendFrame(frame)) delivered++;
+    }
+    return delivered;
+  }
+
+  /**
+   * Cleanup, DESIGN.md section 6.2. Runs from the socket's 'close' event only,
+   * which fires exactly once whatever ended the connection (quit, FIN, RST,
+   * failed write, framing error, timeout, slow consumer, shutdown), and is
+   * guarded by `session.closed` as well.
+   */
   #onClose(session) {
     if (session.closed) return;
     session.closed = true;
     session.clearRegisterTimer();
+    const reason = session.closeReason ?? 'closed';
+
+    // 1. An incomplete frame is discarded, never processed.
+    if (session.decoder.hasPartialFrame) {
+      this.log.info(
+        `${session.label} discarded ${session.decoder.bufferedBytes} bytes of an incomplete frame`,
+      );
+    }
+    session.decoder.reset();
+
+    // 2. Leave every room; tell the remaining members; delete empty rooms.
+    //    (A user who sent `leave` before is no longer in session.rooms.)
+    //    No notices during shutdown: everyone is being disconnected anyway.
+    for (const room of session.rooms) {
+      room.members.delete(session);
+      if (room.members.size === 0) {
+        this.rooms.delete(nameKey(room.name));
+      } else if (!this.#closing) {
+        this.broadcast(room.members, {
+          type: Event.LEFT,
+          room: room.name,
+          user: session.username,
+          reason: LeaveReason.DISCONNECT,
+        });
+      }
+    }
+    session.rooms.clear();
+
+    // 3. Free the username at once, so it can be registered again.
+    if (session.username) {
+      const key = nameKey(session.username);
+      if (this.users.get(key) === session) this.users.delete(key);
+    }
+
+    // 4. Forget the session.
     this.sessions.delete(session);
     if (this.sessions.size === 0) this.#onDrained?.();
     this.stats.framesOut += session.stats.framesOut;
-    const reason = session.closeReason ?? 'closed';
     this.stats.disconnects[reason] = (this.stats.disconnects[reason] ?? 0) + 1;
     const seconds = ((Date.now() - session.connectedAt) / 1000).toFixed(1);
     this.log.info(
       `${session.label} disconnected: ${reason} after ${seconds} s (${this.sessions.size} clients)`,
     );
+  }
+}
+
+/** Disconnect reason for a socket error code (shown in logs and stats). */
+function reasonFor(err) {
+  switch (err.code) {
+    case 'ECONNRESET':
+    case 'EPIPE':
+      return 'reset';
+    case 'ETIMEDOUT':
+      return 'timeout';
+    default:
+      return `error ${err.code ?? err.message}`;
   }
 }
