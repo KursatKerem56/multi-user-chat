@@ -44,12 +44,15 @@ npm run server -- [options]
 node server/index.js [options]
 ```
 
-| Option              | Default   | Description                                                                    |
-| ------------------- | --------- | ------------------------------------------------------------------------------ |
-| `--host <addr>`     | `0.0.0.0` | Interface to listen on. `0.0.0.0` accepts connections from other machines too. |
-| `--port <n>`        | `5050`    | TCP port to listen on. `0` picks a free port.                                  |
-| `--max-clients <n>` | `100`     | Connections accepted at once. Further clients are refused with `SERVER_FULL`.  |
-| `--help`            |           | Show the options and exit.                                                     |
+| Option                 | Default   | Description                                                                                                                           |
+| ---------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--host <addr>`        | `0.0.0.0` | Interface to listen on. `0.0.0.0` accepts connections from other machines too.                                                        |
+| `--port <n>`           | `5050`    | TCP port to listen on. `0` picks a free port.                                                                                         |
+| `--max-clients <n>`    | `100`     | Connections accepted at once. Further clients are refused with `SERVER_FULL`.                                                         |
+| `--log-file <path>`    |           | Also append every log line to this file (created if it does not exist).                                                               |
+| `--log-level <level>`  | `info`    | `debug`, `info`, `warn` or `error`. `debug` adds a line for every frame sent and received, with its type and size.                    |
+| `--stats-interval <s>` | `0`       | Log the counters (clients, frames, bytes, relayed messages, disconnects) every _s_ seconds. `0` logs them only when the server stops. |
+| `--help`               |           | Show the options and exit.                                                                                                            |
 
 Examples:
 
@@ -59,7 +62,12 @@ npm run server
 
 # Only accept connections from this machine, on port 6000
 npm run server -- --host 127.0.0.1 --port 6000
+
+# Keep a log file for test evidence, with a line for every frame
+npm run server -- --port 5050 --log-file server.log --log-level debug
 ```
+
+The log file gets the same lines as the console. It is appended to, so earlier runs stay in it: each run starts with its `listening on` line and, after `Ctrl+C`, ends with `final stats`.
 
 Stop the server with `Ctrl+C`. It sends a `shutdown` notice to every connected client and closes their connections, forcing any that are still open after 2 s. Each client prints the notice and exits.
 
