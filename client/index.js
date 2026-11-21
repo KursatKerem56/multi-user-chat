@@ -4,7 +4,8 @@
 // handling of a lost connection in issue #16.
 //
 // Exit codes: 0 = left normally, 1 = could not connect or lost the
-// connection, 2 = invalid command-line options.
+// connection, 2 = invalid command-line options, 130 = a second Ctrl+C
+// while leaving (forced exit).
 
 import { parseArgs } from 'node:util';
 import { DEFAULT_HOST, DEFAULT_PORT } from '../common/config.js';
@@ -72,24 +73,49 @@ function exit(code) {
   setTimeout(() => process.exit(code), 500).unref();
 }
 
-/** Leave cleanly: send `quit`, wait for the reply, close the connection. */
+/**
+ * How long to wait for the server's reply to `quit`. A frozen server or a
+ * dropped network (half-open connection, DESIGN.md section 6.3) never
+ * answers, and leaving must not hang on it.
+ */
+const QUIT_TIMEOUT_MS = 2000;
+
+/** Leave cleanly: send `quit`, wait briefly for the reply, close the connection. */
 async function quit() {
   if (quitting || exiting) return;
   quitting = true;
   if (connection && !connection.closed) {
-    try {
-      await connection.request(Request.QUIT);
-    } catch {
-      // The server is gone already; nothing left to say goodbye to.
+    let timer;
+    const timedOut = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(true), QUIT_TIMEOUT_MS);
+    });
+    const answered = connection.request(Request.QUIT).then(
+      () => false,
+      () => false, // the server is gone already; nothing left to say goodbye to
+    );
+    if (await Promise.race([answered, timedOut])) {
+      console.error(
+        `warning: the server did not answer within ${QUIT_TIMEOUT_MS / 1000} s; closing anyway.`,
+      );
     }
+    clearTimeout(timer);
     connection.end();
   }
   exit(0);
 }
 
+/** Ctrl+C: leave cleanly; a second Ctrl+C while leaving exits at once. */
+function interrupt() {
+  if (quitting || exiting) {
+    console.error('forced exit');
+    process.exit(130);
+  }
+  quit();
+}
+
 // Created before connecting, so lines piped in early are queued, not lost.
-const lines = new LineReader({ onInterrupt: quit });
-process.on('SIGINT', quit); // Ctrl+C when input is not a terminal
+const lines = new LineReader({ onInterrupt: interrupt });
+process.on('SIGINT', interrupt); // Ctrl+C when input is not a terminal
 process.on('SIGTERM', quit);
 
 try {
@@ -107,7 +133,8 @@ if (connection) {
     if (event.type === Event.SHUTDOWN) print(`*** The server is shutting down: ${event.reason}`);
   });
   connection.on('close', (info) => {
-    if (quitting) return;
+    // We closed it ourselves (quit, or exit after an error already explained).
+    if (quitting || exiting) return;
     if (info.reason === 'shutdown') print('Disconnected: the server has shut down.');
     else if (info.reason === 'protocol-error')
       printError('the server sent data this client cannot decode; disconnected.');

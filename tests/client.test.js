@@ -16,7 +16,7 @@ import {
 } from '../client/connection.js';
 import { LineReader } from '../client/line-reader.js';
 import { register } from '../client/register.js';
-import { fakeRegister, startServer, TestClient } from './helpers.js';
+import { fakeRegister, startServer, TestClient, waitFor } from './helpers.js';
 
 /**
  * The `register` handler (#7) is not merged yet. helpers.js's fakeRegister
@@ -63,6 +63,23 @@ async function rawServer(onConnection) {
   rawServers.push(server);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   return server.address().port;
+}
+
+/**
+ * A minimal scripted chat server: sends `welcome`, then calls
+ * `onRequest(message, reply)` for every frame the client sends. Used for
+ * server behaviour the real server never shows (never answering, failing).
+ */
+function fakeChatServer(onRequest) {
+  return rawServer((socket) => {
+    const decoder = new FrameDecoder();
+    const reply = (message) => socket.write(encode(message));
+    socket.on('error', () => {});
+    socket.on('data', (chunk) => {
+      for (const payload of decoder.push(chunk)) onRequest(parsePayload(payload), reply, socket);
+    });
+    reply({ type: 'welcome', server: 'fake', version: 1, maxFrameSize: MAX_FRAME_SIZE });
+  });
 }
 
 /** Stand-in for LineReader that hands out scripted lines, then null. */
@@ -193,6 +210,27 @@ describe('ChatConnection requests and events', () => {
     assert.deepEqual(events, [{ type: 'shutdown', reason: 'maintenance' }]);
     assert.equal(info.reason, 'shutdown');
   });
+
+  test('bad data from the server: earlier messages still arrive, then close as protocol-error', async () => {
+    const port = await rawServer((socket) => {
+      socket.on('error', () => {});
+      const welcome = { type: 'welcome', server: 'fake', version: 1, maxFrameSize: 1024 };
+      const notice = { type: 'joined', room: 'lab', user: 'bob' };
+      const garbage = Buffer.from('{not json');
+      const header = Buffer.alloc(4);
+      header.writeUInt32BE(garbage.length);
+      socket.write(encode(welcome));
+      // One write: the good event and the bad frame arrive in the same chunk.
+      setTimeout(() => socket.write(Buffer.concat([encode(notice), header, garbage])), 50);
+    });
+    const connection = await ChatConnection.connect({ host: '127.0.0.1', port });
+    const events = [];
+    connection.on('event', (e) => events.push(e));
+    const info = await new Promise((resolve) => connection.on('close', resolve));
+    assert.deepEqual(events, [{ type: 'joined', room: 'lab', user: 'bob' }]);
+    assert.equal(info.reason, 'protocol-error');
+    assert.equal(info.error.code, ErrorCode.MALFORMED);
+  });
 });
 
 describe('register', () => {
@@ -288,8 +326,64 @@ describe('command-line client', () => {
     assert.equal(code, 0);
     assert.match(stdout, /Connected to multi-user-chat at 127\.0\.0\.1:\d+/);
     assert.match(stdout, /Registered as alice\./);
-    assert.ok(logs.some((line) => /alice .* disconnected: quit/.test(line)));
+    // The server may run its cleanup just after the client process has exited.
+    await waitFor(
+      () => logs.some((line) => /alice .* disconnected: quit/.test(line)),
+      2000,
+      'the server to log the quit',
+    );
   });
+
+  test('/quit gives up after 2 s if the server never answers, exit code 0', async () => {
+    const port = await fakeChatServer((message, reply) => {
+      if (message.type === 'register') reply({ type: 'ok', id: message.id, username: 'alice' });
+      // `quit` is ignored, as by a frozen server or over a dropped network.
+    });
+    const started = Date.now();
+    const { code, stderr } = await run(['--port', String(port), '--username', 'alice'], '/quit\n');
+    const elapsed = Date.now() - started;
+    assert.equal(code, 0);
+    assert.match(stderr, /the server did not answer within 2 s; closing anyway/);
+    assert.ok(elapsed >= 1900 && elapsed < 6000, `took ${elapsed} ms`);
+  });
+
+  test('a failed registration is reported once, not as a server disconnect', async () => {
+    const port = await fakeChatServer((message, reply) => {
+      if (message.type === 'register') {
+        reply({
+          type: 'error',
+          id: message.id,
+          code: 'INTERNAL_ERROR',
+          message: 'internal server error',
+        });
+      }
+    });
+    const { code, stderr } = await run(['--port', String(port), '--username', 'alice']);
+    assert.equal(code, 1);
+    assert.equal(stderr, 'error: registration failed: internal server error\n');
+  });
+
+  // Windows cannot deliver SIGINT to a child process; this runs in CI (Linux).
+  test(
+    'a second Ctrl+C while leaving exits at once with code 130',
+    { skip: process.platform === 'win32' && 'SIGINT cannot be sent to a child on Windows' },
+    async () => {
+      const port = await fakeChatServer((message, reply) => {
+        if (message.type === 'register') reply({ type: 'ok', id: message.id, username: 'alice' });
+      });
+      const child = spawn(process.execPath, [entry, '--port', String(port), '--username', 'alice']);
+      let stdout = '';
+      child.stdout.on('data', (d) => (stdout += d));
+      const exited = new Promise((resolve) => child.on('exit', resolve));
+      await waitFor(() => stdout.includes('Registered as alice'), 5000, 'registration');
+      child.kill('SIGINT'); // starts quitting; the fake server never answers `quit`
+      await new Promise((r) => setTimeout(r, 200));
+      const started = Date.now();
+      child.kill('SIGINT');
+      assert.equal(await exited, 130);
+      assert.ok(Date.now() - started < 1000, 'did not wait for the quit timeout');
+    },
+  );
 
   test('a taken --username asks again; piped lines are not lost', async () => {
     const { port } = await setup();
@@ -311,7 +405,7 @@ describe('command-line client', () => {
     let stdout = '';
     child.stdout.on('data', (d) => (stdout += d));
     const exited = new Promise((resolve) => child.on('exit', resolve));
-    while (!stdout.includes('Registered as dave')) await new Promise((r) => setTimeout(r, 20));
+    await waitFor(() => stdout.includes('Registered as dave'), 5000, 'registration');
     await server.close({ reason: 'maintenance', graceMs: 200 });
     assert.equal(await exited, 1);
     assert.match(stdout, /The server is shutting down: maintenance/);

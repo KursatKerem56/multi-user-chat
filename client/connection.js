@@ -195,13 +195,22 @@ export class ChatConnection extends EventEmitter {
   }
 
   #onData(chunk) {
+    // Decode first, then deliver. Only decoding errors count as the server's
+    // fault: an exception thrown by a UI handler during delivery must not be
+    // reported as "the server sent bad data".
+    const messages = [];
+    let decodeError = null;
     try {
-      for (const payload of this.#decoder.push(chunk)) this.#onMessage(parsePayload(payload));
+      for (const payload of this.#decoder.push(chunk)) messages.push(parsePayload(payload));
     } catch (err) {
-      // The server sent something we cannot decode: the stream is no longer
-      // trustworthy (PROTOCOL.md section 6.1), so stop here.
+      decodeError = err;
+    }
+    // Messages that arrived before the bad data are still delivered, in order.
+    for (const message of messages) this.#onMessage(message);
+    if (decodeError) {
+      // The stream is no longer trustworthy (PROTOCOL.md section 6.1): stop here.
       this.#closeInfo.reason = 'protocol-error';
-      this.#closeInfo.error = err;
+      this.#closeInfo.error = decodeError;
       this.#socket.destroy();
     }
   }
