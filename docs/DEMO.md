@@ -2,7 +2,7 @@
 
 Issue #41. The assignment says screenshots taken in advance are not enough: the application must run live during the presentation. This file is the demo script, the pre-flight checklist, the rehearsal log and the mock Q&A question bank.
 
-> **Status: draft.** Commands and expected output are written against the planned client commands (#15) and the protocol proposed in PR #47 (#3), and must be re-checked once the server and client are merged. Timings are filled in at the rehearsals. The slot split depends on the slides (#40).
+> **Status: draft.** Commands and expected output are written against the planned client commands (#15) and the protocol in [`PROTOCOL.md`](PROTOCOL.md), and must be re-checked once the server and client are merged. Timings are filled in at the rehearsals. The slot split depends on the slides (#40).
 
 ## Time budget
 
