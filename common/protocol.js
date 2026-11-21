@@ -76,6 +76,7 @@ export const ErrorCode = Object.freeze({
   NO_SUCH_USER: 'NO_SUCH_USER',
   INVALID_TARGET: 'INVALID_TARGET',
   EMPTY_MESSAGE: 'EMPTY_MESSAGE',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
 });
 
 /** Error codes after which the server closes the connection (section 6.1). */

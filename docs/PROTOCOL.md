@@ -135,25 +135,26 @@ A misbehaving client therefore never affects other clients, and the server never
 
 ### 6.2 Error codes
 
-| Code                 | Class   | Meaning                                                                             |
-| -------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `FRAME_TOO_LARGE`    | framing | Declared length is 0 or larger than `MAX_FRAME_SIZE`. Connection closed.            |
-| `SERVER_FULL`        | –       | The server is at its client limit. Sent instead of `welcome`; connection closed.    |
-| `MALFORMED`          | payload | Payload is not valid UTF-8, not valid JSON, not an object, or has no string `type`. |
-| `UNKNOWN_TYPE`       | request | `type` is not a request type from section 4.                                        |
-| `BAD_REQUEST`        | request | A required field is missing or has the wrong type.                                  |
-| `NOT_REGISTERED`     | request | Known request other than `register`/`ping`/`quit` sent before registering.          |
-| `ALREADY_REGISTERED` | request | `register` sent on a connection that already has a username.                        |
-| `INVALID_USERNAME`   | request | Username breaks the rules in section 7.                                             |
-| `USERNAME_TAKEN`     | request | Another connected user already has this username (case-insensitive).                |
-| `INVALID_ROOM`       | request | Room name breaks the rules in section 7.                                            |
-| `ALREADY_IN_ROOM`    | request | `join` for a room the user is already in.                                           |
-| `NOT_IN_ROOM`        | request | `leave` or `say` for a room the user is not in.                                     |
-| `ROOM_LIMIT`         | request | `join` would exceed `MAX_ROOMS_PER_USER`.                                           |
-| `NO_SUCH_ROOM`       | request | `members` for a room that does not exist.                                           |
-| `NO_SUCH_USER`       | request | `pm` to a username that is not online.                                              |
-| `INVALID_TARGET`     | request | `pm` to yourself.                                                                   |
-| `EMPTY_MESSAGE`      | request | `text` is empty or only whitespace.                                                 |
+| Code                 | Class   | Meaning                                                                                |
+| -------------------- | ------- | -------------------------------------------------------------------------------------- |
+| `FRAME_TOO_LARGE`    | framing | Declared length is 0 or larger than `MAX_FRAME_SIZE`. Connection closed.               |
+| `SERVER_FULL`        | –       | The server is at its client limit. Sent instead of `welcome`; connection closed.       |
+| `MALFORMED`          | payload | Payload is not valid UTF-8, not valid JSON, not an object, or has no string `type`.    |
+| `UNKNOWN_TYPE`       | request | `type` is not a request type from section 4.                                           |
+| `BAD_REQUEST`        | request | A required field is missing or has the wrong type.                                     |
+| `NOT_REGISTERED`     | request | Known request other than `register`/`ping`/`quit` sent before registering.             |
+| `ALREADY_REGISTERED` | request | `register` sent on a connection that already has a username.                           |
+| `INVALID_USERNAME`   | request | Username breaks the rules in section 7.                                                |
+| `USERNAME_TAKEN`     | request | Another connected user already has this username (case-insensitive).                   |
+| `INVALID_ROOM`       | request | Room name breaks the rules in section 7.                                               |
+| `ALREADY_IN_ROOM`    | request | `join` for a room the user is already in.                                              |
+| `NOT_IN_ROOM`        | request | `leave` or `say` for a room the user is not in.                                        |
+| `ROOM_LIMIT`         | request | `join` would exceed `MAX_ROOMS_PER_USER`.                                              |
+| `NO_SUCH_ROOM`       | request | `members` for a room that does not exist.                                              |
+| `NO_SUCH_USER`       | request | `pm` to a username that is not online.                                                 |
+| `INVALID_TARGET`     | request | `pm` to yourself.                                                                      |
+| `EMPTY_MESSAGE`      | request | `text` is empty or only whitespace.                                                    |
+| `INTERNAL_ERROR`     | server  | The server failed unexpectedly while handling this request. The connection stays open. |
 
 ### 6.3 Order of checks
 
@@ -178,6 +179,8 @@ Examples:
 | `{"type":"say","room":"lab","text":" "}`  | not a member       | `EMPTY_MESSAGE`  | 6               |
 | `{"type":"say","room":"lab","text":"hi"}` | not a member       | `NOT_IN_ROOM`    | 7               |
 | `{"type":"register","username":"ALICE"}`  | `alice` is online  | `USERNAME_TAKEN` | 7               |
+
+If handling a request that passed every check still fails unexpectedly (a bug in the server), the reply is `INTERNAL_ERROR` and the connection stays open, so one faulty handler cannot disconnect or crash anyone.
 
 If the request has a usable `id`, the error reply carries it; if the payload could not be parsed (step 2) or `id` itself is invalid (step 5), the reply has `"id": null`.
 

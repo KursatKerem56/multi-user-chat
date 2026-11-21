@@ -1,0 +1,285 @@
+import { after, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import net from 'node:net';
+import { encode, ProtocolError } from '../common/framing.js';
+import { ErrorCode, MAX_FRAME_SIZE, PROTOCOL_VERSION } from '../common/protocol.js';
+import { fakeRegister, startServer, TestClient, waitFor } from './helpers.js';
+
+const header = (n) => {
+  const b = Buffer.alloc(4);
+  b.writeUInt32BE(n);
+  return b;
+};
+const rawFrame = (text) => Buffer.concat([header(Buffer.byteLength(text)), Buffer.from(text)]);
+
+const servers = [];
+async function setup(options) {
+  const ctx = await startServer(options);
+  servers.push(ctx.server);
+  return ctx;
+}
+after(() => Promise.all(servers.map((s) => s.close({ graceMs: 50 }))));
+
+describe('accepting clients', () => {
+  test('a new client gets welcome first', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    assert.deepEqual(client.welcome, {
+      type: 'welcome',
+      server: 'multi-user-chat',
+      version: PROTOCOL_VERSION,
+      maxFrameSize: MAX_FRAME_SIZE,
+    });
+    await client.close();
+  });
+
+  test('serves at least 10 clients at the same time', async () => {
+    const { server, port } = await setup();
+    const clients = await Promise.all(Array.from({ length: 10 }, () => TestClient.connect(port)));
+    assert.equal(server.sessions.size, 10);
+    // Every client pings at once; every reply must go to the right client.
+    clients.forEach((c, i) => c.send({ type: 'ping', id: 100 + i }));
+    const replies = await Promise.all(clients.map((c) => c.next()));
+    replies.forEach((r, i) => assert.deepEqual(r, { type: 'pong', id: 100 + i }));
+    await Promise.all(clients.map((c) => c.close()));
+    await waitFor(() => server.sessions.size === 0, 2000, 'sessions to close');
+    assert.equal(server.stats.peak, 10);
+  });
+
+  test('rejects clients over --max-clients with SERVER_FULL, then accepts again', async () => {
+    const { server, port } = await setup({ maxClients: 2 });
+    const a = await TestClient.connect(port);
+    const b = await TestClient.connect(port);
+    const c = await TestClient.connect(port, { welcome: false });
+    const refused = await c.next();
+    assert.equal(refused.code, ErrorCode.SERVER_FULL);
+    assert.equal(refused.id, null);
+    await c.closed;
+    assert.equal(server.stats.rejected, 1);
+
+    await a.close();
+    await waitFor(() => server.sessions.size === 1);
+    const d = await TestClient.connect(port);
+    assert.equal(d.welcome.type, 'welcome');
+    await Promise.all([b.close(), d.close()]);
+  });
+});
+
+describe('order of checks (PROTOCOL.md 6.3)', () => {
+  test('ping works before registering; a missing id is answered with id null', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    assert.deepEqual(await client.request({ type: 'ping', id: 7 }), { type: 'pong', id: 7 });
+    assert.deepEqual(await client.request({ type: 'ping' }), { type: 'pong', id: null });
+    await client.close();
+  });
+
+  test('unknown type before registering → UNKNOWN_TYPE (not NOT_REGISTERED)', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    const reply = await client.request({ type: 'dance', id: 3 });
+    assert.equal(reply.code, ErrorCode.UNKNOWN_TYPE);
+    assert.equal(reply.id, 3);
+    await client.close();
+  });
+
+  test('known request before registering → NOT_REGISTERED', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    for (const type of ['join', 'leave', 'say', 'pm', 'rooms', 'users', 'members']) {
+      const reply = await client.request({ type, id: 4 });
+      assert.equal(reply.code, ErrorCode.NOT_REGISTERED, type);
+      assert.equal(reply.id, 4);
+    }
+    await client.close();
+  });
+
+  test('register twice → ALREADY_REGISTERED', async () => {
+    const { port } = await setup({ handlers: fakeRegister });
+    const client = await TestClient.connect(port);
+    assert.equal((await client.register('alice')).type, 'ok');
+    const reply = await client.request({ type: 'register', id: 2, username: 'bob' });
+    assert.equal(reply.code, ErrorCode.ALREADY_REGISTERED);
+    await client.close();
+  });
+
+  test('an invalid id → BAD_REQUEST with id null', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    for (const id of [-1, 1.5, 'x', [1]]) {
+      const reply = await client.request({ type: 'ping', id });
+      assert.equal(reply.code, ErrorCode.BAD_REQUEST, JSON.stringify(id));
+      assert.equal(reply.id, null);
+    }
+    await client.close();
+  });
+
+  test('MALFORMED payloads are answered and the connection stays usable', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    for (const text of ['{"type":', '[1,2]', '{"id":1}']) {
+      client.sendRaw(rawFrame(text));
+      const reply = await client.next();
+      assert.equal(reply.code, ErrorCode.MALFORMED, text);
+      assert.equal(reply.id, null);
+    }
+    assert.equal((await client.request({ type: 'ping', id: 1 })).type, 'pong');
+    await client.close();
+  });
+});
+
+describe('framing errors', () => {
+  for (const [name, bytes] of [
+    ['zero length', header(0)],
+    ['1 MiB declared length', header(1024 * 1024)],
+  ]) {
+    test(`${name}: error with id null, then the server closes the connection`, async () => {
+      const { server, port, logs } = await setup();
+      const bystander = await TestClient.connect(port);
+      const client = await TestClient.connect(port);
+      client.sendRaw(bytes);
+      const reply = await client.next();
+      assert.equal(reply.code, ErrorCode.FRAME_TOO_LARGE);
+      assert.equal(reply.id, null);
+      await client.closed;
+      await waitFor(
+        () => logs.some((l) => l.includes('disconnected: protocol-error')),
+        2000,
+        'protocol-error disconnect in the log',
+      );
+      // Other clients are not affected.
+      assert.equal((await bystander.request({ type: 'ping', id: 9 })).type, 'pong');
+      assert.equal(server.sessions.size, 1);
+      await bystander.close();
+    });
+  }
+});
+
+describe('request handling', () => {
+  test('several requests in one TCP write are answered in order', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    client.sendRaw(Buffer.concat([1, 2, 3].map((id) => encode({ type: 'ping', id }))));
+    for (const id of [1, 2, 3]) assert.deepEqual(await client.next(), { type: 'pong', id });
+    await client.close();
+  });
+
+  test('a ProtocolError from a handler becomes an error reply', async () => {
+    const handlers = {
+      ...fakeRegister,
+      rooms() {
+        throw new ProtocolError(ErrorCode.NO_SUCH_ROOM, 'nope');
+      },
+    };
+    const { port } = await setup({ handlers });
+    const client = await TestClient.connect(port);
+    await client.register('alice');
+    const reply = await client.request({ type: 'rooms', id: 5 });
+    assert.deepEqual(reply, { type: 'error', id: 5, code: 'NO_SUCH_ROOM', message: 'nope' });
+    await client.close();
+  });
+
+  test('a crashing handler → INTERNAL_ERROR; the client and the server keep working', async () => {
+    const handlers = {
+      ...fakeRegister,
+      users() {
+        throw new TypeError('bug');
+      },
+    };
+    const { server, port, logs } = await setup({ handlers });
+    const client = await TestClient.connect(port);
+    const other = await TestClient.connect(port);
+    await client.register('alice');
+    const reply = await client.request({ type: 'users', id: 6 });
+    assert.equal(reply.code, ErrorCode.INTERNAL_ERROR);
+    assert.equal(reply.id, 6);
+    assert.ok(logs.some((l) => l.startsWith('ERROR') && l.includes('bug')));
+    assert.equal((await client.request({ type: 'ping', id: 7 })).type, 'pong');
+    assert.equal((await other.request({ type: 'ping', id: 8 })).type, 'pong');
+    assert.equal(server.sessions.size, 2);
+    await Promise.all([client.close(), other.close()]);
+  });
+
+  test('requests not implemented yet answer INTERNAL_ERROR instead of crashing', async () => {
+    const { port } = await setup();
+    const client = await TestClient.connect(port);
+    const reply = await client.request({ type: 'register', id: 1, username: 'alice' });
+    assert.equal(reply.code, ErrorCode.INTERNAL_ERROR);
+    await client.close();
+  });
+
+  test('quit → ok, then the server closes; frames after quit are ignored', async () => {
+    const { server, port, logs } = await setup();
+    const client = await TestClient.connect(port);
+    client.sendRaw(
+      Buffer.concat([encode({ type: 'quit', id: 1 }), encode({ type: 'ping', id: 2 })]),
+    );
+    assert.deepEqual(await client.next(), { type: 'ok', id: 1 });
+    await client.closed;
+    assert.equal(client.pending, 0, 'no pong after quit');
+    await waitFor(() => server.sessions.size === 0);
+    assert.ok(logs.some((l) => l.includes('disconnected: quit')));
+  });
+});
+
+describe('register timeout', () => {
+  test('a client that never registers is disconnected', async () => {
+    const { server, port, logs } = await setup({ registerTimeoutMs: 100 });
+    const client = await TestClient.connect(port);
+    await client.closed;
+    await waitFor(() => server.sessions.size === 0);
+    assert.ok(logs.some((l) => l.includes('disconnected: register-timeout')));
+  });
+
+  test('a registered client is not', async () => {
+    const { server, port } = await setup({ registerTimeoutMs: 100, handlers: fakeRegister });
+    const client = await TestClient.connect(port);
+    await client.register('alice');
+    await new Promise((r) => setTimeout(r, 250));
+    assert.equal(server.sessions.size, 1);
+    await client.close();
+  });
+});
+
+describe('shutdown', () => {
+  test('every client gets shutdown and is closed; close() resolves', async () => {
+    const { server, port } = await setup();
+    const clients = await Promise.all([1, 2, 3].map(() => TestClient.connect(port)));
+    const closing = server.close({ reason: 'test over' });
+    for (const c of clients) {
+      assert.deepEqual(await c.next(), { type: 'shutdown', reason: 'test over' });
+      await c.closed;
+    }
+    await closing;
+    assert.equal(server.sessions.size, 0);
+  });
+
+  test('a client that never closes its side is destroyed after the grace period', async () => {
+    const { server, port } = await setup();
+    // allowHalfOpen: this client does not answer the server's FIN with its own.
+    const stubborn = net.connect({ host: '127.0.0.1', port, allowHalfOpen: true });
+    stubborn.on('error', () => {});
+    await new Promise((r) => stubborn.once('connect', r));
+    await waitFor(() => server.sessions.size === 1);
+    const started = Date.now();
+    await server.close({ graceMs: 150 });
+    assert.ok(Date.now() - started >= 140, 'waited for the grace period');
+    assert.equal(server.sessions.size, 0);
+    stubborn.destroy();
+  });
+
+  test('new connections are refused while shutting down', async () => {
+    const { server, port } = await setup();
+    const keep = await TestClient.connect(port);
+    keep.socket.pause(); // do not react, so the server stays in its grace period
+    const closing = server.close({ graceMs: 200 });
+    const late = net.connect({ host: '127.0.0.1', port });
+    const result = await new Promise((resolve) => {
+      late.on('error', (err) => resolve(err.code));
+      late.on('close', () => resolve('closed'));
+    });
+    assert.ok(['closed', 'ECONNREFUSED', 'ECONNRESET'].includes(result), result);
+    keep.socket.resume();
+    await closing;
+  });
+});
