@@ -12,10 +12,16 @@ export class Session {
    * @param {number} [options.maxOutboundBuffer] bytes that may wait in Node's
    *   send queue before the client counts as a slow consumer (DESIGN.md 5)
    * @param {(session: Session, queued: number) => void} [options.onSlowConsumer]
+   * @param {(session: Session, type: string | null, bytes: number) => void} [options.onFrameOut]
+   *   called after every frame written (the debug log, #13)
    */
-  constructor(socket, { maxOutboundBuffer = Infinity, onSlowConsumer = () => {} } = {}) {
+  constructor(
+    socket,
+    { maxOutboundBuffer = Infinity, onSlowConsumer = () => {}, onFrameOut = null } = {},
+  ) {
     this.maxOutboundBuffer = maxOutboundBuffer;
     this.onSlowConsumer = onSlowConsumer;
+    this.onFrameOut = onFrameOut;
     this.id = nextId++;
     this.socket = socket;
     // Captured now: remoteAddress/remotePort are undefined once the socket is closed.
@@ -42,15 +48,16 @@ export class Session {
 
   /**
    * Write an already-encoded frame. Broadcasts encode once and call this for
-   * every member. Returns false if the frame was not written because the
-   * connection is going away.
+   * every member. `type` is the message type, for the debug log. Returns
+   * false if the frame was not written because the connection is going away.
    */
-  sendFrame(frame) {
+  sendFrame(frame, type = null) {
     // Never write to a connection that is closing: the write would only fail.
     if (this.closed || this.closeReason || !this.socket.writable) return false;
     this.socket.write(frame);
     this.stats.framesOut++;
     this.stats.bytesOut += frame.length;
+    this.onFrameOut?.(this, type, frame.length);
     // Slow consumer (DESIGN.md section 5): the client is not reading, TCP flow
     // control has filled the kernel buffers, and Node is now queueing in
     // memory. Drop this client instead of letting the queue grow without bound.
@@ -64,7 +71,7 @@ export class Session {
 
   /** Encode and send one message. */
   send(message) {
-    return this.sendFrame(encode(message));
+    return this.sendFrame(encode(message), message.type);
   }
 
   /** `ok` reply to `request`, with extra result fields. */
