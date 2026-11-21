@@ -6,7 +6,16 @@ import { Reply } from '../common/protocol.js';
 let nextId = 1;
 
 export class Session {
-  constructor(socket) {
+  /**
+   * @param {import('node:net').Socket} socket
+   * @param {object} [options]
+   * @param {number} [options.maxOutboundBuffer] bytes that may wait in Node's
+   *   send queue before the client counts as a slow consumer (DESIGN.md 5)
+   * @param {(session: Session, queued: number) => void} [options.onSlowConsumer]
+   */
+  constructor(socket, { maxOutboundBuffer = Infinity, onSlowConsumer = () => {} } = {}) {
+    this.maxOutboundBuffer = maxOutboundBuffer;
+    this.onSlowConsumer = onSlowConsumer;
     this.id = nextId++;
     this.socket = socket;
     // Captured now: remoteAddress/remotePort are undefined once the socket is closed.
@@ -37,10 +46,19 @@ export class Session {
    * connection is going away.
    */
   sendFrame(frame) {
-    if (this.closed || !this.socket.writable) return false;
+    // Never write to a connection that is closing: the write would only fail.
+    if (this.closed || this.closeReason || !this.socket.writable) return false;
     this.socket.write(frame);
     this.stats.framesOut++;
     this.stats.bytesOut += frame.length;
+    // Slow consumer (DESIGN.md section 5): the client is not reading, TCP flow
+    // control has filled the kernel buffers, and Node is now queueing in
+    // memory. Drop this client instead of letting the queue grow without bound.
+    const queued = this.socket.writableLength;
+    if (queued > this.maxOutboundBuffer) {
+      this.onSlowConsumer(this, queued);
+      this.destroy('slow-consumer');
+    }
     return true;
   }
 

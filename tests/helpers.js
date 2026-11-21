@@ -32,6 +32,25 @@ export const fakeRegister = {
   },
 };
 
+/**
+ * Stand-in for the `join` handler (#8), so disconnect cleanup can be tested
+ * before #8 is merged. Follows the state contract in DESIGN.md 4.1.
+ */
+export const fakeJoin = {
+  join({ server, session, message }) {
+    const key = message.room.toLowerCase();
+    let room = server.rooms.get(key);
+    if (!room) {
+      room = { name: message.room, members: new Set(), createdAt: Date.now() };
+      server.rooms.set(key, room);
+    }
+    server.broadcast(room.members, { type: 'joined', room: room.name, user: session.username });
+    room.members.add(session);
+    session.rooms.add(room);
+    session.ok(message, { room: room.name, members: [...room.members].map((s) => s.username) });
+  },
+};
+
 /** Resolve when `predicate()` is true, polling briefly; reject after `ms`. */
 export async function waitFor(predicate, ms = 2000, what = 'condition') {
   const end = Date.now() + ms;
