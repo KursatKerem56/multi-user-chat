@@ -1,0 +1,6 @@
+# Keep LF line endings in the repo so Prettier and diffs agree on Windows/macOS/Linux.
+* text=auto eol=lf
+*.pcap binary
+*.pcapng binary
+*.png binary
+*.pdf binary
