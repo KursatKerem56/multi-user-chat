@@ -29,8 +29,14 @@ const SERVER_NAME = 'multi-user-chat';
 
 export const DEFAULT_MAX_CLIENTS = 100;
 export const SHUTDOWN_GRACE_MS = 2000;
-/** Slow-consumer limit: bytes queued for one client (DESIGN.md section 5). */
+/**
+ * Slow-consumer limits (DESIGN.md section 5): a client whose send queue stays
+ * above MAX_OUTBOUND_BUFFER for SLOW_CONSUMER_GRACE_MS, or ever passes
+ * HARD_OUTBOUND_BUFFER, is disconnected.
+ */
 export const MAX_OUTBOUND_BUFFER = 1024 * 1024;
+export const HARD_OUTBOUND_BUFFER = 4 * MAX_OUTBOUND_BUFFER;
+export const SLOW_CONSUMER_GRACE_MS = 2000;
 
 /** Request ids must be non-negative integers (PROTOCOL.md section 3). */
 const isValidId = (id) => Number.isInteger(id) && id >= 0;
@@ -70,6 +76,8 @@ export class ChatServer {
     maxClients = DEFAULT_MAX_CLIENTS,
     registerTimeoutMs = REGISTER_TIMEOUT_MS,
     maxOutboundBuffer = MAX_OUTBOUND_BUFFER,
+    hardOutboundBuffer = Math.max(HARD_OUTBOUND_BUFFER, maxOutboundBuffer),
+    slowConsumerGraceMs = SLOW_CONSUMER_GRACE_MS,
     logger = consoleLogger,
     handlers = {},
     statsIntervalMs = 0,
@@ -77,6 +85,8 @@ export class ChatServer {
     this.maxClients = maxClients;
     this.registerTimeoutMs = registerTimeoutMs;
     this.maxOutboundBuffer = maxOutboundBuffer;
+    this.hardOutboundBuffer = hardOutboundBuffer;
+    this.slowConsumerGraceMs = slowConsumerGraceMs;
     this.statsIntervalMs = statsIntervalMs;
     this.log = logger;
     this.handlers = { ...defaultHandlers, ...handlers };
@@ -166,8 +176,15 @@ export class ChatServer {
 
     const session = new Session(socket, {
       maxOutboundBuffer: this.maxOutboundBuffer,
-      onSlowConsumer: (s, queued) =>
-        this.log.warn(`${s.label} is not reading: ${queued} bytes queued, disconnecting`),
+      hardOutboundBuffer: this.hardOutboundBuffer,
+      slowConsumerGraceMs: this.slowConsumerGraceMs,
+      onSlowConsumer: (s, queued, sustained) =>
+        this.log.warn(
+          `${s.label} is not reading: ${queued} bytes queued ` +
+            (sustained
+              ? `for over ${this.slowConsumerGraceMs} ms, disconnecting`
+              : `(limit ${this.hardOutboundBuffer}), disconnecting`),
+        ),
       onFrameOut: this.log.debugEnabled
         ? (s, type, bytes) => this.log.debug(`${s.label} -> ${type ?? 'frame'} ${bytes} B`)
         : null,
@@ -367,7 +384,7 @@ export class ChatServer {
   #onClose(session) {
     if (session.closed) return;
     session.closed = true;
-    session.clearRegisterTimer();
+    session.clearTimers();
     const reason = session.closeReason ?? 'closed';
 
     // 1. An incomplete frame is discarded, never processed.

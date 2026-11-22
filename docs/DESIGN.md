@@ -138,7 +138,14 @@ These must hold after every handler returns. Tests in #18 check them.
 
 A client that stops reading (a suspended process, a very slow link) causes TCP **flow control** to kick in: its receive window drops to zero, the server's kernel send buffer for that socket fills, and our queue for it starts to grow. Without a limit, one stuck client in a busy room could make the server's memory grow without bound.
 
-**Policy:** before writing to a session, the server checks `socket.writableLength`. If it exceeds **`MAX_OUTBOUND_BUFFER = 1 MiB`**, the session is considered a slow consumer and is disconnected (`socket.destroy()`, reason `slow-consumer` in the log, `left` with reason `disconnect` to its rooms). Other members are never delayed, because their writes go to their own queues.
+**Policy:** after every write to a session, the server looks at `socket.writableLength`:
+
+- above **`MAX_OUTBOUND_BUFFER = 1 MiB`**, it starts a **`SLOW_CONSUMER_GRACE_MS = 2 s`** timer. If the queue is _still_ above 1 MiB when the timer fires, the session is a slow consumer and is disconnected. If the client caught up in the meantime, nothing happens;
+- above **`HARD_OUTBOUND_BUFFER = 4 MiB`**, the session is disconnected at once, without waiting.
+
+Disconnecting means `socket.destroy()`, reason `slow-consumer` in the log, and `left` with reason `disconnect` to its rooms. Other members are never delayed, because their writes go to their own queues.
+
+**Why not drop at 1 MiB straight away?** A large queue right after a write does not prove the client has stopped reading. On Windows, Node counts a write in `writableLength` until its completion is processed on a later event-loop turn, even when the kernel accepted the bytes at once. A burst of long messages, for example several members each sending a 60 KB message at the same moment, therefore makes the queue of a client that is reading normally look large for a moment. Dropping on the spot disconnected healthy clients on Windows: 5 readers each receiving 40 frames of 60 KB in one turn were all dropped. A client that has really stopped reading is the one whose queue _stays_ large, which is what the grace period tests. The hard limit keeps memory bounded while the timer runs.
 
 1 MiB holds at least 16 maximum-size frames, or thousands of normal chat messages, so a client that is merely busy for a moment is not dropped.
 
@@ -195,19 +202,21 @@ Because cleanup only runs on `'close'`, and `'close'` fires exactly once per soc
 | Write fails (peer already gone)        | `'error' EPIPE`/`ECONNRESET` on that socket                           | Cleanup of that session only; other members of the broadcast still get the message.                                             |
 | Framing error (`FRAME_TOO_LARGE`)      | Bad length prefix                                                     | `error` event, then `socket.end()`; logged as `protocol-error`.                                                                 |
 | Never registers                        | No `register` within 30 s                                             | `socket.end()`; logged as `register-timeout`.                                                                                   |
-| Slow consumer                          | `writableLength > 1 MiB`                                              | `socket.destroy()`; logged as `slow-consumer`.                                                                                  |
+| Slow consumer                          | `writableLength > 1 MiB` for 2 s, or `> 4 MiB` at any time            | `socket.destroy()`; logged as `slow-consumer`.                                                                                  |
 
 ## 7. Limits
 
-| Limit                 | Default | Configurable           | Purpose                                                         |
-| --------------------- | ------- | ---------------------- | --------------------------------------------------------------- |
-| Maximum clients       | 100     | `--max-clients`        | Bound memory and file descriptors; the assignment requires ≥ 5. |
-| `MAX_FRAME_SIZE`      | 64 KiB  | no (protocol constant) | Bound memory per partial frame (PROTOCOL.md).                   |
-| `MAX_OUTBOUND_BUFFER` | 1 MiB   | no                     | Slow-consumer protection (section 5).                           |
-| `REGISTER_TIMEOUT`    | 30 s    | no                     | Drop connections that never register.                           |
-| `MAX_ROOMS_PER_USER`  | 10      | no                     | Bound per-user fan-out.                                         |
+| Limit                    | Default | Configurable           | Purpose                                                         |
+| ------------------------ | ------- | ---------------------- | --------------------------------------------------------------- |
+| Maximum clients          | 100     | `--max-clients`        | Bound memory and file descriptors; the assignment requires ≥ 5. |
+| `MAX_FRAME_SIZE`         | 64 KiB  | no (protocol constant) | Bound memory per partial frame (PROTOCOL.md).                   |
+| `MAX_OUTBOUND_BUFFER`    | 1 MiB   | no                     | Slow-consumer protection (section 5).                           |
+| `SLOW_CONSUMER_GRACE_MS` | 2 s     | no                     | How long the queue may stay above 1 MiB (section 5).            |
+| `HARD_OUTBOUND_BUFFER`   | 4 MiB   | no                     | Queue size that drops a client at once (section 5).             |
+| `REGISTER_TIMEOUT`       | 30 s    | no                     | Drop connections that never register.                           |
+| `MAX_ROOMS_PER_USER`     | 10      | no                     | Bound per-user fan-out.                                         |
 
-Worst-case memory per client is therefore roughly 64 KiB (partial incoming frame) + 1 MiB (outgoing queue) + small bookkeeping.
+Worst-case memory per client is therefore roughly 64 KiB (partial incoming frame) + 4 MiB (outgoing queue, for at most 2 s above 1 MiB) + small bookkeeping.
 
 ## 8. Shutdown
 
