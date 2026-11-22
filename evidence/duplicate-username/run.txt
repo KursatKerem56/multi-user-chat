@@ -1,0 +1,41 @@
+server 127.0.0.1:5050, username "alice"
+run at 2026-11-22T15:37:16.667Z
+
+--- sequential ---
+  A register "alice" -> ok alice
+  B register "alice" -> error USERNAME_TAKEN (id 2)
+  B message: "username \"alice\" is already taken"
+  B connection still open: true
+  B retry   "alice-2" -> ok alice-2 (same connection)
+  => PASS
+
+--- variants ---
+  A register "alice" -> ok alice
+  B register "ALICE" -> error USERNAME_TAKEN
+  B register "AlIcE" -> error USERNAME_TAKEN
+  B register " alice" -> error INVALID_USERNAME
+  B register "alice " -> error INVALID_USERNAME
+  B register "al ice" -> error INVALID_USERNAME
+  B connection still open: true
+  => PASS
+
+--- race ---
+  8 connections sent register "alice" at the same moment
+  accepted: 1 (id 0)
+  USERNAME_TAKEN: 7
+  other replies: 0
+  => PASS
+
+--- freedOnQuit ---
+  A register "alice" -> ok alice
+  A quit -> ok, then the server closes the connection
+  "alice" available again after a clean quit: true
+  => PASS
+
+--- freedOnReset ---
+  A register "alice" -> ok alice
+  A connection reset (RST), with no quit and no FIN
+  "alice" available again after an abrupt disconnect: true
+  => PASS
+
+all 5 cases passed

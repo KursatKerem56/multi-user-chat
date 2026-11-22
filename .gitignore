@@ -5,6 +5,8 @@ node_modules/
 logs/
 *.log
 npm-debug.log*
+# ...except captured server logs, which are test evidence (#31)
+!evidence/**/*.log
 
 # Environment
 .env

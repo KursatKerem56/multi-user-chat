@@ -1,0 +1,4 @@
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+username "alice" is already taken (USERNAME_TAKEN). Please choose another username.
+Registered as bob. Type /help for commands, /join <room> to start.
+*** Online (2): alice, bob
