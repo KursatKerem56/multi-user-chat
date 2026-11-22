@@ -9,7 +9,23 @@
 // Any other exception is turned into an INTERNAL_ERROR reply.
 
 import { ProtocolError } from '../common/framing.js';
-import { ErrorCode, nameKey, Reply, Request, USERNAME_PATTERN } from '../common/protocol.js';
+import {
+  ErrorCode,
+  Event,
+  LeaveReason,
+  Reply,
+  Request,
+  ROOM_PATTERN,
+  USERNAME_PATTERN,
+} from '../common/protocol.js';
+import {
+  claimUsername,
+  joinRoom,
+  leaveRoom,
+  memberNames,
+  requireRoom,
+  roomSummaries,
+} from './state.js';
 
 /**
  * Step 5 of the order of checks: every listed field must be present with the
@@ -28,6 +44,20 @@ export function requireFields(message, spec) {
     }
   }
   return message;
+}
+
+/**
+ * Step 6 of the order of checks, for the `room` field (PROTOCOL.md section 7).
+ * Checked before any lookup, so an unusable name is INVALID_ROOM rather than
+ * NOT_IN_ROOM or NO_SUCH_ROOM.
+ */
+function requireRoomName(room) {
+  if (!ROOM_PATTERN.test(room)) {
+    throw new ProtocolError(
+      ErrorCode.INVALID_ROOM,
+      'room name must be 1-32 characters of A-Z a-z 0-9 _ -',
+    );
+  }
 }
 
 /** Placeholder for handlers owned by other issues, until they are merged. */
@@ -60,20 +90,9 @@ export const handlers = {
         'username must be 1-20 characters of A-Z a-z 0-9 _ -',
       );
     }
-    // Step 7: server state. Names are unique case-insensitively, but the
-    // spelling the client chose is what everyone is shown (PROTOCOL.md 3).
-    //
-    // Race safety (DESIGN.md 2.3): the lookup and the claim below are plain
-    // synchronous statements with no `await` between them, so this handler
-    // runs to completion before any other client's handler starts. Two
-    // clients sending `register` with the same name in the same instant are
-    // served one after the other and exactly one finds the name free.
-    const key = nameKey(username);
-    if (server.users.has(key)) {
-      throw new ProtocolError(ErrorCode.USERNAME_TAKEN, `username "${username}" is already taken`);
-    }
-    server.users.set(key, session);
-    session.username = username;
+    // Step 7: server state (USERNAME_TAKEN, and the race argument) is in
+    // state.js, with the rest of the invariants it has to keep.
+    claimUsername(server, session, username);
     // The connection stays open after INVALID_USERNAME or USERNAME_TAKEN, so a
     // client can simply try another name on the same connection. The name is
     // released by the server's cleanup when the connection closes, however it
@@ -81,10 +100,56 @@ export const handlers = {
     session.ok(message, { username });
   },
 
-  [Request.JOIN]: notImplemented('#8'),
-  [Request.LEAVE]: notImplemented('#8'),
-  [Request.ROOMS]: notImplemented('#8'),
-  [Request.MEMBERS]: notImplemented('#8'),
+  /**
+   * `join` (#8). Creates the room if nobody is in it yet; the sender is
+   * acknowledged with the full member list and the other members get a
+   * `joined` event.
+   */
+  [Request.JOIN]({ server, session, message }) {
+    const { room: requested } = requireFields(message, { room: 'string' });
+    requireRoomName(requested);
+    const room = joinRoom(server, session, requested);
+    session.ok(message, { room: room.name, members: memberNames(room) });
+    // `joined` goes to the other members (PROTOCOL.md 5.2); the sender
+    // already learned it from the member list in its own `ok`.
+    server.broadcast(
+      room.members,
+      { type: Event.JOINED, room: room.name, user: session.username },
+      { except: session },
+    );
+  },
+
+  /**
+   * `leave` (#8). The room is deleted once its last member leaves, so a
+   * `rooms` listing only ever shows rooms somebody is in.
+   */
+  [Request.LEAVE]({ server, session, message }) {
+    const { room: requested } = requireFields(message, { room: 'string' });
+    requireRoomName(requested);
+    const room = leaveRoom(server, session, requested);
+    session.ok(message, { room: room.name });
+    // Empty by now means the room is gone; there is nobody left to tell.
+    server.broadcast(room.members, {
+      type: Event.LEFT,
+      room: room.name,
+      user: session.username,
+      reason: LeaveReason.LEAVE,
+    });
+  },
+
+  /** `rooms` (#8): every room that exists, with how many members it has. */
+  [Request.ROOMS]({ server, session, message }) {
+    session.ok(message, { rooms: roomSummaries(server) });
+  },
+
+  /** `members` (#8): who is in one room. Readable by any registered user. */
+  [Request.MEMBERS]({ server, session, message }) {
+    const { room: requested } = requireFields(message, { room: 'string' });
+    requireRoomName(requested);
+    const room = requireRoom(server, requested);
+    session.ok(message, { room: room.name, members: memberNames(room) });
+  },
+
   [Request.SAY]: notImplemented('#9'),
   [Request.PM]: notImplemented('#10'),
   [Request.USERS]: notImplemented('#11'),
