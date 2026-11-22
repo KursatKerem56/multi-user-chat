@@ -68,14 +68,6 @@ if (values['log-file']) {
 const logger = createLogger({ level: values['log-level'], file });
 
 const server = new ChatServer({ maxClients, logger, statsIntervalMs: statsInterval * 1000 });
-try {
-  await server.listen({ host: values.host, port });
-} catch (err) {
-  const hint = err.code === 'EADDRINUSE' ? ' (is another server already running?)' : '';
-  console.error(`cannot listen on ${values.host}:${port}: ${err.code ?? err.message}${hint}`);
-  await logger.close();
-  process.exit(1);
-}
 
 let stopping = false;
 async function stop(signal) {
@@ -89,5 +81,19 @@ async function stop(signal) {
   await logger.close(); // flush the log file before exiting
   process.exit(0);
 }
+// Installed before listen(): the "listening on" line is printed inside
+// listen(), and anything that reacts to it (a script, a test, a person) may
+// press Ctrl+C at once. Without a handler in place, that signal would kill the
+// process instead of shutting down cleanly. A signal that arrives before the
+// server is listening still exits cleanly: close() has nothing to close.
 process.on('SIGINT', () => stop('SIGINT'));
 process.on('SIGTERM', () => stop('SIGTERM'));
+
+try {
+  await server.listen({ host: values.host, port });
+} catch (err) {
+  const hint = err.code === 'EADDRINUSE' ? ' (is another server already running?)' : '';
+  console.error(`cannot listen on ${values.host}:${port}: ${err.code ?? err.message}${hint}`);
+  await logger.close();
+  process.exit(1);
+}

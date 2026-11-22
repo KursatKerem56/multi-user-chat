@@ -232,6 +232,36 @@ describe('slow consumers (DESIGN.md section 5)', () => {
     sleeper.socket.destroy();
     await reader.close();
   });
+
+  test('clients that are reading survive a burst of long messages (default limits)', async () => {
+    // 5 readers each get 40 frames of 60 KB in one event-loop turn: 2.4 MB,
+    // over the 1 MiB limit for a moment but under the 4 MiB hard limit. On
+    // Windows the whole burst counts as queued until the next turn, which used
+    // to drop every one of them as a slow consumer.
+    const COUNT = 40;
+    const burst = {
+      users({ server, session, message }) {
+        const big = { type: 'message', room: 'lab', from: 'x', text: 'y'.repeat(60_000), ts: 0 };
+        for (let i = 0; i < COUNT; i++) server.broadcast(server.sessions, big);
+        session.ok(message);
+      },
+    };
+    const { server, port } = await setup({ handlers: { ...handlers, ...burst } });
+    const clients = [];
+    for (let i = 0; i < 5; i++) clients.push(await member(port, `reader${i}`));
+    // Skip the join notices of later joiners.
+    await Promise.all(clients.slice(0, 4).map((c, i) => waitFor(() => c.pending >= 4 - i)));
+    for (const c of clients) while (c.pending) await c.next();
+
+    clients[0].send({ type: 'users', id: 3 });
+    for (const c of clients) {
+      let got = 0;
+      while (got < COUNT) if ((await c.next(10_000)).type === 'message') got++;
+    }
+    assert.equal(server.sessions.size, 5);
+    assert.equal(server.stats.disconnects['slow-consumer'] ?? 0, 0);
+    await Promise.all(clients.map((c) => c.close()));
+  });
 });
 
 describe('writes to a closing connection', () => {
@@ -256,5 +286,23 @@ describe('writes to a closing connection', () => {
     assert.equal(a.pending, 0, 'nothing after shutdown');
     assert.equal((await b.next()).type, 'shutdown');
     assert.equal(b.pending, 0);
+  });
+});
+
+describe('slow-consumer limits of ChatServer', () => {
+  test('the hard limit is 4 MiB, and never below the soft limit', async () => {
+    const { ChatServer, HARD_OUTBOUND_BUFFER } = await import('../server/server.js');
+    assert.equal(HARD_OUTBOUND_BUFFER, 4 * 1024 * 1024);
+    // A small soft limit (as tests use) must not shrink the hard one: on
+    // Windows a reading client can briefly hold a whole event-loop turn of
+    // writes, which can be more than 1 MiB.
+    assert.equal(
+      new ChatServer({ maxOutboundBuffer: 256 * 1024 }).hardOutboundBuffer,
+      HARD_OUTBOUND_BUFFER,
+    );
+    assert.equal(
+      new ChatServer({ maxOutboundBuffer: 8 * 1024 * 1024 }).hardOutboundBuffer,
+      8 * 1024 * 1024,
+    );
   });
 });
