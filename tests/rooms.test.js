@@ -188,7 +188,8 @@ describe('leave', () => {
     await alice.request({ type: 'join', id: 2, room: 'lab' });
     await alice.request({ type: 'leave', id: 3, room: 'lab' });
     assert.equal(server.rooms.size, 0, 'an empty room must be deleted (DESIGN.md 4.3)');
-    assert.equal(alice.socket.rooms, undefined);
+    // Invariant 2: the session's own back-reference is gone as well.
+    assert.equal([...server.sessions][0].rooms.size, 0);
 
     const again = await alice.request({ type: 'join', id: 4, room: 'lab' });
     assert.deepEqual(again.members, ['alice']);
