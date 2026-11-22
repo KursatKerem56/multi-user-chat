@@ -22,6 +22,7 @@ import {
 import {
   claimUsername,
   findRoom,
+  findUser,
   joinRoom,
   leaveRoom,
   memberNames,
@@ -223,6 +224,41 @@ export const handlers = {
     session.ok(message, { ts });
   },
 
-  [Request.PM]: notImplemented('#10'),
+  /**
+   * `pm` (#10): deliver `text` to one online user only. The sender gets an
+   * `ok` with the timestamp but no copy of its own message: unlike `say`,
+   * there is no room order to agree on, and the client already has the text.
+   */
+  [Request.PM]({ server, session, message }) {
+    const { to, text } = requireFields(message, { to: 'string', text: 'string' });
+    // Step 6: both field-value checks, before anything is looked up.
+    if (!USERNAME_PATTERN.test(to)) {
+      throw new ProtocolError(ErrorCode.INVALID_USERNAME, `"${to}" is not a valid username`);
+    }
+    requireText(text);
+    // Step 7. Messaging yourself is refused (PROTOCOL.md section 4); that is
+    // checked before NO_SUCH_USER so your own name never reports as offline.
+    const target = findUser(server, to);
+    if (target === session) {
+      throw new ProtocolError(
+        ErrorCode.INVALID_TARGET,
+        'you cannot send a private message to yourself',
+      );
+    }
+    if (!target) {
+      throw new ProtocolError(ErrorCode.NO_SUCH_USER, `no user called "${to}" is online`);
+    }
+    const ts = Date.now();
+    session.ok(message, { ts });
+    // `to` is the target's own spelling, so both sides see the same names.
+    target.send({
+      type: Event.PRIVATE,
+      from: session.username,
+      to: target.username,
+      text,
+      ts,
+    });
+  },
+
   [Request.USERS]: notImplemented('#11'),
 };
