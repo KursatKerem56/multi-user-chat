@@ -9,6 +9,7 @@ import { encode, parsePayload, ProtocolError } from '../common/framing.js';
 import {
   ErrorCode,
   Event,
+  HEADER_SIZE,
   LeaveReason,
   MAX_FRAME_SIZE,
   nameKey,
@@ -17,8 +18,10 @@ import {
   REGISTER_TIMEOUT_MS,
   Request,
   Reply,
+  ROOM_PATTERN,
 } from '../common/protocol.js';
 import { handlers as defaultHandlers } from './handlers.js';
+import { createLogger, quote } from './logger.js';
 import { Session } from './session.js';
 
 const KNOWN_REQUESTS = new Set(Object.values(Request));
@@ -32,12 +35,8 @@ export const MAX_OUTBOUND_BUFFER = 1024 * 1024;
 /** Request ids must be non-negative integers (PROTOCOL.md section 3). */
 const isValidId = (id) => Number.isInteger(id) && id >= 0;
 
-/** Default logger: timestamped lines on the console. */
-export const consoleLogger = {
-  info: (msg) => console.log(`${new Date().toISOString()} INFO  ${msg}`),
-  warn: (msg) => console.log(`${new Date().toISOString()} WARN  ${msg}`),
-  error: (msg) => console.error(`${new Date().toISOString()} ERROR ${msg}`),
-};
+/** Default logger: timestamped lines on the console (server/logger.js). */
+export const consoleLogger = createLogger();
 
 export class ChatServer {
   /** Every open connection, registered or not. */
@@ -46,11 +45,26 @@ export class ChatServer {
   users = new Map();
   /** Rooms: lower-case room name → { name, members: Set<Session>, createdAt } (#8). */
   rooms = new Map();
-  stats = { accepted: 0, rejected: 0, peak: 0, framesIn: 0, framesOut: 0, disconnects: {} };
+  /**
+   * Counters (DESIGN.md section 4.2). framesOut, bytesIn and bytesOut hold the
+   * totals of closed sessions; snapshot() adds the open ones.
+   */
+  stats = {
+    accepted: 0,
+    rejected: 0,
+    peak: 0,
+    framesIn: 0,
+    framesOut: 0,
+    bytesIn: 0,
+    bytesOut: 0,
+    relayed: 0,
+    disconnects: {},
+  };
 
   #netServer = null;
   #closing = null;
   #onDrained = null;
+  #statsTimer = null;
 
   constructor({
     maxClients = DEFAULT_MAX_CLIENTS,
@@ -58,10 +72,12 @@ export class ChatServer {
     maxOutboundBuffer = MAX_OUTBOUND_BUFFER,
     logger = consoleLogger,
     handlers = {},
+    statsIntervalMs = 0,
   } = {}) {
     this.maxClients = maxClients;
     this.registerTimeoutMs = registerTimeoutMs;
     this.maxOutboundBuffer = maxOutboundBuffer;
+    this.statsIntervalMs = statsIntervalMs;
     this.log = logger;
     this.handlers = { ...defaultHandlers, ...handlers };
   }
@@ -79,6 +95,13 @@ export class ChatServer {
         this.#netServer = server;
         const { address, port: boundPort } = server.address();
         this.log.info(`listening on ${address}:${boundPort} (max ${this.maxClients} clients)`);
+        if (this.statsIntervalMs > 0) {
+          this.#statsTimer = setInterval(
+            () => this.log.info(`stats: ${JSON.stringify(this.snapshot())}`),
+            this.statsIntervalMs,
+          );
+          this.#statsTimer.unref();
+        }
         resolve({ address, port: boundPort });
       });
     });
@@ -96,6 +119,7 @@ export class ChatServer {
 
   async #shutdown(reason, graceMs) {
     if (!this.#netServer) return;
+    clearInterval(this.#statsTimer);
     this.log.info(`shutting down: ${reason} (${this.sessions.size} clients connected)`);
     const listenerClosed = new Promise((resolve) => this.#netServer.close(() => resolve()));
     // Resolved by #onClose when the last session has been cleaned up.
@@ -144,6 +168,9 @@ export class ChatServer {
       maxOutboundBuffer: this.maxOutboundBuffer,
       onSlowConsumer: (s, queued) =>
         this.log.warn(`${s.label} is not reading: ${queued} bytes queued, disconnecting`),
+      onFrameOut: this.log.debugEnabled
+        ? (s, type, bytes) => this.log.debug(`${s.label} -> ${type ?? 'frame'} ${bytes} B`)
+        : null,
     });
     this.sessions.add(session);
     this.stats.accepted++;
@@ -200,30 +227,49 @@ export class ChatServer {
 
   /** Order of checks, PROTOCOL.md section 6.3, then the request handler. */
   #dispatch(session, payload) {
+    const bytes = HEADER_SIZE + payload.length;
     // Step 2: payload.
     let message;
     try {
       message = parsePayload(payload);
     } catch (err) {
-      session.error(null, err.code, err.message);
+      this.#debugIn(session, '(malformed)', bytes);
+      this.#reject(session, null, '(malformed)', err.code, err.message);
       return;
     }
     const request = { id: isValidId(message.id) ? message.id : null };
     const { type } = message;
+    // Known types print as they are; any other type is client text (#13).
+    const what = KNOWN_REQUESTS.has(type) ? type : quote(type);
+    this.#debugIn(session, what, bytes);
 
     // Step 3: type.
     if (!KNOWN_REQUESTS.has(type)) {
-      session.error(request, ErrorCode.UNKNOWN_TYPE, `unknown request type "${type}"`);
+      this.#reject(
+        session,
+        request,
+        what,
+        ErrorCode.UNKNOWN_TYPE,
+        `unknown request type "${type}"`,
+      );
       return;
     }
     // Step 4: session state.
     if (!session.username && !PRE_REGISTER_REQUESTS.has(type)) {
-      session.error(request, ErrorCode.NOT_REGISTERED, `register before sending "${type}"`);
+      this.#reject(
+        session,
+        request,
+        what,
+        ErrorCode.NOT_REGISTERED,
+        `register before sending "${type}"`,
+      );
       return;
     }
     if (session.username && type === Request.REGISTER) {
-      session.error(
+      this.#reject(
+        session,
         request,
+        what,
         ErrorCode.ALREADY_REGISTERED,
         `already registered as ${session.username}`,
       );
@@ -231,15 +277,24 @@ export class ChatServer {
     }
     // Step 5 (generic part): the id; handlers check their own fields.
     if (message.id !== undefined && !isValidId(message.id)) {
-      session.error(null, ErrorCode.BAD_REQUEST, '"id" must be a non-negative integer');
+      this.#reject(
+        session,
+        null,
+        what,
+        ErrorCode.BAD_REQUEST,
+        '"id" must be a non-negative integer',
+      );
       return;
     }
 
+    const wasRegistered = session.username !== null;
+    let failed = false;
     try {
       this.handlers[type]({ server: this, session, message });
     } catch (err) {
+      failed = true;
       if (err instanceof ProtocolError) {
-        session.error(message, err.code, err.message);
+        this.#reject(session, message, what, err.code, err.message);
         if (err.fatal) session.end('protocol-error');
       } else {
         // A bug in a handler must not affect anyone else (DESIGN.md section 2.3).
@@ -248,6 +303,44 @@ export class ChatServer {
       }
     }
     if (session.username) session.clearRegisterTimer();
+    if (!failed) this.#logSuccess(session, message, wasRegistered);
+  }
+
+  /** Send an error reply and log it: `<label> <request>: error <CODE> "<text>"` (#13). */
+  #reject(session, request, what, code, text) {
+    this.log.info(`${session.label} ${what}: error ${code} ${quote(text)}`);
+    session.error(request, code, text);
+  }
+
+  /** Debug line for an incoming frame: `<label> <- <type> <size> B` (#13). */
+  #debugIn(session, what, bytes) {
+    if (this.log.debugEnabled) this.log.debug(`${session.label} <- ${what} ${bytes} B`);
+  }
+
+  /** Log what a successful request changed, and count relayed messages (#13). */
+  #logSuccess(session, message, wasRegistered) {
+    switch (message.type) {
+      case Request.REGISTER:
+        if (!wasRegistered && session.username) this.log.info(`${session.label} registered`);
+        break;
+      case Request.JOIN:
+        this.log.info(`${session.label} joined ${this.#roomText(message.room)}`);
+        break;
+      case Request.LEAVE:
+        this.log.info(`${session.label} left ${this.#roomText(message.room)}`);
+        break;
+      case Request.SAY:
+      case Request.PM:
+        this.stats.relayed++;
+        break;
+    }
+  }
+
+  /** A room for a log line: its stored spelling when it exists; quoted unless a valid name. */
+  #roomText(requested) {
+    const stored = typeof requested === 'string' ? this.rooms.get(nameKey(requested))?.name : null;
+    const name = stored ?? requested;
+    return typeof name === 'string' && ROOM_PATTERN.test(name) ? name : quote(name);
   }
 
   /**
@@ -260,7 +353,7 @@ export class ChatServer {
     const frame = encode(message);
     let delivered = 0;
     for (const session of recipients) {
-      if (session !== except && session.sendFrame(frame)) delivered++;
+      if (session !== except && session.sendFrame(frame, message.type)) delivered++;
     }
     return delivered;
   }
@@ -313,11 +406,36 @@ export class ChatServer {
     this.sessions.delete(session);
     if (this.sessions.size === 0) this.#onDrained?.();
     this.stats.framesOut += session.stats.framesOut;
+    this.stats.bytesIn += session.stats.bytesIn;
+    this.stats.bytesOut += session.stats.bytesOut;
     this.stats.disconnects[reason] = (this.stats.disconnects[reason] ?? 0) + 1;
     const seconds = ((Date.now() - session.connectedAt) / 1000).toFixed(1);
     this.log.info(
-      `${session.label} disconnected: ${reason} after ${seconds} s (${this.sessions.size} clients)`,
+      `${session.label} disconnected: ${reason} (${disconnectKind(reason)}) after ${seconds} s (${this.sessions.size} clients)`,
     );
+  }
+
+  /** Live counters: the closed sessions' totals plus the open sessions' own (#13). */
+  snapshot() {
+    let { framesOut, bytesIn, bytesOut } = this.stats;
+    for (const s of this.sessions) {
+      framesOut += s.stats.framesOut;
+      bytesIn += s.stats.bytesIn;
+      bytesOut += s.stats.bytesOut;
+    }
+    const { accepted, rejected, peak, framesIn, relayed, disconnects } = this.stats;
+    return {
+      clients: this.sessions.size,
+      peak,
+      accepted,
+      rejected,
+      framesIn,
+      framesOut,
+      bytesIn,
+      bytesOut,
+      relayed,
+      disconnects: { ...disconnects },
+    };
   }
 }
 
@@ -332,4 +450,19 @@ function reasonFor(err) {
     default:
       return `error ${err.code ?? err.message}`;
   }
+}
+
+const BY_THE_SERVER = [
+  'protocol-error',
+  'register-timeout',
+  'slow-consumer',
+  'shutdown',
+  'internal-error',
+];
+
+/** Clean, abrupt or by the server, for the disconnect log line (DESIGN.md section 6.3). */
+function disconnectKind(reason) {
+  if (reason === 'quit') return 'clean';
+  if (['eof', 'reset', 'timeout'].includes(reason) || reason.startsWith('error ')) return 'abrupt';
+  return BY_THE_SERVER.includes(reason) ? 'by the server' : 'unknown';
 }
