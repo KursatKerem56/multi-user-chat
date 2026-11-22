@@ -203,7 +203,10 @@ describe('request handling', () => {
   test('requests not implemented yet answer INTERNAL_ERROR instead of crashing', async () => {
     const { port } = await setup();
     const client = await TestClient.connect(port);
-    const reply = await client.request({ type: 'register', id: 1, username: 'alice' });
+    // `register` is implemented (#7), so register first and use a request
+    // whose handler is still a placeholder.
+    assert.equal((await client.register('alice')).type, 'ok');
+    const reply = await client.request({ type: 'join', id: 2, room: 'lab' });
     assert.equal(reply.code, ErrorCode.INTERNAL_ERROR);
     await client.close();
   });
