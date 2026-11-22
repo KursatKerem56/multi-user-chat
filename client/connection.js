@@ -9,7 +9,14 @@
 import { EventEmitter } from 'node:events';
 import net from 'node:net';
 import { encode, FrameDecoder, parsePayload } from '../common/framing.js';
-import { ErrorCode, Event, MAX_FRAME_SIZE, PROTOCOL_VERSION, Reply } from '../common/protocol.js';
+import {
+  ErrorCode,
+  Event,
+  MAX_FRAME_SIZE,
+  PROTOCOL_VERSION,
+  Reply,
+  Request,
+} from '../common/protocol.js';
 
 /**
  * How long connecting may take: the TCP handshake plus the server's
@@ -17,6 +24,21 @@ import { ErrorCode, Event, MAX_FRAME_SIZE, PROTOCOL_VERSION, Reply } from '../co
  * (a minute or more). Issue #14; tested by evidence/errors case E4.
  */
 export const CONNECT_TIMEOUT_MS = 5000;
+
+/**
+ * Heartbeat (issue #16). A server whose machine loses power or network sends
+ * no FIN or RST, so TCP alone never tells an idle client it is gone (the
+ * half-open connection problem, DESIGN.md section 6.3); a client that sends
+ * would only find out after several minutes of TCP retransmissions.
+ *
+ * So when nothing has arrived from the server for HEARTBEAT_INTERVAL_MS, the
+ * client sends a `ping` request (PROTOCOL.md section 4) and treats the
+ * connection as lost if no `pong` arrives within HEARTBEAT_TIMEOUT_MS. A dead
+ * server is noticed within about 20 s, at a cost of one tiny frame per 15 s
+ * of silence; an active chat sends no pings at all.
+ */
+export const HEARTBEAT_INTERVAL_MS = 15_000;
+export const HEARTBEAT_TIMEOUT_MS = 5000;
 
 /** Connecting failed. `message` is a complete sentence for the user. */
 export class ConnectError extends Error {
@@ -68,6 +90,37 @@ export function describeConnectError(err, { host, port, timeoutMs = CONNECT_TIME
   }
 }
 
+/**
+ * Why an established connection ended, as one sentence for the user
+ * (issue #16). `info` is what ChatConnection passes to its 'close' event.
+ */
+export function describeClose(info) {
+  switch (info.reason) {
+    case 'shutdown':
+      return 'Disconnected: the server has shut down.';
+    case 'heartbeat-timeout':
+      return `Connection lost: the server has not answered for ${seconds(info.silentMs ?? 0)} (the network is down, or the server has frozen or lost power).`;
+    case 'protocol-error':
+      return 'Connection lost: the server sent data this client cannot decode.';
+  }
+  switch (info.error?.code) {
+    case undefined:
+      return 'Connection lost: the server closed the connection.';
+    case 'ECONNRESET':
+      return 'Connection lost: the connection was reset (the server may have crashed or been killed).';
+    case 'EPIPE':
+      return 'Connection lost while sending: the server had already closed the connection.';
+    case 'ETIMEDOUT':
+      return 'Connection lost: the network stopped responding.';
+    case 'EHOSTUNREACH':
+    case 'ENETUNREACH':
+    case 'ENETDOWN':
+      return `Connection lost: the network is unreachable (${info.error.code}).`;
+    default:
+      return `Connection lost (${info.error.code ?? info.error.message}).`;
+  }
+}
+
 export class ChatConnection extends EventEmitter {
   /** The server's `welcome` event (server name, version, maxFrameSize). */
   welcome = null;
@@ -81,12 +134,20 @@ export class ChatConnection extends EventEmitter {
   #nextId = 1;
   #pending = new Map(); // request id → { resolve, reject }
   #closeInfo = { reason: 'closed', error: null };
+  #lastReceived = Date.now(); // when the server last sent anything
+  #heartbeatTimer = null;
+  #awaitingPong = false;
 
   constructor(socket) {
     super();
     this.#socket = socket;
     socket.setNoDelay(true); // DESIGN.md section 3: chat frames are small and interactive
-    socket.on('data', (chunk) => this.#onData(chunk));
+    // A coarse OS-level backstop; the heartbeat below is what notices in time.
+    socket.setKeepAlive(true, 60_000);
+    socket.on('data', (chunk) => {
+      this.#lastReceived = Date.now();
+      this.#onData(chunk);
+    });
     socket.on('error', (err) => {
       this.#closeInfo.error ??= err;
     });
@@ -184,8 +245,45 @@ export class ChatConnection extends EventEmitter {
     if (!this.closed) this.#socket.write(encode(message, { maxFrameSize: this.maxFrameSize }));
   }
 
+  /**
+   * Start checking that the server is still there (see HEARTBEAT_INTERVAL_MS).
+   * If a `ping` goes unanswered, the connection is closed with reason
+   * 'heartbeat-timeout'.
+   */
+  startHeartbeat({ intervalMs = HEARTBEAT_INTERVAL_MS, timeoutMs = HEARTBEAT_TIMEOUT_MS } = {}) {
+    this.stopHeartbeat();
+    // Check often, so a ping goes out soon after the silence passes intervalMs.
+    const checkMs = Math.max(10, Math.min(1000, intervalMs / 4));
+    this.#heartbeatTimer = setInterval(() => this.#beat(intervalMs, timeoutMs), checkMs);
+    this.#heartbeatTimer.unref(); // never keeps the process alive on its own
+  }
+
+  stopHeartbeat() {
+    clearInterval(this.#heartbeatTimer);
+    this.#heartbeatTimer = null;
+  }
+
+  #beat(intervalMs, timeoutMs) {
+    if (this.closed || this.#awaitingPong) return;
+    if (Date.now() - this.#lastReceived < intervalMs) return;
+    this.#awaitingPong = true;
+    const timer = setTimeout(() => {
+      this.#closeInfo.reason = 'heartbeat-timeout';
+      this.#closeInfo.silentMs = Date.now() - this.#lastReceived;
+      this.#socket.destroy();
+    }, timeoutMs);
+    timer.unref();
+    this.request(Request.PING)
+      .catch(() => {}) // closed meanwhile: the 'close' event reports it
+      .finally(() => {
+        clearTimeout(timer);
+        this.#awaitingPong = false;
+      });
+  }
+
   /** Close gracefully (FIN after anything already written). */
   end() {
+    this.stopHeartbeat();
     this.#socket.end();
   }
 
@@ -259,6 +357,7 @@ export class ChatConnection extends EventEmitter {
 
   #onClose() {
     this.closed = true;
+    this.stopHeartbeat();
     const info = this.#closeInfo;
     const error = new Error('connection closed');
     for (const { reject } of this.#pending.values()) reject(error);

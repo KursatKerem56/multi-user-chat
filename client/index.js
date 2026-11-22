@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Chat client entry point: parse options, connect, register a username,
-// then run chat commands (client/chat.js) until the user quits. Fuller
-// handling of a lost connection (e.g. reconnecting) is issue #16.
+// then run chat commands (client/chat.js) until the user quits. If the
+// connection ends for any other reason (server shutdown, crash, network
+// loss), say why and exit (issue #16).
 //
 // Exit codes: 0 = left normally, 1 = could not connect or lost the
 // connection, 2 = invalid command-line options, 130 = a second Ctrl+C
@@ -11,7 +12,14 @@ import { parseArgs } from 'node:util';
 import { DEFAULT_HOST, DEFAULT_PORT } from '../common/config.js';
 import { Request } from '../common/protocol.js';
 import { ChatSession } from './chat.js';
-import { ChatConnection, CONNECT_TIMEOUT_MS, ConnectError } from './connection.js';
+import {
+  ChatConnection,
+  CONNECT_TIMEOUT_MS,
+  ConnectError,
+  describeClose,
+  HEARTBEAT_INTERVAL_MS,
+  HEARTBEAT_TIMEOUT_MS,
+} from './connection.js';
 import { LineReader } from './line-reader.js';
 import { register } from './register.js';
 
@@ -22,7 +30,9 @@ const usage = `Usage: node client/index.js [--host <addr>] [--port <n>] [--usern
   --username <name>   username to register; you are asked if it is missing or taken
   --help              show this help
 
-Connecting gives up after ${CONNECT_TIMEOUT_MS / 1000} s.`;
+Connecting gives up after ${CONNECT_TIMEOUT_MS / 1000} s. Once connected, the client pings the server
+after ${HEARTBEAT_INTERVAL_MS / 1000} s of silence and reports the connection as lost if there is no
+answer within ${HEARTBEAT_TIMEOUT_MS / 1000} s.`;
 
 function usageError(message) {
   console.error(`${message}\n\n${usage}`);
@@ -138,13 +148,14 @@ if (connection) {
   connection.on('close', (info) => {
     // We closed it ourselves (quit, or exit after an error already explained).
     if (quitting || exiting) return;
-    if (info.reason === 'shutdown') print('Disconnected: the server has shut down.');
-    else if (info.reason === 'protocol-error')
-      printError('the server sent data this client cannot decode; disconnected.');
-    else if (info.error) printError(`connection lost (${info.error.code ?? info.error.message}).`);
-    else printError('the server closed the connection.');
+    // A shutdown was announced (its notice is already on screen); anything
+    // else is unexpected and goes to stderr.
+    if (info.reason === 'shutdown') print(describeClose(info));
+    else lines.print(describeClose(info), process.stderr);
     exit(1);
   });
+  // Notice a server that disappears without closing the connection.
+  connection.startHeartbeat();
 
   const { server, version } = connection.welcome;
   print(`Connected to ${server} at ${host}:${port} (protocol version ${version}).`);

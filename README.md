@@ -100,13 +100,28 @@ If the server cannot be reached, the client prints one line saying why, and exit
 | Server at its `--max-clients` limit   | `refused the connection: the server is full`                                       |
 | Something else listening on that port | `no chat server answered within 5 s (is this the right port?)`                     |
 
-Exit codes: `0` left normally (`/quit`, `Ctrl+C` or end of input), `1` could not connect or lost the connection, `2` invalid options.
+Exit codes: `0` left normally (`/quit`, `Ctrl+C` or end of input), `1` could not connect or lost the connection, `2` invalid options, `130` a second `Ctrl+C` while leaving (forced exit).
 
 The client also reads from a pipe, which is handy for scripted tests:
 
 ```sh
 printf '/quit\n' | node client/index.js --username alice
 ```
+
+### When the connection is lost
+
+If the connection ends without `/quit`, the client says why and exits with code 1. It never hangs.
+
+| What happened                                      | What the client prints                                                                    | How soon          |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------- |
+| Server stopped with `Ctrl+C`                       | `*** The server is shutting down: …` then `Disconnected: the server has shut down.`       | at once           |
+| Server crashed or was killed                       | `Connection lost: the connection was reset (the server may have crashed or been killed).` | at once           |
+| Server closed the connection without a notice      | `Connection lost: the server closed the connection.`                                      | at once           |
+| Server frozen, powered off or network cable pulled | `Connection lost: the server has not answered for 20 s (…)`                               | within about 20 s |
+
+The last case sends no TCP packet at all, so the client cannot see it directly (the half-open connection problem, `docs/DESIGN.md` §6.3). Instead, after 15 s with nothing from the server, the client sends a `ping`. If there is no `pong` within 5 s, the connection counts as lost. While messages are flowing, no pings are sent.
+
+The client does not reconnect automatically. Start it again once the server is back.
 
 ### Chat commands
 
