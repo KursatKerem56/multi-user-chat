@@ -20,6 +20,7 @@ import {
 } from '../common/protocol.js';
 import {
   claimUsername,
+  findRoom,
   joinRoom,
   leaveRoom,
   memberNames,
@@ -57,6 +58,16 @@ function requireRoomName(room) {
       ErrorCode.INVALID_ROOM,
       'room name must be 1-32 characters of A-Z a-z 0-9 _ -',
     );
+  }
+}
+
+/**
+ * Step 6 for the `text` field: a message must carry at least one
+ * non-whitespace character (PROTOCOL.md section 4).
+ */
+function requireText(text) {
+  if (text.trim().length === 0) {
+    throw new ProtocolError(ErrorCode.EMPTY_MESSAGE, 'message text is empty');
   }
 }
 
@@ -150,7 +161,40 @@ export const handlers = {
     session.ok(message, { room: room.name, members: memberNames(room) });
   },
 
-  [Request.SAY]: notImplemented('#9'),
+  /**
+   * `say` (#9): relay `text` to every member of the room, the sender
+   * included. The echo is what tells the sender its message was accepted and
+   * where it sits in the room's order (PROTOCOL.md section 4).
+   */
+  [Request.SAY]({ server, session, message }) {
+    const { room: requested, text } = requireFields(message, { room: 'string', text: 'string' });
+    // Step 6, in the order PROTOCOL.md 6.3 gives: both field-value checks
+    // happen before the membership check, so a `say` with empty text to a
+    // room the sender is not in is EMPTY_MESSAGE, not NOT_IN_ROOM.
+    requireRoomName(requested);
+    requireText(text);
+    // Step 7.
+    const room = findRoom(server, requested);
+    if (!room || !session.rooms.has(room)) {
+      throw new ProtocolError(ErrorCode.NOT_IN_ROOM, `not in "${requested}"`);
+    }
+    // One timestamp from the server clock for every copy, so all members
+    // agree on when the message was sent (PROTOCOL.md section 3).
+    const ts = Date.now();
+    session.ok(message, { ts });
+    // broadcast() encodes the frame once and writes that one Buffer to each
+    // member, so two concurrent broadcasts cannot interleave bytes on a
+    // socket, and a member whose connection is already going away is skipped
+    // without stopping delivery to the rest (DESIGN.md 2.3, 2.4).
+    server.broadcast(room.members, {
+      type: Event.MESSAGE,
+      room: room.name,
+      from: session.username,
+      text,
+      ts,
+    });
+  },
+
   [Request.PM]: notImplemented('#10'),
   [Request.USERS]: notImplemented('#11'),
 };
