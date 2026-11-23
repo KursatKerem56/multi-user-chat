@@ -82,7 +82,7 @@ const notImplemented = (issue) => () => {
  * Encode an event before anything about the request has been sent.
  *
  * An event is larger than the request that caused it ("message" instead of
- * "say", plus `from` and `ts`, minus `id`), so a request that fits in
+ * "say", or "private" instead of "pm", plus `from` and `ts`, minus `id`), so a request that fits in
  * MAX_FRAME_SIZE can produce an event that does not. Encoding first means
  * such a request fails with one non-fatal FRAME_TOO_LARGE reply and nothing
  * is delivered to anyone, instead of an `ok` followed by a second reply for
@@ -249,15 +249,20 @@ export const handlers = {
       throw new ProtocolError(ErrorCode.NO_SUCH_USER, `no user called "${to}" is online`);
     }
     const ts = Date.now();
-    session.ok(message, { ts });
+    // Encoded before anything is sent, for the same reason as in `say`: the
+    // `private` event is larger than the `pm` request, and a request that
+    // fits must not get an `ok` for an event that cannot be delivered.
     // `to` is the target's own spelling, so both sides see the same names.
-    target.send({
+    const frame = encodeEvent({
       type: Event.PRIVATE,
       from: session.username,
       to: target.username,
       text,
       ts,
     });
+    target.sendFrame(frame, Event.PRIVATE);
+    // Delivery first, then the `ok`, as in the example of PROTOCOL.md 9.
+    session.ok(message, { ts });
   },
 
   [Request.USERS]: notImplemented('#11'),

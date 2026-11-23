@@ -3,7 +3,7 @@
 
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ErrorCode } from '../common/protocol.js';
+import { ErrorCode, MAX_FRAME_SIZE } from '../common/protocol.js';
 import { startServer, TestClient, waitFor } from './helpers.js';
 
 const servers = [];
@@ -93,6 +93,48 @@ describe('pm: delivery', () => {
     assert.equal((await bob.next()).text, 'ping');
     await bob.request({ type: 'pm', id: 5, to: 'alice', text: 'pong' });
     assert.equal((await alice.next()).text, 'pong');
+
+    await Promise.all([alice.close(), bob.close()]);
+  });
+});
+
+describe('pm: the frame-size boundary (exactly one reply per request)', () => {
+  /** Longest ASCII text whose `private` event from `from` to `to` still fits in one frame. */
+  function longestText(from, to) {
+    const empty = { type: 'private', from, to, text: '', ts: Date.now() };
+    return MAX_FRAME_SIZE - Buffer.byteLength(JSON.stringify(empty));
+  }
+
+  test('the longest text whose event fits is delivered', async () => {
+    const { port } = await setup();
+    const alice = await user(port, 'alice');
+    const bob = await user(port, 'bob');
+
+    const text = 'x'.repeat(longestText('alice', 'bob'));
+    assert.equal((await alice.request({ type: 'pm', id: 4, to: 'bob', text })).type, 'ok');
+    assert.equal((await bob.next()).text.length, text.length);
+
+    await Promise.all([alice.close(), bob.close()]);
+  });
+
+  test('one byte more: one FRAME_TOO_LARGE reply, the connection stays, the target gets nothing', async () => {
+    const { port } = await setup();
+    const alice = await user(port, 'alice');
+    const bob = await user(port, 'bob');
+
+    const text = 'x'.repeat(longestText('alice', 'bob') + 1);
+    const request = { type: 'pm', id: 4, to: 'bob', text };
+    // The request itself fits: only the event it would produce does not.
+    assert.ok(Buffer.byteLength(JSON.stringify(request)) <= MAX_FRAME_SIZE);
+
+    const reply = await alice.request(request);
+    assert.equal(reply.code, ErrorCode.FRAME_TOO_LARGE);
+    assert.equal(reply.id, 4);
+    // Exactly one reply: the next thing alice receives answers her ping.
+    assert.deepEqual(await alice.request({ type: 'ping', id: 5 }), { type: 'pong', id: 5 });
+    assert.equal(alice.socket.destroyed, false);
+    // bob received nothing: his ping reply is the first thing he gets.
+    assert.deepEqual(await bob.request({ type: 'ping', id: 6 }), { type: 'pong', id: 6 });
 
     await Promise.all([alice.close(), bob.close()]);
   });
