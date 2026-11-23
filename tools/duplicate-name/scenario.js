@@ -83,6 +83,22 @@ async function nameIsFree(host, port, username) {
   return free;
 }
 
+/** `alice` → `AlIcE`: the same name, case alternating per character. */
+const mixedCase = (name) =>
+  [...name].map((ch, i) => (i % 2 === 0 ? ch.toUpperCase() : ch.toLowerCase())).join('');
+
+/**
+ * A different, valid name for the retry in `sequential`: the name with a
+ * suffix, shortened first so the result stays within the 20-character limit.
+ */
+function otherName(name) {
+  for (const suffix of ['-2', '-3']) {
+    const candidate = `${name.slice(0, 20 - suffix.length)}${suffix}`;
+    if (candidate.toLowerCase() !== name.toLowerCase()) return candidate;
+  }
+  throw new Error(`no retry name for "${name}"`); // unreachable: -2 and -3 differ
+}
+
 export const CASES = {
   async sequential({ host, port, name }) {
     const lines = [];
@@ -96,8 +112,9 @@ export const CASES = {
     lines.push(`B message: ${JSON.stringify(taken.message)}`);
     lines.push(`B connection still open: ${!b.socket.destroyed}`);
 
-    const retry = await b.register(`${name}-2`, 3);
-    lines.push(`B retry   "${name}-2" -> ${describe(retry)} (same connection)`);
+    const second = otherName(name);
+    const retry = await b.register(second, 3);
+    lines.push(`B retry   "${second}" -> ${describe(retry)} (same connection)`);
 
     const pass =
       first.type === Reply.OK &&
@@ -119,7 +136,7 @@ export const CASES = {
     const b = await Conn.open(host, port);
     let pass = true;
     // Case-insensitive uniqueness, but the display spelling is kept (§3, §7).
-    for (const [i, variant] of [name.toUpperCase(), 'AlIcE'].entries()) {
+    for (const [i, variant] of [name.toUpperCase(), mixedCase(name)].entries()) {
       const reply = await b.register(variant, 10 + i);
       lines.push(`B register "${variant}" -> ${describe(reply)}`);
       pass &&= reply.code === ErrorCode.USERNAME_TAKEN;

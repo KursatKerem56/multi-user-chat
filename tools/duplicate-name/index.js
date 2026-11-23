@@ -10,6 +10,7 @@
 
 import { parseArgs } from 'node:util';
 import { DEFAULT_HOST, DEFAULT_PORT } from '../../common/config.js';
+import { USERNAME_PATTERN } from '../../common/protocol.js';
 import { CASE_IDS, CASES } from './scenario.js';
 
 const usage = `Usage: node tools/duplicate-name/index.js [--host <addr>] [--port <n>]
@@ -19,7 +20,7 @@ const usage = `Usage: node tools/duplicate-name/index.js [--host <addr>] [--port
   --port <n>      server port (default ${DEFAULT_PORT})
   --case <ids>    cases to run, comma-separated, in that order (see --list)
   --all           every case, in order
-  --name <name>   username the cases compete for (default alice)
+  --name <name>   username the cases compete for (default alice; must be a valid username)
   --clients <n>   connections racing in the "race" case (default 8)
   --list          list the cases and exit
   --help          show this help
@@ -70,6 +71,8 @@ const parseInteger = (name, value, min, max) => {
 const host = values.host ?? DEFAULT_HOST;
 const port = values.port === undefined ? DEFAULT_PORT : parseInteger('port', values.port, 1, 65535);
 const name = values.name ?? 'alice';
+// Every case competes for this name, so it has to be one the server accepts.
+if (!USERNAME_PATTERN.test(name)) fail('--name must be 1-20 characters of A-Z a-z 0-9 _ -');
 const clients = values.clients === undefined ? 8 : parseInteger('clients', values.clients, 2, 50);
 
 if (values.all && values.case) fail('--all and --case cannot be used together');
