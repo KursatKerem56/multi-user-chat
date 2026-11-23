@@ -268,11 +268,11 @@ export const handlers = {
    * always current: a user appears the moment `register` succeeds and is
    * gone as soon as the connection closes (server.js, #onClose).
    *
-   * Size: the table holds at most `maxClients` names of at most 20
-   * characters, so even at the 100-client default the reply is a few KiB,
-   * far inside MAX_FRAME_SIZE (64 KiB). encode() would refuse an oversized
-   * frame rather than send a broken one, so no pagination is needed at this
-   * scale; a much larger server would have to page the list.
+   * Size: the reply always fits in one frame because the number of
+   * connections is capped at MAX_CLIENTS_LIMIT (2,000, server.js), both on
+   * the command line and in the ChatServer constructor. At that cap, with
+   * every name the full 20 characters, the reply is under 47 KB of the
+   * 64 KiB limit; without the cap it would overflow at about 2,850 users.
    */
   [Request.USERS]({ server, session, message }) {
     session.ok(message, { users: onlineUsernames(server) });

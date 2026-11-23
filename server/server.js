@@ -28,6 +28,13 @@ const KNOWN_REQUESTS = new Set(Object.values(Request));
 const SERVER_NAME = 'multi-user-chat';
 
 export const DEFAULT_MAX_CLIENTS = 100;
+/**
+ * The most connections a server can be configured for (#11). The `users`
+ * reply lists every registered user in one frame, and a 20-character name
+ * costs 23 bytes there, so about 2,850 users would reach MAX_FRAME_SIZE.
+ * 2,000 keeps the reply under 47 KB, with room to spare.
+ */
+export const MAX_CLIENTS_LIMIT = 2000;
 export const SHUTDOWN_GRACE_MS = 2000;
 /**
  * Slow-consumer limits (DESIGN.md section 5): a client whose send queue stays
@@ -82,6 +89,9 @@ export class ChatServer {
     handlers = {},
     statsIntervalMs = 0,
   } = {}) {
+    if (!Number.isInteger(maxClients) || maxClients < 1 || maxClients > MAX_CLIENTS_LIMIT) {
+      throw new RangeError(`maxClients must be an integer 1-${MAX_CLIENTS_LIMIT}`);
+    }
     this.maxClients = maxClients;
     this.registerTimeoutMs = registerTimeoutMs;
     this.maxOutboundBuffer = maxOutboundBuffer;

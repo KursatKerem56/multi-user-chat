@@ -3,14 +3,15 @@
 import { parseArgs } from 'node:util';
 import { DEFAULT_PORT } from '../common/config.js';
 import { createLogger, LOG_LEVELS, openLogFile } from './logger.js';
-import { ChatServer, DEFAULT_MAX_CLIENTS } from './server.js';
+import { ChatServer, DEFAULT_MAX_CLIENTS, MAX_CLIENTS_LIMIT } from './server.js';
 
 const usage = `Usage: node server/index.js [--host <addr>] [--port <n>] [--max-clients <n>]
          [--log-file <path>] [--log-level <level>] [--stats-interval <s>]
 
   --host <addr>          interface to listen on (default 0.0.0.0 = every interface)
   --port <n>             TCP port (default ${DEFAULT_PORT}; 0 picks a free port)
-  --max-clients <n>      connections accepted at once (default ${DEFAULT_MAX_CLIENTS})
+  --max-clients <n>      connections accepted at once (default ${DEFAULT_MAX_CLIENTS},
+                         at most ${MAX_CLIENTS_LIMIT} so the list of online users fits in one frame)
   --log-file <path>      also append the log to this file
   --log-level <level>    ${LOG_LEVELS.join(', ')} (default info); debug logs every frame
   --stats-interval <s>   log the counters every s seconds (default 0: only when stopping)
@@ -50,7 +51,7 @@ if (values.help) {
 }
 
 const port = parseInteger('port', values.port, 0, 65535);
-const maxClients = parseInteger('max-clients', values['max-clients'], 1, 100_000);
+const maxClients = parseInteger('max-clients', values['max-clients'], 1, MAX_CLIENTS_LIMIT);
 const statsInterval = parseInteger('stats-interval', values['stats-interval'], 0, 86_400);
 if (!LOG_LEVELS.includes(values['log-level'])) {
   fail(`--log-level must be one of ${LOG_LEVELS.join(', ')}`);

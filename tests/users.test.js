@@ -3,8 +3,11 @@
 
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { encode } from '../common/framing.js';
-import { ErrorCode, MAX_FRAME_SIZE } from '../common/protocol.js';
+import { ErrorCode, HEADER_SIZE, MAX_FRAME_SIZE } from '../common/protocol.js';
+import { ChatServer, MAX_CLIENTS_LIMIT } from '../server/server.js';
 import { startServer, TestClient, waitFor } from './helpers.js';
 
 const servers = [];
@@ -91,9 +94,9 @@ describe('users', () => {
     await Promise.all([alice.close(), bob.close()]);
   });
 
-  test('a full server still answers inside one frame', async () => {
-    // 40 users of the longest allowed name: the worst case this server can
-    // reach is far smaller than MAX_FRAME_SIZE, so no pagination is needed.
+  test('forty users with the longest names are listed in one reply', async () => {
+    // Real connections, at a size a test can open quickly. The largest size
+    // the server can reach is checked by the next test.
     const maxClients = 40;
     const { port } = await setup({ maxClients });
     const clients = [];
@@ -104,13 +107,42 @@ describe('users', () => {
     const users = await listUsers(clients[0]);
     assert.equal(users.length, maxClients);
     assert.ok(users.every((name) => name.length === 20));
-    const frame = encode({ type: 'ok', id: 50, users });
-    assert.ok(
-      frame.length < MAX_FRAME_SIZE,
-      `a full server's user list is ${frame.length} B, which must stay under ${MAX_FRAME_SIZE}`,
-    );
 
     await Promise.all(clients.map((c) => c.close()));
+  });
+
+  test('at the connection cap the reply still fits in one frame; without it, it would not', () => {
+    // The worst case the server can reach: every connection registered with a
+    // 20-character name, and the largest id a client can send.
+    const reply = (n) => ({
+      type: 'ok',
+      id: Number.MAX_SAFE_INTEGER,
+      users: Array.from({ length: n }, (_, i) => `${'u'.repeat(16)}${String(i).padStart(4, '0')}`),
+    });
+    const atCap = encode(reply(MAX_CLIENTS_LIMIT));
+    assert.ok(
+      atCap.length <= HEADER_SIZE + MAX_FRAME_SIZE,
+      `${MAX_CLIENTS_LIMIT} users take ${atCap.length} B`,
+    );
+    // The cap is what makes this hold: the old limit of 100,000 did not.
+    assert.throws(() => encode(reply(2900)), { code: ErrorCode.FRAME_TOO_LARGE });
+  });
+
+  test('the server refuses a connection limit above the cap', () => {
+    assert.throws(() => new ChatServer({ maxClients: MAX_CLIENTS_LIMIT + 1 }), RangeError);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            fileURLToPath(new URL('../server/index.js', import.meta.url)),
+            '--max-clients',
+            String(MAX_CLIENTS_LIMIT + 1),
+          ],
+          { stdio: 'pipe' },
+        ),
+      (err) => err.status === 2 && /--max-clients must be an integer/.test(err.stderr),
+    );
   });
 
   test('an unregistered client cannot list users', async () => {
