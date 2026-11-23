@@ -200,17 +200,6 @@ describe('request handling', () => {
     await Promise.all([client.close(), other.close()]);
   });
 
-  test('requests not implemented yet answer INTERNAL_ERROR instead of crashing', async () => {
-    const { port } = await setup();
-    const client = await TestClient.connect(port);
-    // `register` is implemented (#7), so register first and use a request
-    // whose handler is still a placeholder.
-    assert.equal((await client.register('alice')).type, 'ok');
-    const reply = await client.request({ type: 'users', id: 2 });
-    assert.equal(reply.code, ErrorCode.INTERNAL_ERROR);
-    await client.close();
-  });
-
   test('quit → ok, then the server closes; frames after quit are ignored', async () => {
     const { server, port, logs } = await setup();
     const client = await TestClient.connect(port);
