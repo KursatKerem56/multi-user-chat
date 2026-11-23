@@ -23,6 +23,7 @@ import {
   claimUsername,
   findRoom,
   findUser,
+  onlineUsernames,
   joinRoom,
   leaveRoom,
   memberNames,
@@ -73,17 +74,13 @@ function requireText(text) {
   }
 }
 
-/** Placeholder for handlers owned by other issues, until they are merged. */
-const notImplemented = (issue) => () => {
-  throw new Error(`not implemented yet (issue ${issue})`);
-};
-
 /**
  * Encode an event before anything about the request has been sent.
  *
  * An event is larger than the request that caused it ("message" instead of
- * "say", or "private" instead of "pm", plus `from` and `ts`, minus `id`), so a request that fits in
- * MAX_FRAME_SIZE can produce an event that does not. Encoding first means
+ * "say" or "private" instead of "pm", plus `from` and `ts`, minus `id`), so
+ * a request that fits in MAX_FRAME_SIZE can produce an event that does not.
+ * Encoding first means
  * such a request fails with one non-fatal FRAME_TOO_LARGE reply and nothing
  * is delivered to anyone, instead of an `ok` followed by a second reply for
  * the same id (PROTOCOL.md section 3: exactly one reply per request).
@@ -265,5 +262,19 @@ export const handlers = {
     session.ok(message, { ts });
   },
 
-  [Request.USERS]: notImplemented('#11'),
+  /**
+   * `users` (#11): every registered user currently online, in the order they
+   * registered. The reply is built from the users table itself, so it is
+   * always current: a user appears the moment `register` succeeds and is
+   * gone as soon as the connection closes (server.js, #onClose).
+   *
+   * Size: the reply always fits in one frame because the number of
+   * connections is capped at MAX_CLIENTS_LIMIT (2,000, server.js), both on
+   * the command line and in the ChatServer constructor. At that cap, with
+   * every name the full 20 characters, the reply is under 47 KB of the
+   * 64 KiB limit; without the cap it would overflow at about 2,850 users.
+   */
+  [Request.USERS]({ server, session, message }) {
+    session.ok(message, { users: onlineUsernames(server) });
+  },
 };

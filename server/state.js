@@ -110,3 +110,6 @@ export const memberNames = (room) => [...room.members].map((s) => s.username);
 /** Every room with its member count, for the `rooms` reply (PROTOCOL.md 4). */
 export const roomSummaries = (server) =>
   [...server.rooms.values()].map((room) => ({ name: room.name, members: room.members.size }));
+
+/** Display names of every registered user online, oldest registration first. */
+export const onlineUsernames = (server) => [...server.users.values()].map((s) => s.username);
