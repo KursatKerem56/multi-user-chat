@@ -23,9 +23,9 @@ Result is `PASS`, `FAIL` (link the bug issue) or `–` (not run yet).
 
 | Item            | Value                                        |
 | --------------- | -------------------------------------------- |
-| Date            | 2026-11-22                                   |
+| Date            | 2026-11-23                                   |
 | Tester(s)       | @ziyad-alboghdady                            |
-| Commit          | `feature/24-duplicate-username-scenario`      |
+| Commit          | `4ea1e20` (the tool as fixed in review of #66, on top of `main` at `68e2dce`; run at `a0da6a5`, identical code before a test-only fix in #9 was rebased under it) |
 | Node.js version | v22.23.5                                     |
 | OS / machines   | Linux, single machine (loopback)             |
 | Server address  | `127.0.0.1:5050`                             |
@@ -42,7 +42,9 @@ node server/index.js --port 5050 --log-file evidence/duplicate-username/server.l
 node tools/duplicate-name/index.js --all --port 5050 | tee evidence/duplicate-username/run.txt
 ```
 
-The runner exits 0 only if every case passed, so it can also be run from CI. Individual cases: `--case sequential,race`. `--list` shows them all.
+The runner exits 0 only if every case passed, so it can also be run from CI. Individual cases: `--case sequential,race`. `--list` shows them all. `--name` picks the username the cases compete for; every case derives its variants from it.
+
+D1–D5 and D6 were run against **one** server process, so `server.log` has a single `listening on` line and covers the whole run. D6 was run after the runner finished; its sessions start at `#17`.
 
 ## Steps
 
@@ -70,13 +72,13 @@ This is the acceptance criterion of #7.
 - **Initial conditions:** server running, `alice` free.
 - **Steps:** eight connections each send `register alice` before any of them reads a reply, so all eight requests are in flight together.
 - **Expected:** exactly one is accepted and the other seven get `USERNAME_TAKEN`. The server is single-threaded (DESIGN.md §2.3): each handler runs to completion, so the "is the name free? → take it" sequence cannot be interrupted part-way.
-- **Observed:** 1 accepted (the connection whose request arrived first, `id 0`), 7 × `USERNAME_TAKEN`, no other replies. The server log shows all eight decisions within the same millisecond:
+- **Observed:** 1 accepted (the connection whose request arrived first, `id 0`), 7 × `USERNAME_TAKEN`, no other replies. The server log shows all eight decisions within two consecutive milliseconds, the accepted one first:
 
   ```text
-  15:37:16.698Z INFO  #5 alice (127.0.0.1:42978) registered
-  15:37:16.698Z INFO  #6 (127.0.0.1:42994) register: error USERNAME_TAKEN "username \"alice\" is already taken"
-  15:37:16.698Z INFO  #7 (127.0.0.1:43004) register: error USERNAME_TAKEN "username \"alice\" is already taken"
-  …five more…
+  14:30:32.160Z INFO  #5 alice (127.0.0.1:51008) registered
+  14:30:32.160Z INFO  #6 (127.0.0.1:51012) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+  14:30:32.161Z INFO  #7 (127.0.0.1:51024) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+  …five more at 14:30:32.161Z…
   ```
 
 - **Evidence:** `run.txt` (case `race`), `server.log`
@@ -101,7 +103,13 @@ This is the acceptance criterion of #7.
 ### D6: D1 as a user sees it, through the chat client
 
 - **Initial conditions:** server running; client A connected as `alice`.
-- **Steps:** start a second client with `--username alice`, type `bob` at the prompt, then `/users`, then `/quit`.
+- **Steps:** start a second client with `--username alice`. Its keyboard input is piped in rather than typed, so the run is repeatable: `bob` (the answer to the "choose another username" prompt), then `/users`, then `/quit`:
+
+  ```sh
+  printf 'bob\n/users\n/quit\n' | node client/index.js --port 5050 --username alice
+  ```
+
+  Client A was started the same way with no commands, holding `alice` for about six seconds. Because the input is piped, B's whole session lasts about 0.1 s in the log; typing the same lines by hand gives the same output.
 - **Expected:** the client reports that the name is taken and asks for another, on the same connection. The second name is accepted and `/users` lists both.
 - **Observed:** exactly that:
 
@@ -119,7 +127,7 @@ This is the acceptance criterion of #7.
 | File             | Contents                                                         |
 | ---------------- | ---------------------------------------------------------------- |
 | `run.txt`        | Output of the scripted runner for D1–D5, with its PASS/FAIL lines |
-| `server.log`     | Server log for the whole run, including D6                       |
+| `server.log`     | Server log for the whole run (one server process), D1–D6         |
 | `client-a.txt`   | Transcript of the client holding `alice` (D6)                    |
 | `client-b.txt`   | Transcript of the client refused and retrying as `bob` (D6)      |
 
