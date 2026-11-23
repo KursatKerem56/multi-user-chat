@@ -8,11 +8,12 @@
 // `session.ok(...)` or `throw new ProtocolError(code, text)`.
 // Any other exception is turned into an INTERNAL_ERROR reply.
 
-import { ProtocolError } from '../common/framing.js';
+import { encode, ProtocolError } from '../common/framing.js';
 import {
   ErrorCode,
   Event,
   LeaveReason,
+  MAX_FRAME_SIZE,
   Reply,
   Request,
   ROOM_PATTERN,
@@ -75,6 +76,30 @@ function requireText(text) {
 const notImplemented = (issue) => () => {
   throw new Error(`not implemented yet (issue ${issue})`);
 };
+
+/**
+ * Encode an event before anything about the request has been sent.
+ *
+ * An event is larger than the request that caused it ("message" instead of
+ * "say", plus `from` and `ts`, minus `id`), so a request that fits in
+ * MAX_FRAME_SIZE can produce an event that does not. Encoding first means
+ * such a request fails with one non-fatal FRAME_TOO_LARGE reply and nothing
+ * is delivered to anyone, instead of an `ok` followed by a second reply for
+ * the same id (PROTOCOL.md section 3: exactly one reply per request).
+ */
+function encodeEvent(event) {
+  try {
+    return encode(event);
+  } catch (err) {
+    if (err instanceof ProtocolError && err.code === ErrorCode.FRAME_TOO_LARGE) {
+      throw new ProtocolError(
+        ErrorCode.FRAME_TOO_LARGE,
+        `text is too long: the ${event.type} event would be over the ${MAX_FRAME_SIZE}-byte frame limit`,
+      );
+    }
+    throw err;
+  }
+}
 
 export const handlers = {
   [Request.PING]({ session, message }) {
@@ -181,18 +206,21 @@ export const handlers = {
     // One timestamp from the server clock for every copy, so all members
     // agree on when the message was sent (PROTOCOL.md section 3).
     const ts = Date.now();
-    session.ok(message, { ts });
-    // broadcast() encodes the frame once and writes that one Buffer to each
-    // member, so two concurrent broadcasts cannot interleave bytes on a
-    // socket, and a member whose connection is already going away is skipped
+    // Encoded once, before anything is sent (see encodeEvent), and that one
+    // Buffer is written to every member with a single write each, so two
+    // concurrent broadcasts cannot interleave bytes on a socket. A member
+    // whose connection is already going away is skipped by sendFrame()
     // without stopping delivery to the rest (DESIGN.md 2.3, 2.4).
-    server.broadcast(room.members, {
+    const frame = encodeEvent({
       type: Event.MESSAGE,
       room: room.name,
       from: session.username,
       text,
       ts,
     });
+    for (const member of room.members) member.sendFrame(frame, Event.MESSAGE);
+    // The echo goes out before the `ok`, as in the example of PROTOCOL.md 9.
+    session.ok(message, { ts });
   },
 
   [Request.PM]: notImplemented('#10'),

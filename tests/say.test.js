@@ -17,15 +17,30 @@ after(() => Promise.all(servers.map((s) => s.close({ graceMs: 50 }))));
 /** Unsolicited events (PROTOCOL.md 5.2); everything else is a reply. */
 const EVENTS = new Set(['welcome', 'message', 'private', 'joined', 'left', 'shutdown', 'ping']);
 
+/** Events set aside by ask() while it looked for a reply, per client. */
+const stashed = new WeakMap();
+
+/** Next message for `client`, taking anything ask() set aside first. */
+function nextMessage(client, ms) {
+  const queue = stashed.get(client);
+  if (queue?.length) return Promise.resolve(queue.shift());
+  return client.next(ms);
+}
+
 /**
- * Send a request and return its reply, skipping any events that arrive in
- * between (a `joined` from a later arrival, another member's message).
+ * Send a request and return its reply. Events that arrive first (the sender's
+ * own echo, which comes before the `ok`; a `joined` from a later arrival) are
+ * kept for collect() rather than dropped.
  */
 async function ask(client, message) {
   client.send(message);
   for (;;) {
-    const reply = await client.next();
-    if (!EVENTS.has(reply.type)) return reply;
+    // Read from the socket, never from the stash: a stashed event would
+    // otherwise be taken and stashed again forever.
+    const m = await client.next();
+    if (!EVENTS.has(m.type)) return m;
+    if (!stashed.has(client)) stashed.set(client, []);
+    stashed.get(client).push(m);
   }
 }
 
@@ -41,7 +56,7 @@ async function user(port, username, room) {
 async function collect(client, n) {
   const out = [];
   while (out.length < n) {
-    const m = await client.next();
+    const m = await nextMessage(client);
     if (m.type !== 'joined' && m.type !== 'left') out.push(m);
   }
   return out;
@@ -130,13 +145,62 @@ describe('say: delivery', () => {
     const alice = await user(port, 'alice', 'lab');
     const bob = await user(port, 'bob', 'lab');
 
-    // Leave room for the JSON envelope around the text.
+    // Well inside the limit; the exact boundary has its own tests below.
     const text = 'x'.repeat(MAX_FRAME_SIZE - 200);
     await ask(alice, { type: 'say', id: 5, room: 'lab', text });
 
     const got = (await collect(bob, 1))[0];
     assert.equal(got.text.length, text.length);
     assert.equal(got.text, text);
+
+    await Promise.all([alice.close(), bob.close()]);
+  });
+});
+
+describe('say: the frame-size boundary (exactly one reply per request)', () => {
+  /** Longest ASCII text whose `message` event from `from` to `room` still fits in one frame. */
+  function longestText(room, from) {
+    const empty = { type: 'message', room, from, text: '', ts: Date.now() };
+    return MAX_FRAME_SIZE - Buffer.byteLength(JSON.stringify(empty));
+  }
+
+  test('the longest text whose event fits is delivered to everyone', async () => {
+    const { port } = await setup();
+    const alice = await user(port, 'alice', 'lab');
+    const bob = await user(port, 'bob', 'lab');
+
+    const text = 'x'.repeat(longestText('lab', 'alice'));
+    const ok = await ask(alice, { type: 'say', id: 3, room: 'lab', text });
+    assert.equal(ok.type, 'ok');
+    assert.equal((await collect(bob, 1))[0].text.length, text.length);
+    assert.equal((await collect(alice, 1))[0].text.length, text.length);
+
+    await Promise.all([alice.close(), bob.close()]);
+  });
+
+  test('one byte more: one FRAME_TOO_LARGE reply, the connection stays, nobody gets it', async () => {
+    const { port } = await setup();
+    const alice = await user(port, 'alice', 'lab');
+    const bob = await user(port, 'bob', 'lab');
+    assert.equal((await alice.next()).type, 'joined'); // bob's
+
+    const text = 'x'.repeat(longestText('lab', 'alice') + 1);
+    const request = { type: 'say', id: 3, room: 'lab', text };
+    // The request itself fits: only the event it would produce does not.
+    assert.ok(Buffer.byteLength(JSON.stringify(request)) <= MAX_FRAME_SIZE);
+
+    alice.send(request);
+    const reply = await alice.next();
+    assert.equal(reply.type, 'error');
+    assert.equal(reply.code, ErrorCode.FRAME_TOO_LARGE);
+    assert.equal(reply.id, 3);
+
+    // Exactly one reply: the next thing alice receives answers her ping, so
+    // there was no `ok`, no second error and no echo for request 3.
+    assert.deepEqual(await alice.request({ type: 'ping', id: 4 }), { type: 'pong', id: 4 });
+    assert.equal(alice.socket.destroyed, false);
+    // bob received nothing either: his ping reply is the first thing he gets.
+    assert.deepEqual(await bob.request({ type: 'ping', id: 5 }), { type: 'pong', id: 5 });
 
     await Promise.all([alice.close(), bob.close()]);
   });
