@@ -1,0 +1,62 @@
+2026-11-23T14:30:31.142Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-23T14:30:32.102Z INFO  #1 (127.0.0.1:50968) connected (1 clients)
+2026-11-23T14:30:32.105Z INFO  #1 alice (127.0.0.1:50968) registered
+2026-11-23T14:30:32.106Z INFO  #2 (127.0.0.1:50970) connected (2 clients)
+2026-11-23T14:30:32.106Z INFO  #2 (127.0.0.1:50970) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.107Z INFO  #2 alice-2 (127.0.0.1:50970) registered
+2026-11-23T14:30:32.110Z INFO  #1 alice (127.0.0.1:50968) disconnected: eof (abrupt) after 0.0 s (1 clients)
+2026-11-23T14:30:32.111Z INFO  #2 alice-2 (127.0.0.1:50970) disconnected: eof (abrupt) after 0.0 s (0 clients)
+2026-11-23T14:30:32.124Z INFO  #3 (127.0.0.1:50982) connected (1 clients)
+2026-11-23T14:30:32.125Z INFO  #3 alice (127.0.0.1:50982) registered
+2026-11-23T14:30:32.126Z INFO  #4 (127.0.0.1:50998) connected (2 clients)
+2026-11-23T14:30:32.127Z INFO  #4 (127.0.0.1:50998) register: error USERNAME_TAKEN "username \"ALICE\" is already taken"
+2026-11-23T14:30:32.127Z INFO  #4 (127.0.0.1:50998) register: error USERNAME_TAKEN "username \"AlIcE\" is already taken"
+2026-11-23T14:30:32.128Z INFO  #4 (127.0.0.1:50998) register: error INVALID_USERNAME "username must be 1-20 characters of A-Z a-z 0-9 _ -"
+2026-11-23T14:30:32.129Z INFO  #4 (127.0.0.1:50998) register: error INVALID_USERNAME "username must be 1-20 characters of A-Z a-z 0-9 _ -"
+2026-11-23T14:30:32.129Z INFO  #4 (127.0.0.1:50998) register: error INVALID_USERNAME "username must be 1-20 characters of A-Z a-z 0-9 _ -"
+2026-11-23T14:30:32.130Z INFO  #3 alice (127.0.0.1:50982) disconnected: eof (abrupt) after 0.0 s (1 clients)
+2026-11-23T14:30:32.130Z INFO  #4 (127.0.0.1:50998) disconnected: eof (abrupt) after 0.0 s (0 clients)
+2026-11-23T14:30:32.150Z INFO  #5 (127.0.0.1:51008) connected (1 clients)
+2026-11-23T14:30:32.151Z INFO  #6 (127.0.0.1:51012) connected (2 clients)
+2026-11-23T14:30:32.153Z INFO  #7 (127.0.0.1:51024) connected (3 clients)
+2026-11-23T14:30:32.154Z INFO  #8 (127.0.0.1:51026) connected (4 clients)
+2026-11-23T14:30:32.155Z INFO  #9 (127.0.0.1:51036) connected (5 clients)
+2026-11-23T14:30:32.157Z INFO  #10 (127.0.0.1:51040) connected (6 clients)
+2026-11-23T14:30:32.157Z INFO  #11 (127.0.0.1:51046) connected (7 clients)
+2026-11-23T14:30:32.158Z INFO  #12 (127.0.0.1:51054) connected (8 clients)
+2026-11-23T14:30:32.160Z INFO  #5 alice (127.0.0.1:51008) registered
+2026-11-23T14:30:32.160Z INFO  #6 (127.0.0.1:51012) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.161Z INFO  #7 (127.0.0.1:51024) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.161Z INFO  #8 (127.0.0.1:51026) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.161Z INFO  #9 (127.0.0.1:51036) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.161Z INFO  #10 (127.0.0.1:51040) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.161Z INFO  #11 (127.0.0.1:51046) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.161Z INFO  #12 (127.0.0.1:51054) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:32.162Z INFO  #5 alice (127.0.0.1:51008) disconnected: eof (abrupt) after 0.0 s (7 clients)
+2026-11-23T14:30:32.162Z INFO  #12 (127.0.0.1:51054) disconnected: eof (abrupt) after 0.0 s (6 clients)
+2026-11-23T14:30:32.162Z INFO  #11 (127.0.0.1:51046) disconnected: eof (abrupt) after 0.0 s (5 clients)
+2026-11-23T14:30:32.162Z INFO  #10 (127.0.0.1:51040) disconnected: eof (abrupt) after 0.0 s (4 clients)
+2026-11-23T14:30:32.162Z INFO  #9 (127.0.0.1:51036) disconnected: eof (abrupt) after 0.0 s (3 clients)
+2026-11-23T14:30:32.162Z INFO  #8 (127.0.0.1:51026) disconnected: eof (abrupt) after 0.0 s (2 clients)
+2026-11-23T14:30:32.162Z INFO  #7 (127.0.0.1:51024) disconnected: eof (abrupt) after 0.0 s (1 clients)
+2026-11-23T14:30:32.162Z INFO  #6 (127.0.0.1:51012) disconnected: eof (abrupt) after 0.0 s (0 clients)
+2026-11-23T14:30:32.175Z INFO  #13 (127.0.0.1:51064) connected (1 clients)
+2026-11-23T14:30:32.175Z INFO  #13 alice (127.0.0.1:51064) registered
+2026-11-23T14:30:32.176Z INFO  #13 alice (127.0.0.1:51064) disconnected: quit (clean) after 0.0 s (0 clients)
+2026-11-23T14:30:32.177Z INFO  #14 (127.0.0.1:51074) connected (1 clients)
+2026-11-23T14:30:32.177Z INFO  #14 alice (127.0.0.1:51074) registered
+2026-11-23T14:30:32.177Z INFO  #14 alice (127.0.0.1:51074) disconnected: quit (clean) after 0.0 s (0 clients)
+2026-11-23T14:30:32.188Z INFO  #15 (127.0.0.1:51090) connected (1 clients)
+2026-11-23T14:30:32.188Z INFO  #15 alice (127.0.0.1:51090) registered
+2026-11-23T14:30:32.189Z WARN  #15 alice (127.0.0.1:51090) socket error: ECONNRESET
+2026-11-23T14:30:32.189Z INFO  #15 alice (127.0.0.1:51090) disconnected: reset (abrupt) after 0.0 s (0 clients)
+2026-11-23T14:30:32.189Z INFO  #16 (127.0.0.1:51094) connected (1 clients)
+2026-11-23T14:30:32.189Z INFO  #16 alice (127.0.0.1:51094) registered
+2026-11-23T14:30:32.190Z INFO  #16 alice (127.0.0.1:51094) disconnected: quit (clean) after 0.0 s (0 clients)
+2026-11-23T14:30:32.326Z INFO  #17 (127.0.0.1:40986) connected (1 clients)
+2026-11-23T14:30:32.331Z INFO  #17 alice (127.0.0.1:40986) registered
+2026-11-23T14:30:34.381Z INFO  #18 (127.0.0.1:41000) connected (2 clients)
+2026-11-23T14:30:34.389Z INFO  #18 (127.0.0.1:41000) register: error USERNAME_TAKEN "username \"alice\" is already taken"
+2026-11-23T14:30:34.399Z INFO  #18 bob (127.0.0.1:41000) registered
+2026-11-23T14:30:34.499Z INFO  #18 bob (127.0.0.1:41000) disconnected: quit (clean) after 0.1 s (1 clients)
+2026-11-23T14:30:38.208Z INFO  #17 alice (127.0.0.1:40986) disconnected: quit (clean) after 5.9 s (0 clients)
