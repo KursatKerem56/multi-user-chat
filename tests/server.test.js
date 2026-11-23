@@ -206,7 +206,7 @@ describe('request handling', () => {
     // `register` is implemented (#7), so register first and use a request
     // whose handler is still a placeholder.
     assert.equal((await client.register('alice')).type, 'ok');
-    const reply = await client.request({ type: 'pm', id: 2, to: 'nobody', text: 'hi' });
+    const reply = await client.request({ type: 'users', id: 2 });
     assert.equal(reply.code, ErrorCode.INTERNAL_ERROR);
     await client.close();
   });
