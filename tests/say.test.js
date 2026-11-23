@@ -381,11 +381,22 @@ describe('say: a member that is going away does not stop the others', () => {
 
     stuck.socket.pause(); // stops reading: TCP flow control does the rest
     const text = 'y'.repeat(60_000);
-    // Yield between batches: alice must keep reading her own echoes, or she
-    // would back up too and the test would not say which client was dropped.
-    for (let i = 0; i < 280; i++) {
-      alice.send({ type: 'say', id: 200 + i, room: 'lab', text });
-      if (i % 10 === 9) await new Promise((r) => setImmediate(r));
+    // Batches of 10, each answered before the next is sent, so alice never has
+    // much more than one batch (600 KB) queued. Without that, the server can
+    // read dozens of coalesced `say`s in one event-loop turn and queue their
+    // echoes to alice faster than she reads them, past the 4 MiB hard limit,
+    // and alice is dropped as well. Only the stuck client's queue keeps growing.
+    let oks = 0;
+    let echoes = 0;
+    for (let batch = 0; batch < 28; batch++) {
+      for (let i = 0; i < 10; i++) {
+        alice.send({ type: 'say', id: 200 + batch * 10 + i, room: 'lab', text });
+      }
+      while (oks < (batch + 1) * 10) {
+        const m = await alice.next(10_000);
+        if (m.type === 'ok') oks++;
+        else if (m.type === 'message') echoes++;
+      }
     }
 
     await waitFor(() => server.users.size === 1, 10_000, 'the slow consumer to be dropped');
@@ -396,13 +407,6 @@ describe('say: a member that is going away does not stop the others', () => {
     assert.equal(alice.socket.destroyed, false);
     assert.equal(server.sessions.size, 1);
     assert.equal(server.rooms.get('lab').members.size, 1);
-    let oks = 0;
-    let echoes = 0;
-    while (oks < 280 || echoes < 280) {
-      const m = await alice.next(10_000);
-      if (m.type === 'ok') oks++;
-      else if (m.type === 'message') echoes++;
-    }
     assert.equal(oks, 280, 'alice should have been answered for every say');
     assert.equal(echoes, 280, 'alice should have received her own echo for every say');
 
