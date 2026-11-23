@@ -8,11 +8,12 @@
 // `session.ok(...)` or `throw new ProtocolError(code, text)`.
 // Any other exception is turned into an INTERNAL_ERROR reply.
 
-import { ProtocolError } from '../common/framing.js';
+import { encode, ProtocolError } from '../common/framing.js';
 import {
   ErrorCode,
   Event,
   LeaveReason,
+  MAX_FRAME_SIZE,
   Reply,
   Request,
   ROOM_PATTERN,
@@ -20,6 +21,7 @@ import {
 } from '../common/protocol.js';
 import {
   claimUsername,
+  findRoom,
   joinRoom,
   leaveRoom,
   memberNames,
@@ -60,10 +62,44 @@ function requireRoomName(room) {
   }
 }
 
+/**
+ * Step 6 for the `text` field: a message must carry at least one
+ * non-whitespace character (PROTOCOL.md section 4).
+ */
+function requireText(text) {
+  if (text.trim().length === 0) {
+    throw new ProtocolError(ErrorCode.EMPTY_MESSAGE, 'message text is empty');
+  }
+}
+
 /** Placeholder for handlers owned by other issues, until they are merged. */
 const notImplemented = (issue) => () => {
   throw new Error(`not implemented yet (issue ${issue})`);
 };
+
+/**
+ * Encode an event before anything about the request has been sent.
+ *
+ * An event is larger than the request that caused it ("message" instead of
+ * "say", plus `from` and `ts`, minus `id`), so a request that fits in
+ * MAX_FRAME_SIZE can produce an event that does not. Encoding first means
+ * such a request fails with one non-fatal FRAME_TOO_LARGE reply and nothing
+ * is delivered to anyone, instead of an `ok` followed by a second reply for
+ * the same id (PROTOCOL.md section 3: exactly one reply per request).
+ */
+function encodeEvent(event) {
+  try {
+    return encode(event);
+  } catch (err) {
+    if (err instanceof ProtocolError && err.code === ErrorCode.FRAME_TOO_LARGE) {
+      throw new ProtocolError(
+        ErrorCode.FRAME_TOO_LARGE,
+        `text is too long: the ${event.type} event would be over the ${MAX_FRAME_SIZE}-byte frame limit`,
+      );
+    }
+    throw err;
+  }
+}
 
 export const handlers = {
   [Request.PING]({ session, message }) {
@@ -150,7 +186,43 @@ export const handlers = {
     session.ok(message, { room: room.name, members: memberNames(room) });
   },
 
-  [Request.SAY]: notImplemented('#9'),
+  /**
+   * `say` (#9): relay `text` to every member of the room, the sender
+   * included. The echo is what tells the sender its message was accepted and
+   * where it sits in the room's order (PROTOCOL.md section 4).
+   */
+  [Request.SAY]({ server, session, message }) {
+    const { room: requested, text } = requireFields(message, { room: 'string', text: 'string' });
+    // Step 6, in the order PROTOCOL.md 6.3 gives: both field-value checks
+    // happen before the membership check, so a `say` with empty text to a
+    // room the sender is not in is EMPTY_MESSAGE, not NOT_IN_ROOM.
+    requireRoomName(requested);
+    requireText(text);
+    // Step 7.
+    const room = findRoom(server, requested);
+    if (!room || !session.rooms.has(room)) {
+      throw new ProtocolError(ErrorCode.NOT_IN_ROOM, `not in "${requested}"`);
+    }
+    // One timestamp from the server clock for every copy, so all members
+    // agree on when the message was sent (PROTOCOL.md section 3).
+    const ts = Date.now();
+    // Encoded once, before anything is sent (see encodeEvent), and that one
+    // Buffer is written to every member with a single write each, so two
+    // concurrent broadcasts cannot interleave bytes on a socket. A member
+    // whose connection is already going away is skipped by sendFrame()
+    // without stopping delivery to the rest (DESIGN.md 2.3, 2.4).
+    const frame = encodeEvent({
+      type: Event.MESSAGE,
+      room: room.name,
+      from: session.username,
+      text,
+      ts,
+    });
+    for (const member of room.members) member.sendFrame(frame, Event.MESSAGE);
+    // The echo goes out before the `ok`, as in the example of PROTOCOL.md 9.
+    session.ok(message, { ts });
+  },
+
   [Request.PM]: notImplemented('#10'),
   [Request.USERS]: notImplemented('#11'),
 };
