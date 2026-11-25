@@ -199,6 +199,28 @@ describe('pings and the drop', () => {
     lurker.end();
   });
 
+  test('setting the system clock back does not delay the drop', async () => {
+    const { server, port, logs } = await setup(fast);
+    const bob = await TestClient.connect(port, { allowHalfOpen: true });
+    const gone = new Promise((resolve) => {
+      bob.socket.once('end', resolve);
+      bob.socket.once('close', resolve);
+    });
+    assert.equal((await bob.register('bob')).type, 'ok');
+
+    // An NTP correction or WSL resyncing its clock: the wall clock jumps back 60 s.
+    const realNow = Date.now;
+    Date.now = () => realNow() - 60_000;
+    try {
+      await within(gone, 3000, 'bob to be dropped');
+    } finally {
+      Date.now = realNow;
+    }
+    await waitFor(() => server.sessions.size === 0, 3000, 'bob to be cleaned up');
+    assert.ok(logs.some((l) => /bob .*did not answer 2 pings, disconnecting/.test(l)));
+    bob.socket.destroy();
+  });
+
   test('no pings before register; the register timeout still closes the connection', async () => {
     const { port, logs } = await setup({ ...fast, registerTimeoutMs: 400 });
     const client = await TestClient.connect(port); // reads welcome, then never registers

@@ -48,7 +48,11 @@ export class Session {
     this.rooms = new Set();
     this.decoder = new FrameDecoder();
     this.connectedAt = Date.now();
-    this.lastSeen = this.connectedAt;
+    /**
+     * When data last arrived, from performance.now(): a monotonic clock, so a
+     * change of the system clock cannot move a heartbeat ping or drop (#17).
+     */
+    this.lastSeen = performance.now();
     /** Heartbeat (#17): when the latest unanswered ping was sent, or null. */
     this.lastPingAt = null;
     /** Heartbeat (#17): pings in a row that got no answer. */

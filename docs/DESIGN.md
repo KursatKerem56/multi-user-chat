@@ -111,7 +111,7 @@ All state lives in memory in the server process. Nothing is persisted: when the 
 | `rooms`                   | `Set<Room>` the user is a member of.                                                   |
 | `decoder`                 | The session's `FrameDecoder`, holding any partial frame received so far.               |
 | `registerTimer`           | Timer that disconnects the client if it has not registered within 30 s.                |
-| `connectedAt`, `lastSeen` | Timestamps for logs and heartbeats.                                                    |
+| `connectedAt`, `lastSeen` | Connect time for logs (wall clock); last data received, for heartbeats (monotonic).    |
 | `lastPingAt`              | When the latest unanswered `ping` was sent, or `null` (section 6.4).                   |
 | `missedPings`             | Pings in a row that got no answer (section 6.4).                                       |
 | `stats`                   | Frames and bytes in/out for this connection.                                           |
@@ -213,6 +213,8 @@ A client that vanishes without FIN or RST (the cable row in section 6.3) leaves 
 - Once a second, it applies the rule in `server/heartbeat.js` to every registered session. Unregistered sessions are left to the register timer.
 - A client that has sent nothing for `PING_INTERVAL = 15 s` (`lastSeen`, set on every `'data'` event) is sent a `ping`. If 15 s more pass with nothing from the client, that ping counts as missed and another one is sent.
 - After `MAX_MISSED_PINGS = 2` missed pings, the server calls `socket.destroy()` with reason `heartbeat-timeout`, and cleanup runs as for any other disconnect (section 6.2). Each step can run up to 1 s late, so the drop comes 45 to 48 s after the client's last data.
+
+These times come from `performance.now()`, a monotonic clock, so setting the system clock forward or back (an NTP correction, WSL resyncing after the PC sleeps) cannot move a ping or a drop.
 
 The drop uses `destroy()` because `end()` sends FIN and then waits for the peer's FIN. A vanished peer never sends it, so the session would stay open, and the user online, until TCP gave up on the connection.
 

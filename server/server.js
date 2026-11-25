@@ -244,7 +244,7 @@ export class ChatServer {
   }
 
   #onData(session, chunk) {
-    session.lastSeen = Date.now();
+    session.lastSeen = performance.now();
     session.stats.bytesIn += chunk.length;
     try {
       for (const payload of session.decoder.push(chunk)) {
@@ -409,7 +409,7 @@ export class ChatServer {
    * connections are left to the register timer.
    */
   #checkHeartbeats() {
-    const now = Date.now();
+    const now = performance.now(); // the same monotonic clock as lastSeen
     const rule = { intervalMs: this.pingIntervalMs, maxMissed: this.maxMissedPings };
     for (const session of this.sessions) {
       if (!session.username || session.closeReason) continue;
