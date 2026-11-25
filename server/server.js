@@ -267,8 +267,11 @@ export class ChatServer {
     const request = { id: isValidId(message.id) ? message.id : null };
     const { type } = message;
     // Known types print as they are; any other type is client text (#13).
-    const what = KNOWN_REQUESTS.has(type) ? type : quote(type);
+    const what = KNOWN_REQUESTS.has(type) || type === Reply.PONG ? type : quote(type);
     this.#debugIn(session, what, bytes);
+    // A `pong` answers our heartbeat ping (#17). It is not a request, so it
+    // gets no reply; its bytes already updated lastSeen in #onData.
+    if (type === Reply.PONG) return;
 
     // Step 3: type.
     if (!KNOWN_REQUESTS.has(type)) {

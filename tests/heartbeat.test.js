@@ -1,10 +1,34 @@
 // Issue #17: the server pings a registered client that has gone quiet and
 // drops it when it stops answering (PROTOCOL.md section 5.3, DESIGN.md 6.4).
 
-import { describe, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_MISSED_PINGS, PING_INTERVAL_MS } from '../common/protocol.js';
 import { heartbeatStep } from '../server/heartbeat.js';
+import { startServer, TestClient } from './helpers.js';
+
+/** Like memoryLogger in helpers.js, plus the debug lines (`<-` / `->` frames). */
+function debugLogger() {
+  const lines = [];
+  const add = (level) => (msg) => lines.push(`${level} ${msg}`);
+  return {
+    lines,
+    debugEnabled: true,
+    debug: add('DEBUG'),
+    info: add('INFO'),
+    warn: add('WARN'),
+    error: add('ERROR'),
+  };
+}
+
+const servers = [];
+async function setup(options = {}) {
+  const logger = debugLogger();
+  const ctx = await startServer({ logger, ...options });
+  servers.push(ctx.server);
+  return { ...ctx, logs: logger.lines };
+}
+after(() => Promise.all(servers.map((s) => s.close({ graceMs: 50 }))));
 
 const rule = { intervalMs: PING_INTERVAL_MS, maxMissed: MAX_MISSED_PINGS };
 /** A session that last sent something at time 0 and has not been pinged. */
@@ -75,5 +99,24 @@ describe('the heartbeat rule', () => {
     assert.equal(heartbeatStep(s, 15_000, once), 'ping');
     assert.equal(heartbeatStep(s, 29_999, once), null);
     assert.equal(heartbeatStep(s, 30_000, once), 'drop');
+  });
+});
+
+describe('the pong answer', () => {
+  test('the server never replies to a pong, before or after register', async () => {
+    const { port, logs } = await setup();
+    const client = await TestClient.connect(port);
+    const pongs = [{ type: 'pong' }, { type: 'pong', id: 7 }, { type: 'pong', id: 'x' }];
+
+    for (const pong of pongs) client.send(pong);
+    assert.deepEqual(await client.request({ type: 'ping', id: 8 }), { type: 'pong', id: 8 });
+
+    assert.equal((await client.register('pat')).type, 'ok');
+    for (const pong of pongs) client.send(pong);
+    assert.deepEqual(await client.request({ type: 'ping', id: 9 }), { type: 'pong', id: 9 });
+
+    assert.ok(logs.some((l) => l.includes('<- pong 19 B')));
+    assert.ok(!logs.some((l) => l.includes('<- "pong"')));
+    await client.close();
   });
 });
