@@ -14,6 +14,12 @@ export const MAX_ROOMS_PER_USER = 10;
 /** Clients that do not register within this time are disconnected. */
 export const REGISTER_TIMEOUT_MS = 30_000;
 
+/** The server pings a registered client that has sent nothing for this long (section 5.3). */
+export const PING_INTERVAL_MS = 15_000;
+
+/** The server disconnects a client once this many pings in a row went unanswered. */
+export const MAX_MISSED_PINGS = 2;
+
 export const USERNAME_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
 export const ROOM_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 
