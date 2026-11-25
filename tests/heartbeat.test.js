@@ -3,6 +3,7 @@
 
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { MAX_MISSED_PINGS, PING_INTERVAL_MS } from '../common/protocol.js';
 import { ChatConnection } from '../client/connection.js';
 import { heartbeatStep } from '../server/heartbeat.js';
@@ -208,5 +209,13 @@ describe('pings and the drop', () => {
       2000,
       'the disconnect line',
     );
+  });
+});
+
+describe('the documented values', () => {
+  test('PROTOCOL.md states the heartbeat values of common/protocol.js', () => {
+    const spec = readFileSync(new URL('../docs/PROTOCOL.md', import.meta.url), 'utf8');
+    assert.ok(spec.includes(`PING_INTERVAL = ${PING_INTERVAL_MS / 1000} s`), 'PING_INTERVAL');
+    assert.ok(spec.includes(`MAX_MISSED_PINGS = ${MAX_MISSED_PINGS}`), 'MAX_MISSED_PINGS');
   });
 });

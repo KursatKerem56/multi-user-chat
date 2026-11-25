@@ -112,6 +112,8 @@ All state lives in memory in the server process. Nothing is persisted: when the 
 | `decoder`                 | The session's `FrameDecoder`, holding any partial frame received so far.               |
 | `registerTimer`           | Timer that disconnects the client if it has not registered within 30 s.                |
 | `connectedAt`, `lastSeen` | Timestamps for logs and heartbeats.                                                    |
+| `lastPingAt`              | When the latest unanswered `ping` was sent, or `null` (section 6.4).                   |
+| `missedPings`             | Pings in a row that got no answer (section 6.4).                                       |
 | `stats`                   | Frames and bytes in/out for this connection.                                           |
 | `closed`                  | Set once cleanup has run, so cleanup is idempotent.                                    |
 
@@ -204,6 +206,18 @@ Because cleanup only runs on `'close'`, and `'close'` fires exactly once per soc
 | Never registers                        | No `register` within 30 s                                             | `socket.end()`; logged as `register-timeout`.                                                                                   |
 | Slow consumer                          | `writableLength > 1 MiB` for 2 s, or `> 4 MiB` at any time            | `socket.destroy()`; logged as `slow-consumer`.                                                                                  |
 
+### 6.4 Dead connections (heartbeat)
+
+A client that vanishes without FIN or RST (the cable row in section 6.3) leaves its connection open on our side. While the server has nothing to send to it, only OS keepalive (section 3) can notice, and it sends its first probe after 60 s of silence; the peer's kernel answers that probe even when the chat client itself is frozen. Until something notices, the user looks online and keeps their name and rooms. So the server checks at the application level (PROTOCOL.md section 5.3):
+
+- Once a second, it applies the rule in `server/heartbeat.js` to every registered session. Unregistered sessions are left to the register timer.
+- A client that has sent nothing for `PING_INTERVAL = 15 s` (`lastSeen`, set on every `'data'` event) is sent a `ping`. If 15 s more pass with nothing from the client, that ping counts as missed and another one is sent.
+- After `MAX_MISSED_PINGS = 2` missed pings, the server calls `socket.destroy()` with reason `heartbeat-timeout`, and cleanup runs as for any other disconnect (section 6.2). Each step can run up to 1 s late, so the drop comes 45 to 48 s after the client's last data.
+
+The drop uses `destroy()` because `end()` sends FIN and then waits for the peer's FIN. A vanished peer never sends it, so the session would stay open, and the user online, until TCP gave up on the connection.
+
+**Why these values?** The client checks the other direction after the same 15 s of silence (#16), though it gives up sooner, 5 s after its own unanswered `ping`. A `ping` frame is 19 bytes and the client's `pong` 29, and only a client that has been silent for 15 s gets one, so an active client is never pinged. The second ping adds no information about the network, because TCP retransmits the first one until it arrives or the connection fails. It moves the drop from 30 s to 45 s after the client's last data, so a short outage (Wi-Fi roaming, a cable plugged back in) is less likely to cost the user the session.
+
 ## 7. Limits
 
 | Limit                    | Default | Configurable           | Purpose                                                         |
@@ -214,6 +228,8 @@ Because cleanup only runs on `'close'`, and `'close'` fires exactly once per soc
 | `SLOW_CONSUMER_GRACE_MS` | 2 s     | no                     | How long the queue may stay above 1 MiB (section 5).            |
 | `HARD_OUTBOUND_BUFFER`   | 4 MiB   | no                     | Queue size that drops a client at once (section 5).             |
 | `REGISTER_TIMEOUT`       | 30 s    | no                     | Drop connections that never register.                           |
+| `PING_INTERVAL`          | 15 s    | no                     | Ping a registered client that has sent nothing (section 6.4).   |
+| `MAX_MISSED_PINGS`       | 2       | no                     | Unanswered pings in a row before the client is dropped.         |
 | `MAX_ROOMS_PER_USER`     | 10      | no                     | Bound per-user fan-out.                                         |
 
 Worst-case memory per client is therefore roughly 64 KiB (partial incoming frame) + 4 MiB (outgoing queue, for at most 2 s above 1 MiB) + small bookkeeping.
