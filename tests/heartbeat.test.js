@@ -4,8 +4,9 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_MISSED_PINGS, PING_INTERVAL_MS } from '../common/protocol.js';
+import { ChatConnection } from '../client/connection.js';
 import { heartbeatStep } from '../server/heartbeat.js';
-import { startServer, TestClient } from './helpers.js';
+import { startServer, TestClient, waitFor } from './helpers.js';
 
 /** Like memoryLogger in helpers.js, plus the debug lines (`<-` / `->` frames). */
 function debugLogger() {
@@ -29,6 +30,15 @@ async function setup(options = {}) {
   return { ...ctx, logs: logger.lines };
 }
 after(() => Promise.all(servers.map((s) => s.close({ graceMs: 50 }))));
+
+/** Resolve with `promise`, or reject if it takes longer than `ms`. */
+function within(promise, ms, what) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`timed out waiting for ${what}`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 
 const rule = { intervalMs: PING_INTERVAL_MS, maxMissed: MAX_MISSED_PINGS };
 /** A session that last sent something at time 0 and has not been pinged. */
@@ -118,5 +128,85 @@ describe('the pong answer', () => {
     assert.ok(logs.some((l) => l.includes('<- pong 19 B')));
     assert.ok(!logs.some((l) => l.includes('<- "pong"')));
     await client.close();
+  });
+});
+
+describe('pings and the drop', () => {
+  const fast = { pingIntervalMs: 100, maxMissedPings: 2 };
+
+  test('a client that stops answering gets 2 pings, then is dropped like any other disconnect', async () => {
+    const { server, port, logs } = await setup(fast);
+    // alice is the real client, which answers every ping.
+    const alice = await ChatConnection.connect({ host: '127.0.0.1', port });
+    const events = [];
+    alice.on('event', (message) => events.push(message));
+    await alice.request('register', { username: 'alice' });
+    await alice.request('join', { room: 'lab' });
+
+    // bob never answers and never closes his side, like a peer whose cable
+    // was pulled: allowHalfOpen keeps him from answering our FIN with his own.
+    const bob = await TestClient.connect(port, { allowHalfOpen: true });
+    const gone = new Promise((resolve) => {
+      bob.socket.once('end', resolve);
+      bob.socket.once('close', resolve);
+    });
+    assert.equal((await bob.register('bob')).type, 'ok');
+    bob.send({ type: 'join', id: 2, room: 'lab' }); // the last thing bob ever sends
+
+    await within(gone, 3000, 'bob to be dropped');
+    const received = [];
+    while (bob.pending) received.push(await bob.next());
+    // After the join reply exactly two pings, however the timers ran: an
+    // earlier ping (a slow machine) was answered by the join itself.
+    const joined = received.findIndex((m) => m.type === 'ok' && m.id === 2);
+    assert.ok(joined >= 0, `no join reply in ${JSON.stringify(received)}`);
+    assert.deepEqual(received.slice(joined + 1), [{ type: 'ping' }, { type: 'ping' }]);
+
+    await waitFor(() => server.sessions.size === 1, 3000, 'bob to be cleaned up');
+    await waitFor(() => events.some((m) => m.type === 'left'), 2000, 'the left event');
+    assert.deepEqual(
+      events.find((m) => m.type === 'left'),
+      { type: 'left', room: 'lab', user: 'bob', reason: 'disconnect' },
+    );
+    assert.equal(server.users.has('bob'), false);
+    assert.ok(logs.some((l) => /bob .*did not answer 2 pings, disconnecting/.test(l)));
+    assert.ok(logs.some((l) => /bob .*disconnected: heartbeat-timeout \(by the server\)/.test(l)));
+
+    // The name is free again at once.
+    const bob2 = await TestClient.connect(port);
+    assert.equal((await bob2.register('bob')).type, 'ok');
+    bob.socket.destroy();
+    alice.end();
+    await bob2.close();
+  });
+
+  test("the real client answers the server's pings and is never dropped", async () => {
+    const { server, port, logs } = await setup(fast);
+    const lurker = await ChatConnection.connect({ host: '127.0.0.1', port });
+    const errors = [];
+    lurker.on('server-error', (message) => errors.push(message));
+    await lurker.request('register', { username: 'lurker' });
+
+    await new Promise((resolve) => setTimeout(resolve, 1000)); // lurker sends nothing itself
+
+    assert.equal(lurker.closed, false);
+    assert.ok(server.users.has('lurker'));
+    assert.deepEqual(errors, []);
+    const count = (text) => logs.filter((l) => l.includes('lurker') && l.includes(text)).length;
+    assert.ok(count('-> ping') >= 3, `pings sent: ${count('-> ping')}`);
+    assert.ok(count('<- pong') >= 3, `pongs received: ${count('<- pong')}`);
+    lurker.end();
+  });
+
+  test('no pings before register; the register timeout still closes the connection', async () => {
+    const { port, logs } = await setup({ ...fast, registerTimeoutMs: 400 });
+    const client = await TestClient.connect(port); // reads welcome, then never registers
+    await within(client.closed, 3000, 'the register timeout');
+    assert.equal(client.pending, 0, 'nothing (no ping) arrived before the close');
+    await waitFor(
+      () => logs.some((l) => /disconnected: register-timeout/.test(l)),
+      2000,
+      'the disconnect line',
+    );
   });
 });

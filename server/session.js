@@ -49,6 +49,10 @@ export class Session {
     this.decoder = new FrameDecoder();
     this.connectedAt = Date.now();
     this.lastSeen = this.connectedAt;
+    /** Heartbeat (#17): when the latest unanswered ping was sent, or null. */
+    this.lastPingAt = null;
+    /** Heartbeat (#17): pings in a row that got no answer. */
+    this.missedPings = 0;
     this.registerTimer = null;
     this.stats = { framesIn: 0, framesOut: 0, bytesIn: 0, bytesOut: 0 };
     /** Why the connection is ending; the first reason recorded wins. */
