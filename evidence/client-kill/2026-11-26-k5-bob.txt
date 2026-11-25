@@ -1,0 +1,7 @@
+Connected to multi-user-chat at 10.17.0.1:5050 (protocol version 1).
+Registered as bob. Type /help for commands, /join <room> to start.
+> /join lab
+*** You joined #lab. Members (2): alice, bob
+[#lab] > hello from behind the adapter
+[00:44:35] [#lab] bob: hello from behind the adapter
+Connection lost: the server has not answered for 20.6 s (the network is down, or the server has frozen or lost power).

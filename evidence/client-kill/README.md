@@ -14,7 +14,7 @@ Cases K1 to K4 are scripted with [`tools/client-kill/`](../../tools/client-kill/
 | K2  | The terminal of an idle client is closed               | `hangup`      | PASS                        |
 | K3  | A client is killed in the middle of a long message     | `mid-message` | PASS                        |
 | K4  | Five clients are killed at once while two others chat  | `several`     | PASS                        |
-| K5  | The network adapter is disconnected (no FIN or RST)    | –             | – (run once #71 is merged)  |
+| K5  | The network adapter is disconnected (no FIN or RST)    | by hand       | PASS                        |
 
 Result is `PASS`, `FAIL` (link the bug issue) or `–` (not run yet).
 
@@ -22,12 +22,12 @@ Result is `PASS`, `FAIL` (link the bug issue) or `–` (not run yet).
 
 | Item            | Value                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------- |
-| Date            | 2026-11-26 00:29 +03 (the log's UTC times read 2026-11-25 21:29)                        |
+| Date            | 2026-11-26: K1 to K4 at 00:29 +03, K5 at 00:44 +03 (the logs' UTC times read 2026-11-25 21:29 and 21:44) |
 | Tester(s)       | @mustafacocgun                                                                          |
-| Commit          | `81328f5`                                                                               |
+| Commit          | K1 to K4: `81328f5`. K5: `288827e`, this branch with `main` at `f38863c` (#17's heartbeat) merged in |
 | Node.js version | v22.22.1                                                                                |
-| OS / machines   | One Windows PC, WSL2 (Linux 6.18.33.2-microsoft-standard-WSL2), single machine (loopback) |
-| Server address  | `127.0.0.1:5050`                                                                        |
+| OS / machines   | One Windows PC, WSL2 (Linux 6.18.33.2-microsoft-standard-WSL2), single machine; in K5 bob ran in a separate network namespace |
+| Server address  | `127.0.0.1:5050`; in K5 bob connected to `10.17.0.1:5050`                               |
 
 ## Setup
 
@@ -148,9 +148,44 @@ The server log shows how each connection ended: `eof` means the server received 
 
 ### K5: The network adapter is disconnected
 
-Not run yet. A pulled cable sends neither FIN nor RST, so the server only notices through the heartbeat of #17 (PR #71), which is not on `main` yet. Once it is, K5 repeats the network-namespace run of [`evidence/heartbeat/`](../heartbeat/README.md) with a watcher in the room. Expected: the server drops the client 45 to 48 s after its last data, the room is told and the name is free again.
+A pulled cable sends neither FIN nor RST, so only the heartbeat of #17 can notice it. No VM was used: as in [`evidence/heartbeat/`](../heartbeat/README.md), which has the setup commands, bob's client ran in a separate Linux network namespace inside WSL2, `chatvm`, with its own virtual network adapter (`veth-vm`, 10.17.0.2). Taking that adapter down is the namespace's version of pulling a VM's cable. This run adds what the #17 run could not show: another member in the room when bob is dropped.
+
+- **Initial conditions:** server at `288827e` with debug logging to `2026-11-26-k5-server.log`. alice, a real client kept running in the background with its output saved to `2026-11-26-k5-alice.txt`, in `lab`. bob, a real client in the namespace, in `lab`.
+- **Steps:** bob sent `hello from behind the adapter`, which alice received. Then bob's adapter was taken down at 21:44:48 UTC (`sudo ip netns exec chatvm ip link set veth-vm down`), and nothing was typed afterwards. At 21:47:24 a new connection registered `bob`.
+- **Expected:** no FIN or RST reaches the server. 15 s after bob's last data the server sends him a `ping`, and another one 15 s later; neither is answered, so 45 to 48 s after his last data it drops him with reason `heartbeat-timeout` (PROTOCOL.md section 5.3). alice is told that bob left, the name is free again, and bob's own client gives up after about 20 s.
+- **Observed:** as expected. From `2026-11-26-k5-server.log`:
+
+  ```
+  2026-11-25T21:44:35.032Z DEBUG #2 bob (10.17.0.2:35126) <- say 77 B
+  2026-11-25T21:44:50.598Z DEBUG #2 bob (10.17.0.2:35126) -> ping 19 B
+  2026-11-25T21:45:05.620Z DEBUG #2 bob (10.17.0.2:35126) -> ping 19 B
+  2026-11-25T21:45:20.639Z WARN  #2 bob (10.17.0.2:35126) sent nothing for 45.6 s and did not answer 2 pings, disconnecting
+  2026-11-25T21:45:20.642Z DEBUG #1 alice (127.0.0.1:56792) -> left 67 B
+  2026-11-25T21:45:20.642Z INFO  #2 bob (10.17.0.2:35126) disconnected: heartbeat-timeout (by the server) after 73.1 s (1 clients)
+  2026-11-25T21:47:24.985Z INFO  #3 bob (127.0.0.1:52488) registered
+  ```
+
+  alice's view, from `2026-11-26-k5-alice.txt`:
+
+  ```
+  [00:44:35] [#lab] bob: hello from behind the adapter
+  *** bob left #lab (disconnected)
+  ```
+
+  bob's terminal, from `2026-11-26-k5-bob.txt`:
+
+  ```
+  Connection lost: the server has not answered for 20.6 s (the network is down, or the server has frozen or lost power).
+  ```
+
+  bob's last data reached the server at 21:44:35, 13 s before the cable was pulled, and the server dropped him 45.6 s after that, about 32 s after the unplug. Each side gave up on its own: bob's client after 20.6 s without hearing from the server, the server after 45.6 s without hearing from bob. The server's last line reads `final stats: {..., "disconnects":{"heartbeat-timeout":1,"quit":2}}`.
+
+  Clock check: the kernel's uptime was 15877.41 s at the server's start (21:41:30 UTC), 16075.73 s at the unplug (21:44:48) and 16231.98 s at the stop (21:47:25), the same steps as the wall clock (198 s and 355 s), so no clock step affected the timing.
+
+- **Evidence:** `2026-11-26-k5-server.log`, `2026-11-26-k5-alice.txt`, `2026-11-26-k5-bob.txt` (bob's terminal as pasted by the tester, with the shell prompt lines left out)
 
 ## The same behaviour in the automated tests
 
 - `tests/disconnect.test.js` (#12) pins it at the socket level: a client that closes without `quit` (FIN), one that resets (RST), one that dies in the middle of a frame, a client process killed mid-frame, and 20 clients killed at once.
 - `tests/client-kill.test.js` runs this runner against a test server whenever the test suite runs, and checks that it reports FAIL when the room is never told, when the victim is gone before the kill, and when the chat stops after a mass kill.
+- `tests/heartbeat.test.js` (#17) pins K5: "a client that stops answering gets 2 pings, then is dropped like any other disconnect".

@@ -1,0 +1,6 @@
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+Registered as alice. Type /help for commands, /join <room> to start.
+*** You joined #lab. Members (1): alice
+*** bob joined #lab
+[00:44:35] [#lab] bob: hello from behind the adapter
+*** bob left #lab (disconnected)
