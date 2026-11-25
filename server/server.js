@@ -12,7 +12,9 @@ import {
   HEADER_SIZE,
   LeaveReason,
   MAX_FRAME_SIZE,
+  MAX_MISSED_PINGS,
   nameKey,
+  PING_INTERVAL_MS,
   PRE_REGISTER_REQUESTS,
   PROTOCOL_VERSION,
   REGISTER_TIMEOUT_MS,
@@ -21,6 +23,7 @@ import {
   ROOM_PATTERN,
 } from '../common/protocol.js';
 import { handlers as defaultHandlers } from './handlers.js';
+import { heartbeatStep } from './heartbeat.js';
 import { createLogger, quote } from './logger.js';
 import { Session } from './session.js';
 
@@ -78,6 +81,7 @@ export class ChatServer {
   #closing = null;
   #onDrained = null;
   #statsTimer = null;
+  #heartbeatTimer = null;
 
   constructor({
     maxClients = DEFAULT_MAX_CLIENTS,
@@ -88,6 +92,8 @@ export class ChatServer {
     logger = consoleLogger,
     handlers = {},
     statsIntervalMs = 0,
+    pingIntervalMs = PING_INTERVAL_MS,
+    maxMissedPings = MAX_MISSED_PINGS,
   } = {}) {
     if (!Number.isInteger(maxClients) || maxClients < 1 || maxClients > MAX_CLIENTS_LIMIT) {
       throw new RangeError(`maxClients must be an integer 1-${MAX_CLIENTS_LIMIT}`);
@@ -98,6 +104,8 @@ export class ChatServer {
     this.hardOutboundBuffer = hardOutboundBuffer;
     this.slowConsumerGraceMs = slowConsumerGraceMs;
     this.statsIntervalMs = statsIntervalMs;
+    this.pingIntervalMs = pingIntervalMs;
+    this.maxMissedPings = maxMissedPings;
     this.log = logger;
     this.handlers = { ...defaultHandlers, ...handlers };
   }
@@ -122,6 +130,12 @@ export class ChatServer {
           );
           this.#statsTimer.unref();
         }
+        // Heartbeat (#17): check often, so each step comes at most a second late.
+        this.#heartbeatTimer = setInterval(
+          () => this.#checkHeartbeats(),
+          Math.max(10, Math.min(1000, this.pingIntervalMs / 4)),
+        );
+        this.#heartbeatTimer.unref();
         resolve({ address, port: boundPort });
       });
     });
@@ -140,6 +154,7 @@ export class ChatServer {
   async #shutdown(reason, graceMs) {
     if (!this.#netServer) return;
     clearInterval(this.#statsTimer);
+    clearInterval(this.#heartbeatTimer);
     this.log.info(`shutting down: ${reason} (${this.sessions.size} clients connected)`);
     const listenerClosed = new Promise((resolve) => this.#netServer.close(() => resolve()));
     // Resolved by #onClose when the last session has been cleaned up.
@@ -229,7 +244,7 @@ export class ChatServer {
   }
 
   #onData(session, chunk) {
-    session.lastSeen = Date.now();
+    session.lastSeen = performance.now();
     session.stats.bytesIn += chunk.length;
     try {
       for (const payload of session.decoder.push(chunk)) {
@@ -267,8 +282,11 @@ export class ChatServer {
     const request = { id: isValidId(message.id) ? message.id : null };
     const { type } = message;
     // Known types print as they are; any other type is client text (#13).
-    const what = KNOWN_REQUESTS.has(type) ? type : quote(type);
+    const what = KNOWN_REQUESTS.has(type) || type === Reply.PONG ? type : quote(type);
     this.#debugIn(session, what, bytes);
+    // A `pong` answers our heartbeat ping (#17). It is not a request, so it
+    // gets no reply; its bytes already updated lastSeen in #onData.
+    if (type === Reply.PONG) return;
 
     // Step 3: type.
     if (!KNOWN_REQUESTS.has(type)) {
@@ -386,6 +404,30 @@ export class ChatServer {
   }
 
   /**
+   * Heartbeat (#17, DESIGN.md section 6.4): ping registered clients that have
+   * gone quiet, and drop the ones that stopped answering. Unregistered
+   * connections are left to the register timer.
+   */
+  #checkHeartbeats() {
+    const now = performance.now(); // the same monotonic clock as lastSeen
+    const rule = { intervalMs: this.pingIntervalMs, maxMissed: this.maxMissedPings };
+    for (const session of this.sessions) {
+      if (!session.username || session.closeReason) continue;
+      const action = heartbeatStep(session, now, rule);
+      if (action === 'ping') {
+        session.send({ type: Event.PING });
+      } else if (action === 'drop') {
+        const silent = ((now - session.lastSeen) / 1000).toFixed(1);
+        this.log.warn(
+          `${session.label} sent nothing for ${silent} s and did not answer ${this.maxMissedPings} pings, disconnecting`,
+        );
+        // destroy(), not end(): a vanished peer never sends the FIN that end() waits for.
+        session.destroy('heartbeat-timeout');
+      }
+    }
+  }
+
+  /**
    * Cleanup, DESIGN.md section 6.2. Runs from the socket's 'close' event only,
    * which fires exactly once whatever ended the connection (quit, FIN, RST,
    * failed write, framing error, timeout, slow consumer, shutdown), and is
@@ -482,6 +524,7 @@ function reasonFor(err) {
 const BY_THE_SERVER = [
   'protocol-error',
   'register-timeout',
+  'heartbeat-timeout',
   'slow-consumer',
   'shutdown',
   'internal-error',

@@ -120,7 +120,19 @@ Request details:
 | `error`    | `id: null`, `code`, `message`       | one client                                    | a problem not tied to a request (e.g. `FRAME_TOO_LARGE`, `SERVER_FULL`), usually right before the server closes the connection |
 | `shutdown` | `reason`                            | every client                                  | the server is stopping; the connection will close                                                                              |
 
-The server may also send `ping` to a client to check it is alive; the client must answer with `pong` (heartbeats are specified in issue #17).
+The server may also send `ping` to a client to check it is alive; the client must answer with `pong` (section 5.3).
+
+### 5.3 Heartbeat
+
+A client that vanishes without FIN or RST (cable pulled, VM paused) leaves its connection open, and TCP may tell the server nothing for a long time. So the server checks registered clients with `ping`:
+
+- A registered client that has sent nothing for `PING_INTERVAL = 15 s` gets `{ "type": "ping" }`. If it still sends nothing, another `ping` follows 15 s later.
+- The client must answer with `{ "type": "pong" }`; the server ignores any `id` in it. Anything the client sends counts as an answer, so an active client is never pinged.
+- A client that leaves `MAX_MISSED_PINGS = 2` pings in a row unanswered is disconnected, about 45 s after the last data it sent. Its rooms get `left` with reason `"disconnect"`, as for any other disconnect.
+- The server never replies to a `pong`, in any state, whatever its `id`.
+- Unregistered connections get no `ping`: the register timeout (section 8) closes them.
+
+The reasons for these values are in [DESIGN.md](DESIGN.md), section 6.4.
 
 ## 6. Errors
 
@@ -162,7 +174,7 @@ A request can break several rules at once (for example an unknown `type` sent be
 
 1. **Framing:** length prefix is 0 or larger than `MAX_FRAME_SIZE` → `FRAME_TOO_LARGE`, connection closed. Checked by the decoder before the payload is read.
 2. **Payload:** not valid UTF-8, not valid JSON, not an object, or no string `type` → `MALFORMED`.
-3. **Type:** `type` is not one of the requests in section 4 → `UNKNOWN_TYPE`.
+3. **Type:** `type` is not one of the requests in section 4 → `UNKNOWN_TYPE`. A `pong` is not a request: it answers the server's `ping` (section 5.3), so it is accepted in any state and gets no reply.
 4. **Session state** (section 8): a known request other than `register`/`ping`/`quit` before registering → `NOT_REGISTERED`; `register` after registering → `ALREADY_REGISTERED`.
 5. **Fields:** a required field is missing or has the wrong JSON type, or `id` is present but not a non-negative integer → `BAD_REQUEST`.
 6. **Field values:** `INVALID_USERNAME`, `INVALID_ROOM`, `EMPTY_MESSAGE`. These only look at the request itself.
@@ -202,7 +214,7 @@ stateDiagram-v2
     Connected --> Registered: register ok
     Registered --> Registered: join / leave / say / pm / rooms / users / members
     Connected --> Closed: quit, framing error, registration timeout, disconnect
-    Registered --> Closed: quit, framing error, disconnect
+    Registered --> Closed: quit, framing error, heartbeat timeout, disconnect
     Closed --> [*]: server frees username and leaves all rooms
 ```
 
@@ -304,6 +316,8 @@ Overhead example: the `say` frame above carries 2 bytes of chat text in 55 bytes
 | `MAX_FRAME_SIZE`     | 65 536 bytes | both sides (sender checks before sending) |
 | `MAX_ROOMS_PER_USER` | 10           | server                                    |
 | `REGISTER_TIMEOUT`   | 30 s         | server                                    |
+| `PING_INTERVAL`      | 15 s         | server                                    |
+| `MAX_MISSED_PINGS`   | 2            | server                                    |
 | Username length      | 1–20         | server (client may pre-check)             |
 | Room name length     | 1–32         | server (client may pre-check)             |
 | `PROTOCOL_VERSION`   | 1            | sent in `welcome`                         |
