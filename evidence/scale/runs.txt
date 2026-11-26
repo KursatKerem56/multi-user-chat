@@ -1,0 +1,612 @@
+
+=== 1/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 30391 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:26:15.266Z,5,1,20,100,2,100,500,500,0,0,0,0,0,0,9.500,0.285,1.049,1.641,1.901,52.630,9894.387,3.247,0.408,56.773
+clean run
+exit status: 0
+
+=== 2/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 30432 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:26:27.147Z,10,1,20,100,2,200,2000,2000,0,0,0,0,0,0,9.503,0.202,1.761,3.226,4.401,210.461,39566.640,3.661,0.714,58.465
+clean run
+exit status: 0
+
+=== 3/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 30476 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:26:39.040Z,25,1,20,100,2,500,12500,12500,0,0,0,0,0,0,9.503,0.593,4.143,6.465,8.515,1315.443,248092.587,4.973,1.936,65.121
+clean run
+exit status: 0
+
+=== 4/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 30510 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:26:50.959Z,50,1,20,100,2,1000,50000,50000,0,0,0,0,0,0,9.510,0.711,7.304,11.763,13.856,5257.401,992597.311,6.063,2.751,67.047
+clean run
+exit status: 0
+
+=== 5/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 30562 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:27:02.918Z,100,1,20,100,2,2000,200000,200000,0,0,0,0,0,0,9.527,0.479,15.840,25.601,31.136,20994.057,3965777.337,9.593,6.100,65.863
+clean run
+exit status: 0
+
+=== 6/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 30596 --out evidence/scale/results.csv
+5 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:27:15.190Z,5,1,100,100,10,500,2500,2500,0,0,0,0,0,0,9.901,0.173,0.992,1.532,2.458,252.494,47468.899,4.733,1.666,59.012
+clean run
+exit status: 0
+
+=== 7/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 30632 --out evidence/scale/results.csv
+10 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:27:27.471Z,10,1,100,100,10,1000,10000,10000,0,0,0,0,0,0,9.902,0.230,1.446,2.458,3.912,1009.923,189865.466,6.374,2.937,65.699
+clean run
+exit status: 0
+
+=== 8/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 30667 --out evidence/scale/results.csv
+25 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:27:39.764Z,25,1,100,100,10,2500,62500,62500,0,0,0,0,0,0,9.906,0.487,3.844,6.024,9.003,6309.468,1189965.719,10.524,6.658,65.457
+clean run
+exit status: 0
+
+=== 9/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 30700 --out evidence/scale/results.csv
+50 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:27:52.088Z,50,1,100,100,10,5000,250000,250000,0,0,0,0,0,0,9.914,0.513,7.115,11.403,17.249,25217.239,4761014.645,14.590,11.251,66.219
+clean run
+exit status: 0
+
+=== 10/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 30736 --out evidence/scale/results.csv
+100 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:28:04.536Z,100,1,100,100,10,10000,1000000,1000000,0,0,0,0,0,0,9.928,0.343,15.891,25.798,66.489,100721.195,19026233.661,31.713,28.037,67.086
+clean run
+exit status: 0
+
+=== 11/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 30883 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:28:16.431Z,5,1,20,1024,2,100,500,500,0,0,0,0,0,0,9.502,0.343,0.780,1.466,2.062,52.623,58516.774,2.430,0.204,56.801
+clean run
+exit status: 0
+
+=== 12/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 30963 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:28:28.303Z,10,1,20,1024,2,200,2000,2000,0,0,0,0,0,0,9.505,0.413,1.660,3.041,4.280,210.423,233990.768,3.677,0.611,58.344
+clean run
+exit status: 0
+
+=== 13/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 31001 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:28:40.208Z,25,1,20,1024,2,500,12500,12500,0,0,0,0,0,0,9.508,0.394,5.306,9.983,13.280,1314.690,1462724.016,4.807,2.343,66.953
+clean run
+exit status: 0
+
+=== 14/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 31247 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:28:52.132Z,50,1,20,1024,2,1000,50000,50000,0,0,0,0,0,0,9.512,0.687,9.677,15.491,19.645,5256.315,5849227.240,6.770,3.563,65.773
+clean run
+exit status: 0
+
+=== 15/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 31320 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:29:04.098Z,100,1,20,1024,2,2000,200000,200000,0,0,0,0,0,0,9.533,0.670,19.813,34.971,51.596,20980.127,23348783.364,11.300,6.805,67.797
+clean run
+exit status: 0
+
+=== 16/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 31496 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:29:15.981Z,5,1,20,8192,2,100,500,500,0,0,0,0,0,0,9.502,0.414,1.488,3.164,4.785,52.623,435716.803,3.723,0.612,58.555
+clean run
+exit status: 0
+
+=== 17/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 31527 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:29:27.853Z,10,1,20,8192,2,200,2000,2000,0,0,0,0,0,0,9.505,0.504,2.848,4.803,6.413,210.416,1742245.435,4.514,0.918,58.734
+clean run
+exit status: 0
+
+=== 18/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 31564 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:29:39.758Z,25,1,20,8192,2,500,12500,12500,0,0,0,0,0,0,9.511,0.272,7.789,13.312,16.740,1314.225,10882568.915,6.366,2.139,65.430
+clean run
+exit status: 0
+
+=== 19/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 31598 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:29:51.710Z,50,1,20,8192,2,1000,50000,50000,0,0,0,0,0,0,9.532,0.831,16.317,28.559,42.238,5245.519,43437094.560,10.651,2.946,66.387
+clean run
+exit status: 0
+
+=== 20/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 31631 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:30:03.752Z,100,1,20,8192,2,2000,200000,200000,0,0,0,0,0,0,9.595,1.207,51.859,91.752,108.156,20844.436,172610691.876,26.248,7.878,68.352
+clean run
+exit status: 0
+
+=== 21/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 80000 --size 100 --rate 0 --timeout 30 --server-pid 31671 --out evidence/scale/results.csv
+5 bots, 1 room(s), 80000 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:30:12.236Z,5,1,80000,100,0,400000,2000000,2000000,0,0,0,0,0,0,5.956,0.027,119.289,342.104,513.812,335773.452,63125408.956,98.881,94.263,84.410
+clean run
+exit status: 0
+
+=== 22/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20000 --size 100 --rate 0 --timeout 30 --server-pid 31699 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20000 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:30:48.369Z,10,1,20000,100,0,200000,2000000,1613608,386392,0,0,0,0,8,3.933,0.074,667.241,1830.616,2304.524,410321.709,77140481.351,14.122,11.903,111.973
+problem: 386392 deliveries lost
+problem: disconnected lge5ce-4: closed by the server
+problem: disconnected lge5ce-9: closed by the server
+problem: disconnected lge5ce-6: closed by the server
+problem: disconnected lge5ce-5: ECONNRESET
+problem: disconnected lge5ce-3: ECONNRESET
+problem: disconnected lge5ce-2: ECONNRESET
+problem: disconnected lge5ce-1: ECONNRESET
+problem: disconnected lge5ce-0: closed by the server
+run finished with problems
+exit status: 1
+
+=== 23/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 3200 --size 100 --rate 0 --timeout 30 --server-pid 32192 --out evidence/scale/results.csv
+25 bots, 1 room(s), 3200 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:30:55.611Z,25,1,3200,100,0,80000,2000000,2000000,0,0,0,0,0,0,4.704,0.164,1498.091,3227.371,3485.347,425210.296,80194661.869,98.516,95.416,74.262
+clean run
+exit status: 0
+
+=== 24/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 800 --size 100 --rate 0 --timeout 30 --server-pid 32227 --out evidence/scale/results.csv
+50 bots, 1 room(s), 800 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:31:02.915Z,50,1,800,100,0,40000,2000000,2000000,0,0,0,0,0,0,4.735,0.657,1669.234,3453.776,3801.180,422347.020,79739117.428,97.893,95.653,72.668
+clean run
+exit status: 0
+
+=== 25/75 (repetition 1)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 200 --size 100 --rate 0 --timeout 30 --server-pid 32256 --out evidence/scale/results.csv
+100 bots, 1 room(s), 200 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:31:10.025Z,100,1,200,100,0,20000,2000000,2000000,0,0,0,0,0,0,4.523,0.770,1887.803,3791.866,3983.134,442194.330,83530508.946,98.607,94.719,67.777
+clean run
+exit status: 0
+
+=== 26/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 32287 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:31:21.908Z,5,1,20,100,2,100,500,500,0,0,0,0,0,0,9.502,0.509,1.225,1.775,2.478,52.623,9893.102,3.652,0.612,56.863
+clean run
+exit status: 0
+
+=== 27/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 32321 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:31:33.801Z,10,1,20,100,2,200,2000,2000,0,0,0,0,0,0,9.503,0.509,1.909,3.714,4.770,210.466,39567.683,3.770,0.917,58.535
+clean run
+exit status: 0
+
+=== 28/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 32370 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:31:45.694Z,25,1,20,100,2,500,12500,12500,0,0,0,0,0,0,9.506,0.512,4.224,6.566,9.460,1314.896,247989.470,4.724,1.937,65.313
+clean run
+exit status: 0
+
+=== 29/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 32403 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:31:57.618Z,50,1,20,100,2,1000,50000,50000,0,0,0,0,0,0,9.511,0.697,7.328,10.662,13.510,5257.238,992566.562,5.937,2.751,67.309
+clean run
+exit status: 0
+
+=== 30/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 32435 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:32:09.586Z,100,1,20,100,2,2000,200000,200000,0,0,0,0,0,0,9.528,0.709,15.575,24.692,34.959,20991.365,3965268.855,9.433,6.099,67.547
+clean run
+exit status: 0
+
+=== 31/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 32467 --out evidence/scale/results.csv
+5 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:32:21.864Z,5,1,100,100,10,500,2500,2500,0,0,0,0,0,0,9.902,0.195,0.995,1.589,2.660,252.464,47463.254,4.813,1.665,58.328
+clean run
+exit status: 0
+
+=== 32/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 32494 --out evidence/scale/results.csv
+10 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:32:34.154Z,10,1,100,100,10,1000,10000,10000,0,0,0,0,0,0,9.903,0.213,1.401,2.502,6.757,1009.793,189841.166,5.826,2.937,65.875
+clean run
+exit status: 0
+
+=== 33/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 32532 --out evidence/scale/results.csv
+25 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:32:46.452Z,25,1,100,100,10,2500,62500,62500,0,0,0,0,0,0,9.906,0.488,3.776,6.049,9.942,6309.165,1189908.462,10.389,6.756,66.477
+clean run
+exit status: 0
+
+=== 34/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 32566 --out evidence/scale/results.csv
+50 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:32:58.787Z,50,1,100,100,10,5000,250000,250000,0,0,0,0,0,0,9.911,0.465,6.991,11.733,15.785,25224.126,4762314.900,14.439,11.153,67.535
+clean run
+exit status: 0
+
+=== 35/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 32609 --out evidence/scale/results.csv
+100 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:33:11.215Z,100,1,100,100,10,10000,1000000,1000000,0,0,0,0,0,0,9.927,0.738,16.433,26.149,46.925,100739.309,19029655.563,31.901,28.521,67.637
+clean run
+exit status: 0
+
+=== 36/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 32645 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:33:23.092Z,5,1,20,1024,2,100,500,500,0,0,0,0,0,0,9.500,0.302,1.185,1.927,2.408,52.629,58523.410,3.372,0.408,57.121
+clean run
+exit status: 0
+
+=== 37/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 32676 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:33:34.981Z,10,1,20,1024,2,200,2000,2000,0,0,0,0,0,0,9.504,0.450,1.840,3.539,6.820,210.446,234015.712,3.616,0.713,58.250
+clean run
+exit status: 0
+
+=== 38/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 32712 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:33:46.884Z,25,1,20,1024,2,500,12500,12500,0,0,0,0,0,0,9.507,0.935,4.822,7.807,12.359,1314.838,1462888.807,5.159,2.139,66.414
+clean run
+exit status: 0
+
+=== 39/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 32782 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:33:58.802Z,50,1,20,1024,2,1000,50000,50000,0,0,0,0,0,0,9.513,0.673,8.707,12.975,15.218,5256.240,5849143.887,6.398,2.853,67.699
+clean run
+exit status: 0
+
+=== 40/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 32823 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:34:10.780Z,100,1,20,1024,2,2000,200000,200000,0,0,0,0,0,0,9.532,1.159,18.909,32.174,46.037,20982.287,23351187.594,10.777,6.807,65.305
+clean run
+exit status: 0
+
+=== 41/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 32855 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:34:22.654Z,5,1,20,8192,2,100,500,500,0,0,0,0,0,0,9.503,0.556,1.482,2.551,4.376,52.616,435658.534,3.394,0.510,58.277
+clean run
+exit status: 0
+
+=== 42/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 32904 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:34:34.534Z,10,1,20,8192,2,200,2000,2000,0,0,0,0,0,0,9.505,0.676,2.935,4.865,8.451,210.418,1742262.947,4.010,0.917,58.320
+clean run
+exit status: 0
+
+=== 43/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 32946 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:34:46.417Z,25,1,20,8192,2,500,12500,12500,0,0,0,0,0,0,9.510,0.382,7.036,12.838,16.157,1314.434,10884305.106,5.809,2.038,67.813
+clean run
+exit status: 0
+
+=== 44/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 32993 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:34:58.367Z,50,1,20,8192,2,1000,50000,50000,0,0,0,0,0,0,9.531,0.661,18.809,34.312,49.329,5245.785,43439299.218,11.196,3.457,67.863
+clean run
+exit status: 0
+
+=== 45/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 33025 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:35:10.419Z,100,1,20,8192,2,2000,200000,200000,0,0,0,0,0,0,9.610,0.390,60.589,106.765,133.758,20812.090,172342834.463,29.626,9.283,65.316
+clean run
+exit status: 0
+
+=== 46/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 80000 --size 100 --rate 0 --timeout 30 --server-pid 33065 --out evidence/scale/results.csv
+5 bots, 1 room(s), 80000 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:35:19.283Z,5,1,80000,100,0,400000,2000000,2000000,0,0,0,0,0,0,6.298,0.022,23.787,100.444,210.838,317571.356,59703414.839,98.946,96.215,81.070
+clean run
+exit status: 0
+
+=== 47/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20000 --size 100 --rate 0 --timeout 30 --server-pid 33094 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20000 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:35:55.907Z,10,1,20000,100,0,193038,1930380,1844911,85469,0,0,0,0,1,4.396,0.063,357.350,1078.752,1424.719,419683.510,78900499.820,15.390,12.617,122.996
+problem: 6962 messages were never sent
+problem: 85469 deliveries lost
+problem: disconnected lg39ef-1: EPIPE
+run finished with problems
+exit status: 1
+
+=== 48/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 3200 --size 100 --rate 0 --timeout 30 --server-pid 33176 --out evidence/scale/results.csv
+25 bots, 1 room(s), 3200 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:36:03.180Z,25,1,3200,100,0,80000,2000000,2000000,0,0,0,0,0,0,4.724,0.199,1510.094,3252.691,3515.241,423397.628,79852792.655,97.955,95.505,74.934
+clean run
+exit status: 0
+
+=== 49/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 800 --size 100 --rate 0 --timeout 30 --server-pid 33207 --out evidence/scale/results.csv
+50 bots, 1 room(s), 800 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:36:10.410Z,50,1,800,100,0,40000,2000000,2000000,0,0,0,0,0,0,4.639,0.532,1815.623,3749.641,4022.260,431168.524,81404617.251,97.775,95.020,72.020
+clean run
+exit status: 0
+
+=== 50/75 (repetition 2)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 200 --size 100 --rate 0 --timeout 30 --server-pid 33256 --out evidence/scale/results.csv
+100 bots, 1 room(s), 200 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:36:17.793Z,100,1,200,100,0,20000,2000000,2000000,0,0,0,0,0,0,4.747,1.262,1818.102,3697.851,3910.717,421276.287,79579090.661,99.720,95.270,70.742
+clean run
+exit status: 0
+
+=== 51/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 33292 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:36:29.675Z,5,1,20,100,2,100,500,500,0,0,0,0,0,0,9.501,0.303,0.984,1.533,2.239,52.627,9893.866,3.132,0.306,56.734
+clean run
+exit status: 0
+
+=== 52/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 33326 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:36:41.561Z,10,1,20,100,2,200,2000,2000,0,0,0,0,0,0,9.502,0.430,1.699,2.881,5.022,210.476,39569.506,3.567,0.611,58.105
+clean run
+exit status: 0
+
+=== 53/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 33355 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:36:53.466Z,25,1,20,100,2,500,12500,12500,0,0,0,0,0,0,9.509,0.440,4.154,6.625,8.605,1314.525,247919.499,4.793,2.037,66.547
+clean run
+exit status: 0
+
+=== 54/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 33394 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:37:05.381Z,50,1,20,100,2,1000,50000,50000,0,0,0,0,0,0,9.510,0.403,7.587,13.960,16.282,5257.376,992592.678,6.153,2.850,66.137
+clean run
+exit status: 0
+
+=== 55/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 100 --rate 2 --timeout 30 --server-pid 33440 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 100 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:37:17.370Z,100,1,20,100,2,2000,200000,200000,0,0,0,0,0,0,9.533,0.395,17.757,27.784,35.722,20980.748,3963263.299,9.771,6.605,68.410
+clean run
+exit status: 0
+
+=== 56/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 33472 --out evidence/scale/results.csv
+5 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:37:29.644Z,5,1,100,100,10,500,2500,2500,0,0,0,0,0,0,9.901,0.206,0.902,1.391,1.908,252.498,47469.627,4.208,1.469,58.578
+clean run
+exit status: 0
+
+=== 57/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 33509 --out evidence/scale/results.csv
+10 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:37:41.930Z,10,1,100,100,10,1000,10000,10000,0,0,0,0,0,0,9.902,0.242,1.553,2.508,4.018,1009.889,189859.115,6.191,3.133,65.637
+clean run
+exit status: 0
+
+=== 58/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 33541 --out evidence/scale/results.csv
+25 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:37:54.249Z,25,1,100,100,10,2500,62500,62500,0,0,0,0,0,0,9.906,0.468,3.822,6.064,9.278,6309.481,1189968.098,10.564,6.656,66.703
+clean run
+exit status: 0
+
+=== 59/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 33574 --out evidence/scale/results.csv
+50 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:38:06.577Z,50,1,100,100,10,5000,250000,250000,0,0,0,0,0,0,9.910,0.533,7.139,11.467,17.862,25227.256,4762905.873,14.684,11.353,67.168
+clean run
+exit status: 0
+
+=== 60/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 100 --size 100 --rate 10 --timeout 30 --server-pid 33611 --out evidence/scale/results.csv
+100 bots, 1 room(s), 100 messages each, 100 B, 10 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:38:19.013Z,100,1,100,100,10,10000,1000000,1000000,0,0,0,0,0,0,9.932,0.477,16.066,25.725,32.792,100687.579,19019883.716,31.115,27.834,68.547
+clean run
+exit status: 0
+
+=== 61/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 33641 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:38:30.897Z,5,1,20,1024,2,100,500,500,0,0,0,0,0,0,9.502,0.488,1.183,1.787,2.131,52.619,58511.797,3.564,0.509,57.121
+clean run
+exit status: 0
+
+=== 62/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 33678 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:38:42.771Z,10,1,20,1024,2,200,2000,2000,0,0,0,0,0,0,9.503,0.679,1.906,3.067,4.226,210.467,234039.111,3.974,0.816,58.648
+clean run
+exit status: 0
+
+=== 63/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 33709 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:38:54.668Z,25,1,20,1024,2,500,12500,12500,0,0,0,0,0,0,9.507,0.880,4.704,7.465,9.599,1314.882,1462938.153,5.027,2.038,66.570
+clean run
+exit status: 0
+
+=== 64/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 33742 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:39:06.580Z,50,1,20,1024,2,1000,50000,50000,0,0,0,0,0,0,9.512,1.277,8.466,13.164,15.498,5256.304,5849215.187,6.405,2.851,67.109
+clean run
+exit status: 0
+
+=== 65/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 1024 --rate 2 --timeout 30 --server-pid 33773 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 1024 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:39:18.548Z,100,1,20,1024,2,2000,200000,200000,0,0,0,0,0,0,9.532,1.101,19.321,30.909,44.587,20981.782,23350624.880,10.696,6.909,65.211
+clean run
+exit status: 0
+
+=== 66/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 33805 --out evidence/scale/results.csv
+5 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:39:30.428Z,5,1,20,8192,2,100,500,500,0,0,0,0,0,0,9.502,0.537,1.641,3.319,4.031,52.622,435707.899,3.653,0.612,57.699
+clean run
+exit status: 0
+
+=== 67/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 33845 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:39:42.327Z,10,1,20,8192,2,200,2000,2000,0,0,0,0,0,0,9.506,0.543,2.854,5.029,6.385,210.385,1741991.508,4.179,0.917,59.758
+clean run
+exit status: 0
+
+=== 68/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 33874 --out evidence/scale/results.csv
+25 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:39:54.228Z,25,1,20,8192,2,500,12500,12500,0,0,0,0,0,0,9.512,0.325,8.127,13.847,16.073,1314.130,10881788.327,6.209,2.139,65.660
+clean run
+exit status: 0
+
+=== 69/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 33903 --out evidence/scale/results.csv
+50 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:06.155Z,50,1,20,8192,2,1000,50000,50000,0,0,0,0,0,0,9.531,0.480,16.292,28.233,35.763,5246.204,43442762.114,10.544,3.458,67.758
+clean run
+exit status: 0
+
+=== 70/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 20 --size 8192 --rate 2 --timeout 30 --server-pid 33934 --out evidence/scale/results.csv
+100 bots, 1 room(s), 20 messages each, 8192 B, 2 msg/s per bot -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:18.182Z,100,1,20,8192,2,2000,200000,200000,0,0,0,0,0,0,9.594,0.658,52.779,93.241,117.215,20847.356,172634868.205,26.657,8.184,65.703
+clean run
+exit status: 0
+
+=== 71/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 5 --messages 80000 --size 100 --rate 0 --timeout 30 --server-pid 33970 --out evidence/scale/results.csv
+5 bots, 1 room(s), 80000 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:26.913Z,5,1,80000,100,0,400000,2000000,2000000,0,0,0,0,0,0,6.187,0.019,31.968,120.488,240.857,323273.696,60775454.818,98.764,95.892,92.543
+clean run
+exit status: 0
+
+=== 72/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 10 --messages 20000 --size 100 --rate 0 --timeout 30 --server-pid 33998 --out evidence/scale/results.csv
+10 bots, 1 room(s), 20000 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:34.685Z,10,1,20000,100,0,200000,2000000,2000000,0,0,0,0,0,0,5.228,0.051,726.981,1865.781,2172.773,382570.319,71923219.889,98.568,95.359,77.574
+clean run
+exit status: 0
+
+=== 73/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 25 --messages 3200 --size 100 --rate 0 --timeout 30 --server-pid 34037 --out evidence/scale/results.csv
+25 bots, 1 room(s), 3200 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:42.000Z,25,1,3200,100,0,80000,2000000,2000000,0,0,0,0,0,0,4.764,0.199,1506.400,3248.919,3516.650,419803.476,79174935.528,98.278,95.357,73.898
+clean run
+exit status: 0
+
+=== 74/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 50 --messages 800 --size 100 --rate 0 --timeout 30 --server-pid 34068 --out evidence/scale/results.csv
+50 bots, 1 room(s), 800 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:49.141Z,50,1,800,100,0,40000,2000000,2000000,0,0,0,0,0,0,4.581,0.570,1775.031,3649.845,3883.605,436542.317,82419189.493,98.198,95.555,73.637
+clean run
+exit status: 0
+
+=== 75/75 (repetition 3)
+$ node tools/load/index.js --port 5050 --clients 100 --messages 200 --size 100 --rate 0 --timeout 30 --server-pid 34097 --out evidence/scale/results.csv
+100 bots, 1 room(s), 200 messages each, 100 B, no delay -> 127.0.0.1:5050
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T10:40:56.245Z,100,1,200,100,0,20000,2000000,2000000,0,0,0,0,0,0,4.501,0.848,1953.216,3898.856,4098.680,444385.012,83944328.710,98.477,94.735,71.234
+clean run
+exit status: 0
