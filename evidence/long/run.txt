@@ -1,0 +1,40 @@
+frame limit 65536 B, largest ASCII text from alice to "lab": 65461 B
+[1] PASS  100 B: ok, 5/5 members got an identical copy
+[1] PASS  1 KB: ok, 5/5 members got an identical copy
+[1] PASS  16 KB: ok, 5/5 members got an identical copy
+[1] PASS  16 KB multi-byte UTF-8: ok, 5/5 members got an identical copy
+[1] PASS  max: ok, 5/5 members got an identical copy
+[1] PASS  max, sent in 1460 B pieces: ok, 5/5 members got an identical copy
+[1] PASS  max + 1: error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected
+[1] PASS  request payload = frame limit: error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected
+[1] PASS  request payload = frame limit + 1: FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat
+[1] PASS  64 KB of text: FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat
+[1] PASS  5 messages in 1 write: 5/5 members got all 5, identical and in order
+[1] PASS  project client, request over the limit: client raised FRAME_TOO_LARGE, 0 receivers got it, connection still works
+[2] PASS  100 B: ok, 5/5 members got an identical copy
+[2] PASS  1 KB: ok, 5/5 members got an identical copy
+[2] PASS  16 KB: ok, 5/5 members got an identical copy
+[2] PASS  16 KB multi-byte UTF-8: ok, 5/5 members got an identical copy
+[2] PASS  max: ok, 5/5 members got an identical copy
+[2] PASS  max, sent in 1460 B pieces: ok, 5/5 members got an identical copy
+[2] PASS  max + 1: error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected
+[2] PASS  request payload = frame limit: error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected
+[2] PASS  request payload = frame limit + 1: FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat
+[2] PASS  64 KB of text: FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat
+[2] PASS  5 messages in 1 write: 5/5 members got all 5, identical and in order
+[2] PASS  project client, request over the limit: client raised FRAME_TOO_LARGE, 0 receivers got it, connection still works
+[3] PASS  100 B: ok, 5/5 members got an identical copy
+[3] PASS  1 KB: ok, 5/5 members got an identical copy
+[3] PASS  16 KB: ok, 5/5 members got an identical copy
+[3] PASS  16 KB multi-byte UTF-8: ok, 5/5 members got an identical copy
+[3] PASS  max: ok, 5/5 members got an identical copy
+[3] PASS  max, sent in 1460 B pieces: ok, 5/5 members got an identical copy
+[3] PASS  max + 1: error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected
+[3] PASS  request payload = frame limit: error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected
+[3] PASS  request payload = frame limit + 1: FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat
+[3] PASS  64 KB of text: FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat
+[3] PASS  5 messages in 1 write: 5/5 members got all 5, identical and in order
+[3] PASS  project client, request over the limit: client raised FRAME_TOO_LARGE, 0 receivers got it, connection still works
+
+36/36 checks passed; 165/165 received copies identical (SHA-256)
+exit status: 0

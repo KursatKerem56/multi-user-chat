@@ -1,0 +1,7 @@
+date:     2026-11-26T14:14:45+03:00
+commit:   62d08bf175e2bdc5989673d063725cfee322ec3a
+changes:  0 uncommitted files in server, client, common, tools
+node:     v24.22.3
+os:       Linux 7.0.0-44-generic x86_64
+network:  loopback (server and clients on one machine), interface MTU 65536
+settings: reps=3 port=5050
