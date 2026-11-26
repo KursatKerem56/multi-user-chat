@@ -214,8 +214,59 @@ Manual test scenarios, with their initial conditions, steps, expected and observ
 
 | Tool                 | Issue | Usage                                                                                                                       |
 | -------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
-| Load generator       | #19   | _TBD_                                                                                                                       |
+| Load generator       | #19   | `node tools/load/index.js [options]`, see [Load generator](#load-generator)                                                 |
 | Malformed-frame tool | #20   | `node tools/raw-frame/index.js --list` shows the cases; run them with `--case <ids>` or `--all` (`--help` for every option) |
+
+### Load generator
+
+Spawns bot clients against a running server. Each bot registers and joins a room; once all have joined, they all send. The generator checks every delivery and prints one CSV row (header and row on stdout, everything else on stderr).
+
+```sh
+node server/index.js --port 5050            # terminal 1
+node tools/load/index.js --clients 10 --messages 200 --size 100 --out results.csv   # terminal 2
+```
+
+| Option             | Default     | Description                                                                               |
+| ------------------ | ----------- | ----------------------------------------------------------------------------------------- |
+| `--host <addr>`    | `127.0.0.1` | Server address.                                                                           |
+| `--port <n>`       | `5050`      | Server port.                                                                              |
+| `--clients <n>`    | `5`         | Bot clients. The server's `--max-clients` must allow them.                                |
+| `--rooms <n>`      | `1`         | Rooms; bots are dealt to them in turn.                                                    |
+| `--messages <n>`   | `100`       | Messages each bot sends.                                                                  |
+| `--size <bytes>`   | `100`       | Size of each message text (ASCII), at least 48. The JSON frame around it adds more.       |
+| `--rate <n>`       | `0`         | Messages per second for each bot. `0` sends with no delay.                                |
+| `--timeout <s>`    | `10`        | Stop waiting after this long with no progress; what has not arrived counts as lost.       |
+| `--server-pid <n>` |             | Also record the server's CPU and memory. Linux only, with the server on the same machine. |
+| `--out <file>`     |             | Append the row to this file. A new file gets the header first.                            |
+
+To find the server's PID, start it with `node server/index.js` (not `npm run server`) and run `pgrep -f server/index.js`.
+
+Exit status: `0` clean run; `1` the run failed (no row), or something was lost, corrupted, duplicated, reordered, refused or disconnected (the row is still written); `2` bad options; `130` interrupted.
+
+| CSV column              | Meaning                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| `sent`                  | `say` requests written.                                                                                  |
+| `expected`              | Deliveries those should cause: one per room member, the sender included.                                 |
+| `received`              | Expected deliveries that arrived intact, each counted once.                                              |
+| `lost`                  | `expected - received`. Includes deliveries that arrived corrupted.                                       |
+| `corrupted`             | `message` events whose text, sender or room is not what was sent.                                        |
+| `duplicated`            | Extra copies of a delivery.                                                                              |
+| `out_of_order`          | Deliveries that arrived after a later message from the same sender.                                      |
+| `error_replies`         | `error` replies to `say`.                                                                                |
+| `disconnects`           | Bots whose connection ended during the run.                                                              |
+| `duration_s`            | From the start of sending to the last delivery.                                                          |
+| `latency_*_ms`          | From just before the sender writes the `say` to a member decoding the `message`: min, mean, p95 and max. |
+| `throughput_msg_s`      | `received / duration_s` (deliveries per second, not `say` requests per second).                          |
+| `throughput_bytes_s`    | Bytes of those delivered frames (header and JSON, without TCP/IP headers) per second.                    |
+| `generator_cpu_percent` | CPU used by the load generator while the run lasted; 100 is one core.                                    |
+| `server_cpu_percent`    | Average CPU of `--server-pid` over the same time.                                                        |
+| `server_rss_max_mb`     | Largest resident memory of `--server-pid` seen (sampled every 200 ms).                                   |
+
+When reading results:
+
+- Both ends of a latency are timed by one monotonic clock in the generator, so no clock synchronisation is needed. The latency includes time spent in the generator itself.
+- All bots share one Node.js thread. If `generator_cpu_percent` is near 100, the generator may be the bottleneck, so the numbers do not show the server's limit.
+- A run that lasts well under a second gives noisy throughput and CPU figures. Send more messages for measurements.
 
 ## Running across several machines
 
