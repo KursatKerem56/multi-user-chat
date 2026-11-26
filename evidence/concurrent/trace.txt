@@ -1,0 +1,4 @@
+traced run: 5 clients, 200 messages each, exit status 0
+say requests received by the server: 1000
+blocks of consecutive requests from one sender: 24
+(if the senders had taken turns one after another, there would be 5 blocks)
