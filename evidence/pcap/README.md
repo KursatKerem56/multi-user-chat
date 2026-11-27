@@ -128,15 +128,21 @@ The capture filter `tcp port 5050` keeps only the chat server's traffic. In Wire
 
 ## Screenshots
 
-Open each `.pcapng` in Wireshark (`\\wsl.localhost\Ubuntu\home\thegg\multi-user-chat\evidence\pcap\`), apply the filter, select the packet and expand it: its packet comment shows in the details pane. Mark the parts below and save the screenshot under the given name.
+Taken in Wireshark 4.6.10 for Windows from the `.pcapng` files, with an extra **Comment** column that shows each packet's comment, so the annotations are in the pictures. To open the same view (copy the `.pcapng` to a Windows folder if Wireshark cannot open the WSL path):
 
-| #   | File                   | Display filter                                                    | Select   | Mark                                                                 | Save as                        |
-| --- | ---------------------- | ----------------------------------------------------------------- | -------- | -------------------------------------------------------------------- | ------------------------------ |
-| 1   | `connect-quit.pcapng`  | `tcp.stream == 0`                                                 | frame 1  | frames 1 to 3: SYN, SYN-ACK, ACK and the 25 ms between them         | `2026-11-27-connect-quit-1.png` |
-| 2   | `connect-quit.pcapng`  | `frame.number == 6`                                               | frame 6  | in the bytes: `00 00 00 2d` (the length, 45) and the JSON; place PROTOCOL.md section 10 beside it | `2026-11-27-connect-quit-2.png` |
-| 3   | `connect-quit.pcapng`  | `tcp.flags.fin == 1`                                              | frame 17 | the server's FIN first, then alice's                                 | `2026-11-27-connect-quit-3.png` |
-| 4   | `kill-idle.pcapng`     | `tcp.flags.fin == 1 \|\| tcp.flags.reset == 1`                     | frame 12 | FIN from the killed client                                           | `2026-11-27-kill-idle-1.png`   |
-| 5   | `kill-unread.pcapng`   | `tcp.flags.fin == 1 \|\| tcp.flags.reset == 1`                     | frame 23 | RST from the killed client                                           | `2026-11-27-kill-unread-1.png` |
-| 6   | `long-message.pcapng`  | `tcp.dstport == 5050 && tcp.len > 0`                              | frame 30 | the Length column (1448 each) and the comment "part of chat frame 3" | `2026-11-27-long-message-1.png` |
-| 7   | `coalesce.pcapng`      | `frame.comment contains "complete frames"`                        | frame 25 | the comment "17 complete frames", and three length prefixes in the bytes | `2026-11-27-coalesce-1.png`   |
-| 8   | `adapter-down.pcapng`  | `tcp.srcport == 5050 && tcp.len > 0`                              | frame 13 | the gaps between frames 13 to 21 (View, Time Display Format, Seconds Since Previous Displayed Packet) | `2026-11-27-adapter-down-1.png` |
+```
+Wireshark -r <capture>.pcapng -Y "<display filter>" -g <packet> -o "gui.column.format:\"No.\",\"%m\",\"Time\",\"%t\",\"Source\",\"%s\",\"Destination\",\"%d\",\"Length\",\"%L\",\"Comment\",\"%Cus:frame.comment:0:R\",\"Info\",\"%i\""
+```
+
+Screenshot 8 adds `-t dd`, so its Time column is the gap since the previous displayed packet.
+
+| #   | Screenshot                                             | Display filter                                                      | Selected | What it shows |
+| --- | ------------------------------------------------------ | ------------------------------------------------------------------- | -------- | ------------- |
+| 1   | [connect-quit-1](2026-11-27-connect-quit-1.png)        | `tcp.stream == 0`                                                   | frame 1  | P1 as a whole: the handshake (frames 1 to 3, 25 ms apart), every chat frame of the connection, and a FIN from each side (17, 18) |
+| 2   | [connect-quit-2](2026-11-27-connect-quit-2.png)        | `frame.number == 6`                                                 | frame 6  | alice's `register` frame in the bytes: `00 00 00 2d` (45), then `{"type":"register","id":1,"username":"alice"}`, byte for byte the first example of PROTOCOL.md section 10 |
+| 3   | [connect-quit-3](2026-11-27-connect-quit-3.png)        | `tcp.flags.fin == 1`                                                | frame 17 | the server's FIN (frame 17) before alice's (frame 18) |
+| 4   | [kill-idle-1](2026-11-27-kill-idle-1.png)              | `tcp.flags.fin == 1 \|\| tcp.flags.reset == 1`                       | frame 12 | P2: FIN from the killed client |
+| 5   | [kill-unread-1](2026-11-27-kill-unread-1.png)          | `tcp.flags.fin == 1 \|\| tcp.flags.reset == 1`                       | frame 23 | P3: RST from the killed client (frame 23) and the bare RST (frame 25) |
+| 6   | [long-message-1](2026-11-27-long-message-1.png)        | `tcp.dstport == 5050 && tcp.len > 0`                                | frame 30 | P4: alice's 60,048-byte frame as 41 segments of 1448 bytes of data (1514 on the wire) and one of 680, each labelled with the bytes it carries |
+| 7   | [coalesce-1](2026-11-27-coalesce-1.png)                | `frame.comment contains "complete frames"`                          | frame 25 | P5: frame 25 carrying chat frames 13 to 29, frame 26 carrying 30 to 34, and the first length prefix `00 00 00 4e` (78) in frame 25's bytes |
+| 8   | [adapter-down-1](2026-11-27-adapter-down-1.png)        | `tcp.srcport == 5050 && tcp.len > 0`, with `-t dd`                  | frame 13 | P6: the `ping` (15.47 s after the server's previous segment, frame 11; 15.53 s after bob's own last data), then its retransmissions 0.26 to 17.15 s apart |
