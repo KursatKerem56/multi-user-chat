@@ -1,0 +1,6 @@
+2026-11-27T07:50:03.332Z bob joined #lab
+2026-11-27T07:50:03.344Z carol joined #lab
+2026-11-27T07:50:03.566Z bob has nothing in flight
+2026-11-27T07:50:03.587Z cut: everything to and from bob is dropped; the link stays up
+2026-11-27T07:50:48.851Z carol saw bob leave
+2026-11-27T07:50:48.852Z bob had already exited: code 1

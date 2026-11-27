@@ -1,0 +1,3 @@
+2026-11-27T07:49:53.988Z alice joined #lab
+2026-11-27T07:49:54.000Z bob joined #lab
+2026-11-27T07:49:54.142Z bob printed alice's 60000-character message whole

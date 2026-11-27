@@ -1,0 +1,18 @@
+10.29.0.1:5050 -> 10.29.0.2:40310: 13 data segments, 5 chat frames, 0 segments with 2+ complete frames, 0 frames over 2+ segments
+  frame 4  seq 1  len 82  chat frame 1: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 8  seq 83  len 41  chat frame 2: 4-byte length prefix = 37, then 37 bytes of JSON
+  frame 10  seq 124  len 55  chat frame 3: 4-byte length prefix = 51, then 51 bytes of JSON
+  frame 11  seq 179  len 49  chat frame 4: 4-byte length prefix = 45, then 45 bytes of JSON
+  frame 13  seq 228  len 19  chat frame 5: 4-byte length prefix = 15, then 15 bytes of JSON
+  frame 14  seq 228  len 19  retransmission: no new bytes
+  frame 15  seq 228  len 19  retransmission: no new bytes
+  frame 16  seq 228  len 19  retransmission: no new bytes
+  frame 17  seq 228  len 19  retransmission: no new bytes
+  frame 18  seq 228  len 19  retransmission: no new bytes
+  frame 19  seq 228  len 19  retransmission: no new bytes
+  frame 20  seq 228  len 19  retransmission: no new bytes
+  frame 21  seq 228  len 19  retransmission: no new bytes
+
+10.29.0.2:40310 -> 10.29.0.1:5050: 2 data segments, 2 chat frames, 0 segments with 2+ complete frames, 0 frames over 2+ segments
+  frame 6  seq 1  len 47  chat frame 1: 4-byte length prefix = 43, then 43 bytes of JSON
+  frame 9  seq 48  len 39  chat frame 2: 4-byte length prefix = 35, then 35 bytes of JSON

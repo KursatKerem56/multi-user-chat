@@ -1,0 +1,12 @@
+2026-11-27T07:49:55.692Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-27T07:49:56.089Z INFO  #1 (127.0.0.1:49270) connected (1 clients)
+2026-11-27T07:49:56.094Z INFO  #1 carol (127.0.0.1:49270) registered
+2026-11-27T07:49:56.165Z INFO  #2 (10.29.0.2:39260) connected (2 clients)
+2026-11-27T07:49:56.222Z INFO  #2 bob (10.29.0.2:39260) registered
+2026-11-27T07:49:56.276Z INFO  #2 bob (10.29.0.2:39260) joined lab
+2026-11-27T07:49:56.309Z INFO  #1 carol (127.0.0.1:49270) joined lab
+2026-11-27T07:49:56.396Z INFO  #1 carol (127.0.0.1:49270) disconnected: quit (clean) after 0.3 s (1 clients)
+2026-11-27T07:49:56.471Z INFO  #2 bob (10.29.0.2:39260) disconnected: quit (clean) after 0.3 s (0 clients)
+2026-11-27T07:49:57.511Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-11-27T07:49:57.511Z INFO  server stopped
+2026-11-27T07:49:57.511Z INFO  final stats: {"clients":0,"peak":2,"accepted":2,"rejected":0,"framesIn":36,"framesOut":100,"bytesIn":1780,"bytesOut":6766,"relayed":30,"disconnects":{"quit":2}}

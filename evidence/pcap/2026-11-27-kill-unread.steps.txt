@@ -1,0 +1,5 @@
+2026-11-27T07:49:51.750Z bob joined #lab
+2026-11-27T07:49:51.761Z carol joined #lab
+2026-11-27T07:49:51.761Z SIGSTOP to bob: it stops reading
+2026-11-27T07:49:51.984Z carol sent u01 to u20; bob has not read them
+2026-11-27T07:49:51.990Z SIGKILL to bob: it exited by SIGKILL
