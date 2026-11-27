@@ -7,8 +7,9 @@
 # puts the captured client in a nested namespace (B), joined to A by a veth
 # pair: MTU 1500, segmentation offloads off, 25 ms delay each way. tcpdump
 # records `tcp port 5050` on A's end while tools/pcap/scenario.js plays the
-# scenario. Writes <out-dir>/<date>-<scenario>.{pcap,server.log,steps.txt,
-# tcpdump.txt,meta.txt} (default out-dir: evidence/pcap) and never overwrites.
+# scenario. Writes <out-dir>/<UTC date and time>-<scenario>.{pcap,server.log,
+# steps.txt,tcpdump.txt,meta.txt} (default out-dir: evidence/pcap) and never
+# overwrites.
 # Exit status: 0 captured, 1 refused or failed, 2 not in a namespace.
 set -euo pipefail
 
@@ -24,7 +25,8 @@ if [[ "$(id -u)" != 0 ]] || [[ "$(wc -l < /proc/self/uid_map)" != 1 ]] ||
   exit 2
 fi
 
-base="$out_dir/$(date +%Y-%m-%d)-$scenario"
+# UTC date and time, as in .meta.txt, so a re-run never meets an earlier name.
+base="$out_dir/$(date -u +%Y-%m-%dT%H%M%SZ)-$scenario"
 for ext in pcap server.log steps.txt tcpdump.txt meta.txt; do
   if [[ -e "$base.$ext" ]]; then
     echo "$base.$ext already exists: evidence is never overwritten" >&2

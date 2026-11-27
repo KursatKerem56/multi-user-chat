@@ -35,7 +35,7 @@ unshare -rn bash tools/pcap/capture.sh connect-quit   # also: kill-idle, kill-un
 node tools/pcap/annotate.js evidence/pcap/2026-11-27-connect-quit.pcap
 ```
 
-`tools/pcap/capture.sh` builds the two namespaces, starts the server, records the cable with `tcpdump` while `tools/pcap/scenario.js` plays the scenario with real client processes, and refuses the capture if `tcpdump` dropped a packet. `tools/pcap/annotate.js` refuses a capture with a missing segment, a segment larger than 1460 bytes, or a connection whose SYN or SYN-ACK is missing, then writes the `.frames.txt` and the `.pcapng`. Neither tool overwrites a file; a re-run on another day writes new dated files.
+`tools/pcap/capture.sh` builds the two namespaces, starts the server, records the cable with `tcpdump` while `tools/pcap/scenario.js` plays the scenario with real client processes, and refuses the capture if `tcpdump` dropped a packet. `tools/pcap/annotate.js` refuses a capture with a missing segment, a segment larger than 1460 bytes, or a connection whose SYN or SYN-ACK is missing, then writes the `.frames.txt` and the `.pcapng`. Neither tool overwrites a file: a new capture is named with its UTC date and time, for example `2026-11-28T091530Z-connect-quit.pcap`. The six captures here were made before that change and carry only the date.
 
 Why the setup looks like this:
 
