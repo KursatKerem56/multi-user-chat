@@ -24,7 +24,7 @@ Issue #29. Real packets of the unchanged server and client, for each item of the
 | Machine      | One Windows PC, WSL2 (Linux 6.18.33.2-microsoft-standard-WSL2)                                                                                                                         |
 | Network      | Two network namespaces joined by a virtual cable (veth): MTU 1500, segmentation offloads off, 25 ms delay each way (a 50 ms round trip), permanent neighbour entries                 |
 | Addresses    | Server `10.29.0.1:5050` (namespace A); the captured client `10.29.0.2` (namespace B); other clients on `127.0.0.1` in A, so their traffic is not in the captures                       |
-| Capture      | `tcpdump` on A's end of the cable, capture filter `tcp port 5050`; 0 packets dropped in every capture (`.tcpdump.txt`)                                                                   |
+| Capture      | `tcpdump` on A's end of the cable, capture filter `tcp port 5050`; 0 packets dropped in every capture (`.tcpdump.txt`). It records a packet from B when it reaches A, and a packet from the server 25 ms after the server sent it, once A's delay has passed |
 | Analysis     | Wireshark 4.6.10 for Windows (`tshark`, `editcap`)                                                                                                                                     |
 
 ## Setup
@@ -35,7 +35,7 @@ unshare -rn bash tools/pcap/capture.sh connect-quit   # also: kill-idle, kill-un
 node tools/pcap/annotate.js evidence/pcap/2026-11-27-connect-quit.pcap
 ```
 
-`tools/pcap/capture.sh` builds the two namespaces, starts the server, records the cable with `tcpdump` while `tools/pcap/scenario.js` plays the scenario with real client processes, and refuses the capture if `tcpdump` dropped a packet. `tools/pcap/annotate.js` refuses a capture with a missing segment or one larger than 1460 bytes, then writes the `.frames.txt` and the `.pcapng`. Neither tool overwrites a file; a re-run on another day writes new dated files.
+`tools/pcap/capture.sh` builds the two namespaces, starts the server, records the cable with `tcpdump` while `tools/pcap/scenario.js` plays the scenario with real client processes, and refuses the capture if `tcpdump` dropped a packet. `tools/pcap/annotate.js` refuses a capture with a missing segment, a segment larger than 1460 bytes, or a connection whose SYN or SYN-ACK is missing, then writes the `.frames.txt` and the `.pcapng`. Neither tool overwrites a file; a re-run on another day writes new dated files.
 
 Why the setup looks like this:
 
@@ -49,8 +49,8 @@ Files of each capture (`evidence/pcap/2026-11-27-<capture>.*`):
 | File           | What it holds                                                                 |
 | -------------- | ----------------------------------------------------------------------------- |
 | `.pcap`        | the capture as `tcpdump` wrote it                                             |
-| `.pcapng`      | the same packets, with a comment on each SYN, FIN, RST and data segment      |
-| `.frames.txt`  | for each direction: the chat frames each data segment carries                |
+| `.pcapng`      | the same packets, with a comment on each SYN, FIN and RST and on each data segment with new bytes (a retransmission gets none) |
+| `.frames.txt`  | for each direction: the chat frames each data segment carries (chat frames are numbered from 1 in each direction) |
 | `.server.log`  | the server's log during the capture                                           |
 | `.steps.txt`   | what the scenario did, with times                                             |
 | `.meta.txt`    | command, commit, times, machine, network, offloads and `tcpdump` counts       |
@@ -95,7 +95,7 @@ The capture filter `tcp port 5050` keeps only the chat server's traffic. In Wire
 - **Initial conditions:** server running; `bob` (in B) and `carol` (next to the server) in `lab`.
 - **Steps:** SIGSTOP to bob's client, so it stops reading; carol sends `u01` to `u20`; then SIGKILL to bob.
 - **Expected:** bob's system still receives the 20 messages but nobody reads them. A socket closed with unread data ends with RST, not FIN (DESIGN.md section 6.3).
-- **Observed:** frame 21 carries 12 of the messages in one segment (984 bytes). Frame 23: RST from `10.29.0.2` as bob dies. Frame 24: the server, not yet aware, sends bob another frame (69 bytes); frame 25: bob's system answers it with a bare RST. Server log: `disconnected: reset (abrupt)`. Without the SIGSTOP the same kill ends with FIN (`tests/pcap-scenario.test.js`, checked by removing it).
+- **Observed:** frame 21 carries 12 of the messages in one segment (984 bytes). Frame 23: RST from `10.29.0.2` as bob dies. Frame 24 is carol's `left` notice for bob (69 bytes). The server sent it when carol quit (its log: 07:49:51.998), before bob's RST reached it (frame 23 at 07:49:52.013; the log shows the reset at 52.014); the capture shows it after the RST, at 07:49:52.024, because it records the server's packets after A's 25 ms delay. Frame 25 (07:49:52.049): bob's system answers it with a bare RST. Server log: `disconnected: reset (abrupt)`. Without the SIGSTOP the same kill ends with FIN (`tests/pcap-scenario.test.js`, checked by removing it).
 - **Evidence:** `2026-11-27-kill-unread.*`
 
 ### P4: A long message split by TCP
@@ -120,8 +120,8 @@ The capture filter `tcp port 5050` keeps only the chat server's traffic. In Wire
 - **Steps:** everything to and from namespace B is dropped, while its link stays up (like a pulled cable further along the path).
 - **Expected:** no FIN and no RST reach the server. 15 s after bob's last data the server sends a `ping`, and another 15 s later; neither is answered, so 45 to 48 s after bob's last data it drops him as `heartbeat-timeout` (#17, DESIGN.md section 6.3).
 - **Observed:**
-  - Frame 13 (07:50:18.828 UTC): the server's `ping` (19 bytes), 15.47 s after bob's last data.
-  - Frames 14 to 21: TCP sends the same 19 bytes again, each time waiting about twice as long: +0.26, +0.29, +0.54, +1.06, +2.18, +4.36, +8.44 and +17.15 s. The second `ping` never appears on the cable: it waits in the kernel behind the first.
+  - Frame 13 (07:50:18.828 UTC): the server's `ping` (19 bytes), 15.53 s after bob's last data (frame 9, bob's `join` request).
+  - Frames 14 to 21: TCP sends the same 19 bytes again. After +0.26 and +0.29 s, each wait is about twice the one before: +0.54, +1.06, +2.18, +4.36, +8.44 and +17.15 s. The second `ping` never appears on the cable: it waits in the kernel behind the first.
   - Server log, 07:50:48.841 UTC: `sent nothing for 45.5 s and did not answer 2 pings, disconnecting`, then `heartbeat-timeout`. Nothing appears on the cable at that moment.
   - Frame 21 (07:50:53.106 UTC): TCP retransmits the `ping` again, 4.3 s after the server dropped bob. No FIN in the 20 s that follow: the server's FIN waits behind the unacknowledged `ping`.
 - **Evidence:** `2026-11-27-adapter-down.*`
