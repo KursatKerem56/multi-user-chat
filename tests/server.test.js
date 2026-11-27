@@ -1,7 +1,7 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
-import { encode, ProtocolError } from '../common/framing.js';
+import { encode, FrameDecoder, parsePayload, ProtocolError } from '../common/framing.js';
 import { ErrorCode, MAX_FRAME_SIZE, PROTOCOL_VERSION } from '../common/protocol.js';
 import { fakeRegister, startServer, TestClient, waitFor } from './helpers.js';
 
@@ -153,6 +153,40 @@ describe('framing errors', () => {
       await bystander.close();
     });
   }
+
+  test('data after a framing error is ignored: one warning, one error reply', async () => {
+    const { server, port, logs } = await setup();
+    // allowHalfOpen: the client keeps sending after the server's FIN, as one
+    // whose data was already on its way would.
+    const socket = net.connect({ host: '127.0.0.1', port, allowHalfOpen: true });
+    socket.on('error', () => {});
+    const received = [];
+    const decoder = new FrameDecoder();
+    socket.on('data', (chunk) => {
+      for (const payload of decoder.push(chunk)) received.push(parsePayload(payload));
+    });
+    const closed = new Promise((resolve) => socket.on('close', resolve));
+    await new Promise((resolve) => socket.once('connect', resolve));
+    await waitFor(() => received.length === 1, 2000, 'welcome');
+
+    socket.write(header(0));
+    await waitFor(() => received.length === 2, 2000, 'the error reply');
+    // Three more chunks, each in its own TCP write after a pause, so the server
+    // gets them as separate 'data' events.
+    for (const text of ['{"type":"ping","id":1}', 'more', 'and more']) {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      socket.write(rawFrame(text));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    socket.end();
+    await closed;
+    await waitFor(() => server.sessions.size === 0);
+
+    assert.equal(received[1].code, ErrorCode.FRAME_TOO_LARGE);
+    assert.equal(received.length, 2, 'no reply to anything sent after the framing error');
+    const warnings = logs.filter((l) => l.includes('framing error'));
+    assert.equal(warnings.length, 1, warnings.join('\n'));
+  });
 });
 
 describe('request handling', () => {
