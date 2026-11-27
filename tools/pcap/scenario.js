@@ -9,6 +9,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
+import { MAX_MISSED_PINGS, PING_INTERVAL_MS } from '../../common/protocol.js';
 
 const CLIENT = fileURLToPath(new URL('../../client/index.js', import.meta.url));
 const ROOM = 'lab';
@@ -19,8 +20,12 @@ const LONG = 60_000;
 /** coalesce: messages in carol's burst; kill-unread: messages bob never reads. */
 const BURST = 30;
 const UNREAD = 20;
-/** adapter-down: the heartbeat drops bob 45 to 48 s after his last data (DESIGN.md 6.3). */
-const CUT_WAIT_MS = 60_000;
+/**
+ * adapter-down: the server drops bob after MAX_MISSED_PINGS unanswered pings,
+ * PING_INTERVAL_MS apart (45 to 48 s after bob's last data, DESIGN.md 6.3);
+ * wait one interval more than that.
+ */
+const CUT_WAIT_MS = (MAX_MISSED_PINGS + 2) * PING_INTERVAL_MS;
 /** The captured namespace's end of the veth pair, as tools/pcap/capture.sh names it. */
 const B_DEV = 'v1';
 
