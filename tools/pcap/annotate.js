@@ -59,9 +59,14 @@ export function parseFields(text) {
     });
 }
 
-/** Why the capture cannot be used: a missing segment, or one above the MSS. */
+/**
+ * Why the capture cannot be used: a missing segment, one above the MSS, or a
+ * connection whose start is missing. tshark numbers each direction from 1
+ * even without the SYN, so only the missing SYN or SYN-ACK shows that.
+ */
 export function problems(packets) {
   const found = [];
+  const starts = new Map(); // stream -> what the capture has of it
   for (const p of packets) {
     if (p.lost) found.push(`frame ${p.frame}: a segment before it is missing from the capture`);
     if (p.ackLost) found.push(`frame ${p.frame}: it acknowledges data the capture does not have`);
@@ -69,6 +74,20 @@ export function problems(packets) {
       found.push(
         `frame ${p.frame}: ${p.len} bytes of TCP payload, more than ${MAX_SEGMENT}: segmentation offload was on`,
       );
+    const start = starts.get(p.stream) ?? { data: false, syn: false, synAck: false };
+    if (p.len > 0) start.data = true;
+    if (p.flags.includes('S')) {
+      if (p.flags.includes('A')) start.synAck = true;
+      else start.syn = true;
+    }
+    starts.set(p.stream, start);
+  }
+  for (const [stream, { data, syn, synAck }] of starts) {
+    if (!data || (syn && synAck)) continue;
+    const missing = [syn ? null : 'no SYN', synAck ? null : 'no SYN-ACK'].filter(Boolean);
+    found.push(
+      `stream ${stream}: the capture misses the start of this connection (${missing.join(', ')})`,
+    );
   }
   return found;
 }

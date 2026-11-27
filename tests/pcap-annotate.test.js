@@ -87,11 +87,13 @@ describe('tools/pcap/annotate.js', () => {
   });
 
   test('problems flags missing segments and oversized segments', () => {
-    const clean = pkt(1, CLIENT, 1, 'AP', F(2));
+    const start = [pkt(1, CLIENT, 0, 'S'), pkt(2, SERVER, 0, 'AS')];
+    const clean = pkt(3, CLIENT, 1, 'AP', F(2));
 
-    assert.deepEqual(problems([clean]), []);
+    assert.deepEqual(problems([...start, clean]), []);
     assert.deepEqual(
       problems([
+        ...start,
         { ...clean, frame: 7, lost: true },
         { ...clean, frame: 8, ackLost: true },
         { ...clean, frame: 9, len: 16560 },
@@ -102,6 +104,19 @@ describe('tools/pcap/annotate.js', () => {
         'frame 9: 16560 bytes of TCP payload, more than 1460: segmentation offload was on',
       ],
     );
+  });
+
+  test('problems flags a connection whose start the capture missed', () => {
+    // tshark numbers each direction from 1 even without the SYN, so only the
+    // missing SYN and SYN-ACK show that the start is gone.
+    const data = pkt(5, CLIENT, 1, 'AP', F(2));
+
+    assert.deepEqual(problems([data]), [
+      'stream 0: the capture misses the start of this connection (no SYN, no SYN-ACK)',
+    ]);
+    assert.deepEqual(problems([pkt(1, CLIENT, 0, 'S'), data]), [
+      'stream 0: the capture misses the start of this connection (no SYN-ACK)',
+    ]);
   });
 
   test('comments label opening, coalesced, split and closing segments', () => {
