@@ -72,7 +72,9 @@ describe('tools/client-kill', () => {
     };
     const { server, port } = await startServer({ handlers: { join } });
     servers.push(server);
-    const { code, output } = await run(port, ['--case', 'kill9']);
+    // The room hears of `killed` before the kill, so no `left` comes after it:
+    // a short --wait-ms keeps that wait from adding 5 s to the test.
+    const { code, output } = await run(port, ['--case', 'kill9', '--wait-ms', '500']);
 
     assert.equal(code, 1, output);
     assert.match(output, /=> FAIL/);
@@ -127,10 +129,20 @@ describe('tools/client-kill', () => {
     };
     const { server, port } = await startServer({ handlers: { join } });
     servers.push(server);
-    const { code, output } = await run(port, ['--case', 'kill9']);
+    const { code, output } = await run(port, ['--case', 'kill9', '--wait-ms', '500']);
 
     assert.equal(code, 1, output);
     assert.match(output, /FAIL .*left/);
+    assert.match(output, /no left event after the kill within 500 ms/);
     assert.match(output, /=> FAIL/);
+  });
+
+  test('a --wait-ms that is not a positive integer is refused', async () => {
+    // Port 1: the runner must stop at the option, before it connects.
+    for (const bad of ['0', '1.5', 'abc']) {
+      const { code, output } = await run(1, ['--case', 'kill9', '--wait-ms', bad]);
+      assert.equal(code, 2, `${bad}: ${output}`);
+      assert.match(output, /--wait-ms must be a positive integer/, bad);
+    }
   });
 });

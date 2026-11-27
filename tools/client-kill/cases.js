@@ -16,7 +16,9 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CLIENT = fileURLToPath(new URL('../../client/index.js', import.meta.url));
 const HALF_FRAME = fileURLToPath(new URL('./half-frame.js', import.meta.url));
 const ROOM = 'lab';
-const WAIT_MS = 5000;
+/** How long a check waits for the server. The wait for the room to be told after a
+ *  kill uses the runner's --wait-ms instead, which defaults to this. */
+export const WAIT_MS = 5000;
 /** How long an "idle" victim sits in the room before it is killed (K1, K2). */
 const IDLE_MS = 500;
 /** K4: how long the chat is watched after the room is told, and the least it must carry. */
@@ -163,13 +165,13 @@ async function kill(victims, signal, watch, lines) {
   return { at, from, ok };
 }
 
-async function roomTold(watch, name, killed, lines) {
+async function roomTold(watch, name, killed, lines, waitMs) {
   const isLeft = (m) => m.type === 'left' && m.user === name;
-  const left = await watch.find(isLeft, { from: killed.from });
+  const left = await watch.find(isLeft, { from: killed.from, ms: waitMs });
   const ok = left?.message.room === ROOM && left.message.reason === 'disconnect';
   const detail = left
     ? `${Math.round(left.at - killed.at)} ms after the kill`
-    : `no left event after the kill within ${WAIT_MS} ms`;
+    : `no left event after the kill within ${waitMs} ms`;
   return check(lines, ok, `the room was told: left { user: ${name}, reason: disconnect }`, detail);
 }
 
@@ -192,7 +194,7 @@ async function serverAnswers(watch, lines) {
 }
 
 /** K1, K2: an idle client in the room dies by `signal`. */
-async function killIdle({ host, port }, { signal, name, how }) {
+async function killIdle({ host, port, waitMs }, { signal, name, how }) {
   const lines = [how];
   const watch = await member(host, port, `watch-${name}`);
   try {
@@ -206,7 +208,7 @@ async function killIdle({ host, port }, { signal, name, how }) {
     const killed = await kill([{ child: victim, name }], signal, watch, lines);
     const results = [
       killed.ok,
-      await roomTold(watch, name, killed, lines),
+      await roomTold(watch, name, killed, lines, waitMs),
       await nameFree(host, port, name, lines),
       await serverAnswers(watch, lines),
     ];
@@ -217,7 +219,7 @@ async function killIdle({ host, port }, { signal, name, how }) {
 }
 
 /** K3: a client dies while sending a long message: half a frame has gone out. */
-async function midMessage({ host, port }) {
+async function midMessage({ host, port, waitMs }) {
   const name = 'halfway';
   const lines = ['K3: a client is killed (SIGKILL) while sending a 60 000-character message'];
   const watch = await member(host, port, `watch-${name}`);
@@ -237,7 +239,7 @@ async function midMessage({ host, port }) {
     const killed = await kill([{ child: victim, name }], 'SIGKILL', watch, lines);
     const results = [
       killed.ok,
-      await roomTold(watch, name, killed, lines),
+      await roomTold(watch, name, killed, lines, waitMs),
       await nameFree(host, port, name, lines),
       await serverAnswers(watch, lines),
     ];
@@ -254,7 +256,7 @@ async function midMessage({ host, port }) {
 }
 
 /** K4: five clients die at the same moment while two others keep chatting. */
-async function several({ host, port }) {
+async function several({ host, port, waitMs }) {
   const lines = ['K4: five idle clients are killed at once (SIGKILL) while two others chat'];
   const names = ['gone1', 'gone2', 'gone3', 'gone4', 'gone5'];
   const watch = await member(host, port, 'watch-several');
@@ -284,7 +286,7 @@ async function several({ host, port }) {
     const all = victims.map((child, i) => ({ child, name: names[i] }));
     const killed = await kill(all, 'SIGKILL', watch, lines);
     const results = [killed.ok];
-    for (const name of names) results.push(await roomTold(watch, name, killed, lines));
+    for (const name of names) results.push(await roomTold(watch, name, killed, lines, waitMs));
     // Only what arrives once the room has been told counts, and the chat must
     // keep flowing: a message every 100 ms is about 10 per chatter in the tail.
     const told = watch.messages.length;
