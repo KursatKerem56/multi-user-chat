@@ -54,7 +54,7 @@ The server log shows how each connection ended: `eof` means the server received 
 
 - **Initial conditions:** server running; a watcher, `watch-killed`, in room `lab`.
 - **Steps:** the runner starts a real client, `killed`, which joins `lab` and sits idle for 500 ms. Then it sends SIGKILL, which is what `kill -9` sends; on Windows, Task Manager's "End task" ends the process the same way, without warning.
-- **Expected:** the dead client's operating system closes its socket, with FIN since nothing was left unread. The server cleans up as for any disconnect: `left` with reason `disconnect` to the room, the name freed, and it keeps running (DESIGN.md section 6.3, "Client process exits or is killed").
+- **Expected:** the dead client's operating system closes its socket, with FIN since nothing was left unread. On Windows itself (Node for Windows, not WSL2) it was RST instead: in @KursatKerem56's re-run of the runner at `8678f66`, reported in the PR #73 review, K1 and K3 logged `reset (abrupt)`, not `eof`. The server treats both the same way (see K4). The server cleans up as for any disconnect: `left` with reason `disconnect` to the room, the name freed, and it keeps running (DESIGN.md section 6.3, "Client process exits or is killed").
 - **Observed:** as expected. From `2026-11-26-run.txt`:
 
   ```
