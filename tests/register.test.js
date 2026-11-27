@@ -3,8 +3,8 @@
 
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ErrorCode, nameKey } from '../common/protocol.js';
-import { startServer, TestClient, waitFor } from './helpers.js';
+import { ErrorCode } from '../common/protocol.js';
+import { assertInvariants, startServer, TestClient, waitFor } from './helpers.js';
 
 const servers = [];
 async function setup(options) {
@@ -13,18 +13,6 @@ async function setup(options) {
   return ctx;
 }
 after(() => Promise.all(servers.map((s) => s.close({ graceMs: 50 }))));
-
-/** DESIGN.md 4.3, invariant 1, for every registered session. */
-function assertUserTableConsistent(server) {
-  for (const [key, session] of server.users) {
-    assert.notEqual(session.username, null, `users["${key}"] has no username`);
-    assert.equal(nameKey(session.username), key);
-    assert.ok(server.sessions.has(session), `users["${key}"] is not an open session`);
-  }
-  for (const session of server.sessions) {
-    if (session.username) assert.equal(server.users.get(nameKey(session.username)), session);
-  }
-}
 
 describe('register: success', () => {
   test('a valid name is accepted and recorded in the users table', async () => {
@@ -37,7 +25,7 @@ describe('register: success', () => {
       username: 'alice',
     });
     assert.equal(server.users.get('alice').username, 'alice');
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await client.close();
   });
@@ -68,7 +56,7 @@ describe('register: success', () => {
       names,
     );
     assert.equal(server.users.size, names.length);
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await Promise.all(clients.map((c) => c.close()));
   });
@@ -95,7 +83,7 @@ describe('register: duplicate rejection (acceptance criteria of #7)', () => {
     // The refused attempt must not have left anything behind.
     assert.equal(server.users.get('alice').username, 'alice');
     assert.equal(server.users.size, 2);
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await Promise.all([alice.close(), second.close()]);
   });
@@ -124,7 +112,7 @@ describe('register: duplicate rejection (acceptance criteria of #7)', () => {
       1,
       'only the winner may have a username set',
     );
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await Promise.all(clients.map((c) => c.close()));
   });
@@ -242,7 +230,7 @@ describe('register: the name is freed on disconnect', () => {
 
     const next = await TestClient.connect(port);
     assert.equal((await next.register('alice')).username, 'alice');
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await next.close();
   });
@@ -260,7 +248,7 @@ describe('register: the name is freed on disconnect', () => {
     // Also checks the new client may choose a different spelling.
     assert.equal((await next.register('ALICE')).username, 'ALICE');
     assert.equal(server.users.get('alice').username, 'ALICE');
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await next.close();
   });
@@ -276,7 +264,7 @@ describe('register: the name is freed on disconnect', () => {
 
     assert.equal(server.users.size, 1);
     assert.equal(server.users.get('alice').username, 'alice');
-    assertUserTableConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });

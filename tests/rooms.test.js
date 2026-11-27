@@ -3,8 +3,8 @@
 
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ErrorCode, MAX_ROOMS_PER_USER, nameKey } from '../common/protocol.js';
-import { startServer, TestClient, waitFor } from './helpers.js';
+import { ErrorCode, MAX_ROOMS_PER_USER } from '../common/protocol.js';
+import { assertInvariants, startServer, TestClient, waitFor } from './helpers.js';
 
 const servers = [];
 async function setup(options) {
@@ -22,24 +22,6 @@ async function user(port, username) {
   return client;
 }
 
-/** DESIGN.md 4.3, invariants 2, 3 and 4. */
-function assertRoomTablesConsistent(server) {
-  for (const [key, room] of server.rooms) {
-    assert.equal(nameKey(room.name), key);
-    assert.ok(room.members.size > 0, `room "${room.name}" is empty but still listed`);
-    for (const member of room.members) {
-      assert.ok(member.rooms.has(room), `${member.username} is a member but has no back-reference`);
-    }
-  }
-  for (const session of server.sessions) {
-    assert.ok(session.rooms.size <= MAX_ROOMS_PER_USER);
-    for (const room of session.rooms) {
-      assert.ok(room.members.has(session), 'back-reference to a room that has no such member');
-      assert.equal(server.rooms.get(nameKey(room.name)), room, 'room is not in the table');
-    }
-  }
-}
-
 describe('join', () => {
   test('the first join creates the room; the member list contains the joiner', async () => {
     const { server, port } = await setup();
@@ -48,7 +30,7 @@ describe('join', () => {
     const ok = await alice.request({ type: 'join', id: 2, room: 'networks' });
     assert.deepEqual(ok, { type: 'ok', id: 2, room: 'networks', members: ['alice'] });
     assert.equal(server.rooms.size, 1);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });
@@ -70,7 +52,7 @@ describe('join', () => {
     // The joiner is not told about its own join: the member list said so.
     assert.equal(bob.pending, 0);
     assert.equal(server.rooms.get('networks').members.size, 2);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await Promise.all([alice.close(), bob.close()]);
   });
@@ -103,7 +85,7 @@ describe('join', () => {
     assert.equal(refused.code, ErrorCode.ROOM_LIMIT);
     assert.equal(server.rooms.size, MAX_ROOMS_PER_USER, 'a refused join creates no room');
     assert.equal(server.rooms.has('one-too-many'), false);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });
@@ -117,7 +99,7 @@ describe('join', () => {
     assert.equal(refused.code, ErrorCode.ALREADY_IN_ROOM);
     assert.equal(refused.id, 3);
     assert.equal(server.rooms.get('lab').members.size, 1);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });
@@ -176,7 +158,7 @@ describe('leave', () => {
     // The leaver is not told about its own departure.
     assert.equal(bob.pending, 0);
     assert.equal(server.rooms.get('lab').members.size, 1);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await Promise.all([alice.close(), bob.close()]);
   });
@@ -193,7 +175,7 @@ describe('leave', () => {
 
     const again = await alice.request({ type: 'join', id: 4, room: 'lab' });
     assert.deepEqual(again.members, ['alice']);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });
@@ -215,7 +197,7 @@ describe('leave', () => {
     // Nobody else was disturbed by the refusals.
     assert.equal(server.rooms.get('lab').members.size, 1);
     assert.equal(alice.pending, 0);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await Promise.all([alice.close(), bob.close()]);
   });
@@ -236,7 +218,7 @@ describe('leave', () => {
 
     await alice.request({ type: 'leave', id: 4, room: 'one' });
     assert.deepEqual([...server.rooms.keys()], ['two']);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });
@@ -318,7 +300,7 @@ describe('rooms and disconnects (#12 cleanup, exercised through the real handler
     });
     await waitFor(() => server.users.size === 1, 2000, 'bob to be cleaned up');
     assert.deepEqual([...server.rooms.keys()], ['lab', 'quiet']);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
 
     await alice.close();
   });
@@ -331,6 +313,6 @@ describe('rooms and disconnects (#12 cleanup, exercised through the real handler
     alice.socket.resetAndDestroy();
     await waitFor(() => server.sessions.size === 0, 2000, 'the session to close');
     assert.equal(server.rooms.size, 0);
-    assertRoomTablesConsistent(server);
+    assertInvariants(server);
   });
 });
