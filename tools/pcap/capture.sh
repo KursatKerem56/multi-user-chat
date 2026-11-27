@@ -48,7 +48,13 @@ wait_for() {
 unshare -n sleep infinity &
 ns_b=$!
 pids+=("$ns_b")
-wait_for test "$(readlink /proc/self/ns/net)" != "$(readlink "/proc/$ns_b/ns/net" 2> /dev/null)"
+# A function, so that each check reads both links again.
+ns_ready() {
+  local b
+  b=$(readlink "/proc/$ns_b/ns/net" 2> /dev/null) || return 1
+  [[ -n $b && $b != "$(readlink /proc/self/ns/net)" ]]
+}
+wait_for ns_ready
 in_b() { nsenter -t "$ns_b" -n "$@"; }
 
 ip link set lo up
