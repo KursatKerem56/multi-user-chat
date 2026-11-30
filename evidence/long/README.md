@@ -23,7 +23,7 @@ Issue #23. Required scenario from the assignment: _"long messages"_. The goal is
 
 ## Initial conditions and steps
 
-Run `bash evidence/long/run.sh` from the project folder.
+Run `bash evidence/long/run.sh` from the project folder (Linux). A new run writes into a new folder, `evidence/long/runs/<UTC date and time>/`, so the committed results are kept; that folder is ignored by Git. New runs also record the CPU, memory and a SHA-256 of the three scripts in `environment.txt`. The recorded run did not: its scripts were committed about 3 minutes after it.
 
 1. The script starts a new server on port 5050. The server code is unchanged. `count-reads.js` is loaded in front of it to record the size of every chunk the server receives.
 2. Five clients register and join room `lab`: the sender `alice` and the receivers `bob`, `carol`, `dave` and `erin`.
@@ -91,8 +91,10 @@ These are **not TCP segment counts**, and they were not traced as `recv()` syste
 
 ## Findings
 
-1. **The protocol document is incomplete for large messages.** In `docs/PROTOCOL.md`, the error table says `FRAME_TOO_LARGE` closes the connection. It does not describe the second case seen here, where the request fits, the event does not, and the connection stays open. The server code handles it on purpose (`encodeEvent` in `server/handlers.js`).
-2. **Duplicate warning in the server log.** Each of the 6 connections closed for an oversized frame has the `framing error` warning twice in [`server.log`](server.log). After the first error, the decoder keeps it and throws it again if more data arrives (`common/framing.js`). The server logs it again each time. In this test it did not affect delivery to other clients.
+1. **The protocol document is incomplete for large messages.** Section 4 of `docs/PROTOCOL.md` says the maximum `text` length is whatever keeps the whole frame within the limit. It does not say that the larger `message` event must also fit. The error table describes `FRAME_TOO_LARGE` only as a framing error that closes the connection. It does not describe the second case seen here, where the request fits, the event does not, and the connection stays open. The server code handles this case on purpose (`encodeEvent` in `server/handlers.js`).
+2. **Duplicate warning in the server log.** Each of the 6 connections closed for an oversized frame has the `framing error` warning twice in [`server.log`](server.log). After the first error, the decoder keeps it and throws it again for every further chunk that arrives (`common/framing.js`), and the server logs it each time. So the warning repeats once per further chunk: twice here, but with 1,460-byte segments on a real network it could be many more times. In this test it did not affect delivery to other clients.
+
+Both findings were confirmed by the server and protocol owner, and are being fixed in PR #83. The results above were recorded before that fix.
 
 ## Limitations
 
@@ -104,14 +106,14 @@ These are **not TCP segment counts**, and they were not traced as `recv()` syste
 
 ## Evidence files
 
-| File                                   | Contents                                          |
-| -------------------------------------- | ------------------------------------------------- |
-| [`run.sh`](run.sh)                     | Starts the server and runs the test               |
-| [`long-messages.js`](long-messages.js) | Test clients and checks                           |
-| [`count-reads.js`](count-reads.js)     | Records the chunks the server receives            |
-| [`environment.txt`](environment.txt)   | Versions, commit and settings                     |
-| [`run.txt`](run.txt)                   | Output and exit status                            |
-| [`results.csv`](results.csv)           | One row per case and repetition                   |
-| [`receipts.csv`](receipts.csv)         | One row per received copy, with both hashes       |
-| [`server-reads.csv`](server-reads.csv) | Client port and size of every chunk at the server |
-| [`server.log`](server.log)             | Server log                                        |
+| File                                   | Contents                                                            |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| [`run.sh`](run.sh)                     | Starts the server and runs the test into a new folder under `runs/` |
+| [`long-messages.js`](long-messages.js) | Test clients and checks                                             |
+| [`count-reads.js`](count-reads.js)     | Records the chunks the server receives                              |
+| [`environment.txt`](environment.txt)   | Versions, commit and settings                                       |
+| [`run.txt`](run.txt)                   | Output and exit status                                              |
+| [`results.csv`](results.csv)           | One row per case and repetition                                     |
+| [`receipts.csv`](receipts.csv)         | One row per received copy, with both hashes                         |
+| [`server-reads.csv`](server-reads.csv) | Client port and size of every chunk at the server                   |
+| [`server.log`](server.log)             | Server log                                                          |

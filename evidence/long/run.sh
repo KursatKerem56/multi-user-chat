@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 # Issue #23: long messages and message boundaries. Starts a server, runs
 # long-messages.js against it and saves the evidence in this folder.
-#   bash evidence/long/run.sh        (under a minute)
+#   bash evidence/long/run.sh        (under a minute, Linux only)
+# Each run writes into a new folder, evidence/long/runs/<UTC date and time>/,
+# so the committed results are never touched. OUT=<folder> picks another one.
 # Another port: PORT=5060 bash evidence/long/run.sh
 set -euo pipefail
 
 PORT=${PORT:-5050}
 REPS=${REPS:-3}
 
-OUT=$(cd "$(dirname "$0")" && pwd)
-cd "$OUT/../.."
+HERE=$(cd "$(dirname "$0")" && pwd)
+cd "$HERE/../.."
+
+OUT=${OUT:-"$HERE/runs/$(date -u +%Y-%m-%dT%H%M%SZ)"}
+mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 
 for file in results.csv receipts.csv run.txt server.log server-reads.csv environment.txt; do
   if [[ -e "$OUT/$file" ]]; then
@@ -34,6 +40,9 @@ trap stop_server EXIT
   echo "changes:  $(git status --porcelain -- server client common tools | wc -l) uncommitted files in server, client, common, tools"
   echo "node:     $(node --version)"
   echo "os:       $(uname -srm)"
+  echo "cpu:      $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs) ($(nproc) threads)"
+  echo "memory:   $(awk '/MemTotal/ {printf "%.1f GiB", $2 / 1048576}' /proc/meminfo)"
+  echo "scripts:  sha256 $(cat "$HERE"/run.sh "$HERE"/long-messages.js "$HERE"/count-reads.js | sha256sum | cut -d' ' -f1) (run.sh, long-messages.js, count-reads.js together)"
   echo "network:  loopback (server and clients on one machine), interface MTU $(cat /sys/class/net/lo/mtu 2>/dev/null || echo unknown)"
   echo "settings: reps=$REPS port=$PORT"
 } >"$OUT/environment.txt"

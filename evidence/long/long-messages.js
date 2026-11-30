@@ -24,6 +24,10 @@ const { values: options } = parseArgs({
 });
 const address = { host: options.host, port: Number(options.port) };
 const REPS = Number(options.reps);
+if (!Number.isInteger(REPS) || REPS < 1) {
+  console.error(`--reps must be a whole number of at least 1, not "${options.reps}"`);
+  process.exit(2);
+}
 const ROOM = 'lab';
 const SENDER = 'alice';
 const RECEIVERS = ['bob', 'carol', 'dave', 'erin'];
@@ -124,9 +128,7 @@ const requestBytes = (id, text) =>
 
 /** Payload bytes of the `message` event the server builds from this text. */
 const eventBytes = (text) =>
-  utf8Length(
-    JSON.stringify({ type: 'message', room: ROOM, from: SENDER, text, ts: Date.now() }),
-  );
+  utf8Length(JSON.stringify({ type: 'message', room: ROOM, from: SENDER, text, ts: Date.now() }));
 
 /** Random ASCII that needs no JSON escaping: one byte per character, no repeating pattern. */
 const asciiText = (bytes) => randomBytes(bytes).toString('base64url').slice(0, bytes);
@@ -411,8 +413,9 @@ function writeCsv(file, records) {
   const cell = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : v);
   writeFileSync(
     file,
-    [columns.join(','), ...records.map((r) => columns.map((c) => cell(r[c])).join(','))].join('\n') +
+    [columns.join(','), ...records.map((r) => columns.map((c) => cell(r[c])).join(','))].join(
       '\n',
+    ) + '\n',
   );
 }
 
@@ -420,7 +423,9 @@ let failedToFinish = false;
 try {
   for (const name of RECEIVERS) receivers.push(await Peer.open(name));
   alice = await Peer.open(SENDER);
-  console.log(`frame limit ${MAX_FRAME_SIZE} B, largest ASCII text from alice to "lab": ${MAX_TEXT} B`);
+  console.log(
+    `frame limit ${MAX_FRAME_SIZE} B, largest ASCII text from alice to "lab": ${MAX_TEXT} B`,
+  );
   for (let rep = 1; rep <= REPS; rep++) {
     for (const test of CASES) await runCase(rep, test);
     await runJoined(rep);
@@ -453,5 +458,7 @@ if (options.out && rows.length > 0) {
   if (receipts.length > 0) writeCsv(path.join(options.out, 'receipts.csv'), receipts);
 }
 const copies = receipts.filter((r) => r.match).length;
-console.log(`\n${passed}/${rows.length} checks passed; ${copies}/${receipts.length} received copies identical (SHA-256)`);
-process.exitCode = passed === rows.length && !failedToFinish ? 0 : 1;
+console.log(
+  `\n${passed}/${rows.length} checks passed; ${copies}/${receipts.length} received copies identical (SHA-256)`,
+);
+process.exitCode = rows.length > 0 && passed === rows.length && !failedToFinish ? 0 : 1;
