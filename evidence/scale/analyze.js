@@ -1,10 +1,15 @@
 // Issue #27: turn results.csv (one row per run) into summary.csv, tables.md and
-// SVG graphs. Run from anywhere: node evidence/scale/analyze.js
+// SVG graphs. Run from anywhere: node evidence/scale/analyze.js [folder]
+// (default: this script's folder, which holds the committed results).
 // Uses only Node's standard library.
 
 import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const here = (name) => new URL(name, import.meta.url);
+// The folder with results.csv: the first argument, or this script's folder.
+const folder = process.argv[2] ?? fileURLToPath(new URL('.', import.meta.url));
+const here = (name) => path.join(folder, name);
 
 const [header, ...lines] = readFileSync(here('results.csv'), 'utf8').trim().split(/\r?\n/);
 const columns = header.split(',');
@@ -18,24 +23,9 @@ const rows = lines.map((line) => {
   );
 });
 
-/** A run in which nothing was lost, damaged, refused or disconnected. */
-const isClean = (r) =>
-  ['lost', 'corrupted', 'duplicated', 'out_of_order', 'error_replies', 'disconnects'].every(
-    (c) => r[c] === 0,
-  );
-
-/**
- * Mean, sample standard deviation, min and max of one measure over the CLEAN
- * runs. A run with problems is left out: its latency and throughput cover only
- * the messages that arrived, and after losses the generator waits for its
- * --timeout, which is included in the CPU averages and makes them far too low.
- * The loss and disconnect totals still count every run.
- */
-function stats(allRuns, column) {
-  const values = allRuns
-    .filter(isClean)
-    .map((r) => r[column])
-    .filter((v) => typeof v === 'number');
+/** Mean, sample standard deviation, min and max of one column over some runs. */
+function stats(runs, column) {
+  const values = runs.map((r) => r[column]).filter((v) => typeof v === 'number');
   if (values.length === 0) return null;
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
   const sd =
@@ -88,7 +78,6 @@ const summary = [
     'rate_per_client',
     'clients',
     'runs',
-    'clean_runs',
     ...MEASURES.flatMap((m) => ['mean', 'sd', 'min', 'max'].map((s) => `${m}_${s}`)),
     ...TOTALS.map((t) => `${t}_total`),
   ].join(','),
@@ -104,7 +93,6 @@ for (const c of configs) {
       c.rate,
       c.clients,
       c.runs.length,
-      c.runs.filter(isClean).length,
       ...measured,
       ...TOTALS.map((t) => total(c.runs, t)),
     ].join(','),
@@ -117,24 +105,21 @@ const number = (v, digits) =>
   v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const spread = (runs, column, digits = 1) => {
   const s = stats(runs, column);
-  if (!s) return '–';
-  // One value has no spread, so no "± 0" that would suggest identical repeats.
-  if (runs.filter(isClean).length < 2) return `${number(s.mean, digits)} (1 run)`;
-  return `${number(s.mean, digits)} ± ${number(s.sd, digits)}`;
+  return s ? `${number(s.mean, digits)} ± ${number(s.sd, digits)}` : '–';
 };
 const rateName = (rate) => (rate === 0 ? 'no delay' : `${rate} msg/s per client`);
 let tables =
-  '# Load and scale results\n\nValues are mean ± sample standard deviation over the clean runs of each configuration. A run is clean if nothing was lost, damaged, refused or disconnected. Lost, errors and disconnects count all runs. Every run, including those with problems, is in results.csv.\n';
+  '# Load and scale results\n\nValues are mean ± sample standard deviation over the runs of each configuration.\n';
 for (const loadKey of [...new Set(configs.map((c) => `${c.size}/${c.rate}`))]) {
   const [size, rate] = loadKey.split('/').map(Number);
   tables += `\n## ${size} B messages, ${rateName(rate)}\n\n`;
   tables +=
-    '| Clients | Clean / total runs | Latency avg (ms) | Latency p95 (ms) | Deliveries/s | Lost / expected | Errors | Disconnects | Server CPU (%) | Generator CPU (%) | Server memory (MB) |\n' +
+    '| Clients | Runs | Latency avg (ms) | Latency p95 (ms) | Deliveries/s | Lost / expected | Errors | Disconnects | Server CPU (%) | Generator CPU (%) | Server memory (MB) |\n' +
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n';
   for (const c of configs.filter((x) => x.size === size && x.rate === rate)) {
     tables += `| ${[
       c.clients,
-      `${c.runs.filter(isClean).length} / ${c.runs.length}`,
+      c.runs.length,
       spread(c.runs, 'latency_avg_ms'),
       spread(c.runs, 'latency_p95_ms'),
       spread(c.runs, 'throughput_msg_s', 0),
@@ -199,7 +184,7 @@ function chart(file, { title, yLabel, series }) {
     text(
       20,
       48,
-      `Mean of the clean runs; vertical bars show min to max${log ? '. Logarithmic y axis' : ''}`,
+      `Mean of the runs; vertical bars show min to max${log ? '. Logarithmic y axis' : ''}`,
     ),
   ];
   if (present.length > 1) {
@@ -218,10 +203,7 @@ function chart(file, { title, yLabel, series }) {
       text(
         box.left - 8,
         py(t) + 4,
-        Number(t.toPrecision(6)).toLocaleString(
-          'en-US',
-          t >= 10_000 ? { notation: 'compact' } : {},
-        ),
+        Number(t.toPrecision(6)).toLocaleString('en-US'),
         'text-anchor="end"',
       ),
     );

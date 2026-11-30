@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Issue #27: load and scale measurements. Runs every configuration REPS times,
 # each against a freshly started server, then builds the tables and graphs.
-#   bash evidence/scale/run.sh            (about 15 minutes)
+#   bash evidence/scale/run.sh            (about 15 minutes, Linux only)
+# Each run writes into a new folder, evidence/scale/runs/<UTC date and time>/,
+# so the committed results are never touched. OUT=<folder> picks another one.
 # Settings can be changed with environment variables, for example PORT=5060.
 set -euo pipefail
 
@@ -21,8 +23,18 @@ LOADS=(
   "100 0"
 )
 
-OUT=$(cd "$(dirname "$0")" && pwd)
-cd "$OUT/../.."
+HERE=$(cd "$(dirname "$0")" && pwd)
+cd "$HERE/../.."
+
+# The generator reads the server's CPU and memory from /proc.
+if [[ ! -r /proc/self/stat ]]; then
+  echo "this script needs Linux: it reads CPU and memory from /proc" >&2
+  exit 1
+fi
+
+OUT=${OUT:-"$HERE/runs/$(date -u +%Y-%m-%dT%H%M%SZ)"}
+mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 
 for file in results.csv runs.txt server.log environment.txt; do
   if [[ -e "$OUT/$file" ]]; then
@@ -80,7 +92,7 @@ for ((rep = 1; rep <= REPS; rep++)); do
         exit 1
       fi
 
-      command="node tools/load/index.js --port $PORT --clients $clients --messages $messages --size $size --rate $rate --timeout 30 --server-pid $SERVER_PID --out evidence/scale/results.csv"
+      command="node tools/load/index.js --port $PORT --clients $clients --messages $messages --size $size --rate $rate --timeout 30 --server-pid $SERVER_PID --out $OUT/results.csv"
       printf '\n=== %s/%s (repetition %s)\n$ %s\n' "$number" "$total" "$rep" "$command" >>"$OUT/runs.txt"
       printf '[%s/%s] clients=%s size=%s rate=%s ... ' "$number" "$total" "$clients" "$size" "$rate"
       status=0
@@ -98,6 +110,6 @@ for ((rep = 1; rep <= REPS; rep++)); do
   done
 done
 
-node evidence/scale/analyze.js
+node evidence/scale/analyze.js "$OUT"
 echo
 echo "FINISHED: $total runs, $problems with problems. Evidence is in $OUT"
