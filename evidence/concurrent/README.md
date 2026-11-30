@@ -18,18 +18,19 @@ Issue #22. Required scenario from the assignment: _"multiple users sending messa
 | Machine | 12th Gen Intel Core i7-12700H (20 threads), 15.2 GiB memory              |
 | Network | Loopback: server and all bots on one machine                             |
 
+The commit is the code that was tested. `run.sh` was committed later (in `12708d7`, about 3 minutes after the last run), so that commit does not contain the script. Its output matches the committed script, but the version that ran was not recorded. New runs record the script's SHA-256 in `environment.txt`.
+
 ## Initial conditions
 
 - No chat server is running on port 5050. The script starts a new one on `127.0.0.1`.
-- No result files from an earlier run are in this folder.
 - The clients are bots from the load generator (`tools/load`, #19). Each has its own TCP connection.
 
 ## Steps
 
-From the project folder, run `bash evidence/concurrent/run.sh`. It does the following:
+From the project folder, run `bash evidence/concurrent/run.sh` (Linux only, because the generator reads `/proc`). A new run writes into a new folder, `evidence/concurrent/runs/<UTC date and time>/`, so the committed results are kept; that folder is ignored by Git. The script does the following:
 
 1. Starts the server with the log level `info`.
-2. Runs the load generator 3 times against that server: 5 clients, 1 room, 20,000 messages per client, 100 bytes of text per message, no send delay. All clients register and join before any of them sends. The exact commands are in [`runs.txt`](runs.txt).
+2. Runs the load generator 3 times against that **same** server: 5 clients, 1 room, 20,000 messages per client, 100 bytes of text per message, no send delay. All clients register and join before any of them sends. The exact commands are in [`runs.txt`](runs.txt).
 3. Stops the server.
 4. Starts a new server with the log level `debug` and does one short run (5 clients, 200 messages each) to record the order in which the server receives the messages. It is separate because logging every frame adds work for the server.
 
@@ -70,8 +71,9 @@ In every run: 100,000 messages sent, 500,000 deliveries received, and 0 for `los
 
 CPU is in percent of one core. The memory unit is as reported by the generator (1 MB = 1,024 kB in `/proc`). All values are in [`results.csv`](results.csv).
 
-- Throughput was similar in the 3 runs (within about 1%), but latency was not: the average in run 1 was less than half of that in runs 2 and 3. This test does not show why.
-- The generator used about 91% of a core, so it may have limited the throughput and added to the latency. These figures are not the server's maximum capacity.
+- Throughput was similar in the 3 runs (within about 1%), but latency was not: the average in run 1 was less than half of that in runs 2 and 3. The 3 runs share one server, whose memory grew from 65.6 to 70.6 to 77.9 MB, so runs 2 and 3 started on a server that had already been used. This may explain the difference, but the test does not show it.
+- The CPU figures are read at the start of a run and again 300 ms after the last delivery (`SETTLE_MS` in `tools/load/run.js`). For runs of about 1.56 s, this idle time makes them about 16% lower than the load while sending.
+- The generator used about 91% of a core over the run, so it may have limited the throughput and added to the latency. These figures may not be the server's maximum capacity.
 - Each run lasted only about 1.6 s. Load and scale measurements are covered by #27.
 
 ### Overlap of the senders
@@ -87,15 +89,17 @@ In the traced run the server received 1,000 `say` requests, 200 from each of the
 
 - The test checks the order of each sender's messages. It does not compare whether all members of the room received the messages in the same overall order.
 - It ran over loopback on one machine, so it does not include a real network. Runs across machines are covered by #28.
+- The 3 runs share one server, so they are not fully independent.
+- Each run lasted about 1.56 s, less than the 2 s grace period of the slow-consumer rule (`SLOW_CONSUMER_GRACE_MS` in `server/server.js`, `docs/DESIGN.md` section 5). So "0 disconnects" shows that no queue passed the 4 MiB hard limit; it does not test the 1 MiB rule.
 
 ## Evidence files
 
-| File                                   | Contents                                    |
-| -------------------------------------- | ------------------------------------------- |
-| [`run.sh`](run.sh)                     | Script that repeats the whole test          |
-| [`environment.txt`](environment.txt)   | Machine, versions and commit                |
-| [`runs.txt`](runs.txt)                 | Commands, terminal output and exit statuses |
-| [`results.csv`](results.csv)           | One row per run                             |
-| [`server.log`](server.log)             | Server log of the 3 runs                    |
-| [`trace-server.log`](trace-server.log) | Debug log of the traced run                 |
-| [`trace.txt`](trace.txt)               | Overlap summary of the traced run           |
+| File                                   | Contents                                               |
+| -------------------------------------- | ------------------------------------------------------ |
+| [`run.sh`](run.sh)                     | Repeats the whole test into a new folder under `runs/` |
+| [`environment.txt`](environment.txt)   | Machine, versions and commit                           |
+| [`runs.txt`](runs.txt)                 | Commands, terminal output and exit statuses            |
+| [`results.csv`](results.csv)           | One row per run                                        |
+| [`server.log`](server.log)             | Server log of the 3 runs                               |
+| [`trace-server.log`](trace-server.log) | Debug log of the traced run                            |
+| [`trace.txt`](trace.txt)               | Overlap summary of the traced run                      |

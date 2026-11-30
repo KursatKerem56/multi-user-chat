@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Issue #22: multiple users sending simultaneously.
 # Starts its own server, does 3 load runs and one short traced run, and saves
-# the evidence next to this script. Run from anywhere:
+# the evidence in a new folder, evidence/concurrent/runs/<UTC date and time>/,
+# so the committed results are never touched. Linux only. Run from anywhere:
 #   bash evidence/concurrent/run.sh
 # Settings can be changed with: CLIENTS=8 MESSAGES=30000 SIZE=100 PORT=5060
+# OUT=<folder> writes into another folder.
 set -euo pipefail
 
 CLIENTS=${CLIENTS:-5}
@@ -13,8 +15,18 @@ PORT=${PORT:-5050}
 RUNS=3
 TRACE_MESSAGES=200
 
-OUT=$(cd "$(dirname "$0")" && pwd)
-cd "$OUT/../.."
+HERE=$(cd "$(dirname "$0")" && pwd)
+cd "$HERE/../.."
+
+# The generator reads the server's CPU and memory from /proc.
+if [[ ! -r /proc/self/stat ]]; then
+  echo "this script needs Linux: it reads CPU and memory from /proc" >&2
+  exit 1
+fi
+
+OUT=${OUT:-"$HERE/runs/$(date -u +%Y-%m-%dT%H%M%SZ)"}
+mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 
 if ((CLIENTS < 5)); then
   echo "CLIENTS must be at least 5 (issue #22)" >&2
@@ -57,13 +69,14 @@ start_server() { # arguments: log file, log level
   echo "cpu:     $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs) ($(nproc) threads)"
   echo "memory:  $(awk '/MemTotal/ {printf "%.1f GiB", $2 / 1048576}' /proc/meminfo)"
   echo "network: loopback (server and bots on one machine)"
+  echo "script:  sha256 $(sha256sum "$HERE/run.sh" | cut -d' ' -f1)"
 } >"$OUT/environment.txt"
 
 failed=0
 
 start_server "$OUT/server.log" info
 for ((run = 1; run <= RUNS; run++)); do
-  command="node tools/load/index.js --port $PORT --clients $CLIENTS --rooms 1 --messages $MESSAGES --size $SIZE --rate 0 --server-pid $SERVER_PID --out evidence/concurrent/results.csv"
+  command="node tools/load/index.js --port $PORT --clients $CLIENTS --rooms 1 --messages $MESSAGES --size $SIZE --rate 0 --server-pid $SERVER_PID --out $OUT/results.csv"
   printf '\n=== run %s of %s\n$ %s\n' "$run" "$RUNS" "$command" | tee -a "$OUT/runs.txt"
   status=0
   $command 2>&1 | tee -a "$OUT/runs.txt" || status=$?
