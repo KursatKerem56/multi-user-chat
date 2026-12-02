@@ -208,7 +208,22 @@ npm run check         # all three, exactly what CI runs on every PR
 
 Test files live in `tests/` and are named `*.test.js`. To run a single file: `node --test tests/smoke.test.js`.
 
-Manual test scenarios, with their initial conditions, steps, expected and observed results, are documented in `evidence/` (one folder per scenario).
+### Test scenarios and evidence
+
+The test scenarios the assignment requires are written up in `evidence/`, one folder per scenario. Each folder's `README.md` gives the initial conditions, steps, expected and observed results of every case, and the logs, transcripts or captures that back them up.
+
+| Folder                         | Scenario                                                                                           | Issue | How it is run                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------- |
+| `evidence/normal/`             | Normal operation, five users                                                                       | #21   | `node tools/normal-run/index.js --out evidence/normal`      |
+| `evidence/concurrent/`         | Several users sending at the same time                                                             | #22   | `bash evidence/concurrent/run.sh` (Linux)                   |
+| `evidence/long/`               | Long messages and message boundaries                                                               | #23   | `bash evidence/long/run.sh` (Linux)                         |
+| `evidence/duplicate-username/` | Connecting with a username already in use                                                          | #24   | `node tools/duplicate-name/index.js --all`                  |
+| `evidence/client-kill/`        | A client killed without quitting                                                                   | #25   | `node tools/client-kill/index.js --all`                     |
+| `evidence/errors/`             | Error conditions: unreachable server, server stopped or killed, corrupted frames, invalid commands | #26   | `node tools/error-run/index.js --out evidence/errors`       |
+| `evidence/heartbeat/`          | A client whose network adapter is turned off                                                       | #17   | by hand, see the folder's README                            |
+| `evidence/pcap/`               | Wireshark captures of the protocol                                                                 | #29   | `unshare -rn bash tools/pcap/capture.sh <scenario>` (Linux) |
+
+The two `run.sh` scripts and `tools/error-run` start their own servers. The other runners need one already running (`node server/index.js --port 5050 --log-file <folder>/server.log`). The folder's README gives the exact commands.
 
 ## Helper tools
 
