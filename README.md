@@ -2,7 +2,7 @@
 
 Computer Networks course project 4: a multi-user chat over TCP with rooms, private messages and a custom application-level protocol, written in Node.js.
 
-> **Status: work in progress.** Sections marked _TBD_ are filled in as the features they describe are merged (tracking issue #30). The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
+> **Status:** complete for the finished program. The one _TBD_ left, the results of the multi-machine runs, is filled in by #28. The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Contents
 
