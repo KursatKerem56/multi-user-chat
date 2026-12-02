@@ -155,11 +155,11 @@ The client does not reconnect automatically. Start it again once the server is b
 Output looks like this:
 
 ```
-[14:05:09] [#general] alice: hello            room message (time from the server's clock)
-[14:05:12] [PM from bob] are you coming?      private message to you
-[14:05:15] [PM to bob] yes                    private message you sent
-*** carol joined #general                     notices start with ***
-error: nobody is not online (NO_SUCH_USER)    errors go to stderr
+[14:05:09] [#general] alice: hello                       room message (time from the server's clock)
+[14:05:12] [PM from bob] are you coming?                 private message to you
+[14:05:15] [PM to bob] yes                               private message you sent
+*** carol joined #general                                notices start with ***
+error: no user called "nobody" is online (NO_SUCH_USER)  errors go to stderr
 ```
 
 ## Sample session
