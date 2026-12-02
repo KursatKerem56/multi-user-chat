@@ -38,7 +38,7 @@ room.members.add(session);
 session.rooms.add(room);
 ```
 
-Two decisions follow from the invariant that no room may be empty: both failure cases of `join` are checked _before_ the room is created, so a refused join leaves no empty room behind; and a room is deleted the instant its last member leaves or disconnects. The tests check the invariants after the operations that change the tables — invariant 1 in `register.test.js`, invariants 2–4 in `rooms.test.js` — rather than only checking the replies.
+Two decisions follow from the invariant that no room may be empty: both failure cases of `join` are checked _before_ the room is created, so a refused join leaves no empty room behind; and a room is deleted the instant its last member leaves or disconnects. The tests check all four invariants with one shared helper (`assertInvariants` in `tests/helpers.js`) rather than only checking the replies: after the operations that change the tables, after every kind of disconnect, and after every step of a seeded random walk of requests and abrupt disconnects (`tests/scenario.test.js`).
 
 ## 3.3 Framing: putting message boundaries back
 
