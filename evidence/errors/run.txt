@@ -1,0 +1,139 @@
+main server port 5050, evidence in evidence/errors
+run at 2026-12-02T18:29:57.344Z, Node.js v22.14.0, win32
+
+--- E1: Server not running ---
+  ok   client exited with a non-zero code (1)
+  ok   message says "connection refused": "error: cannot connect to 127.0.0.1:59591: connection refused (is the server running, and is the port right?)"
+  ok   no stack trace
+  => PASS
+
+--- E2: Wrong port ---
+  ok   client exited with a non-zero code (1)
+  ok   message says "connection refused": "error: cannot connect to 127.0.0.1:59593: connection refused (is the server running, and is the port right?)"
+  ok   no stack trace
+  ok   no connection in the log of the server on 5050
+  => PASS
+
+--- E3: Unknown host name ---
+  ok   client exited with a non-zero code (1)
+  ok   message says the host is unknown: "error: cannot connect to no-such-host.invalid:5050: unknown host \"no-such-host.invalid\" (check the spelling or use an IP address)"
+  ok   no stack trace
+  => PASS
+
+--- E4: Unreachable host (timeout) ---
+  ok   client exited with a non-zero code (1)
+  ok   message says the connection timed out: "error: cannot connect to 10.255.255.1:5050: timed out after 5 s (host unreachable, or a firewall is dropping the connection)"
+  ok   no stack trace
+  ok   gave up after 5.1 s (connect timeout is 5 s)
+       the time includes starting Node.js, about 0.3-0.6 s
+  => PASS
+
+--- E5: Invalid username ---
+  ok   "" refused: A username is required
+  ok   "a b" refused: "a b" is not a valid username
+  ok   "abcdefghijklmnopqrstu" refused: "abcdefghijklmnopqrstu" is not a valid username
+  ok   "ali$ce" refused: "ali$ce" is not a valid username
+  ok   "ömer" refused: "ömer" is not a valid username
+  ok   "alice_01" accepted
+  ok   same connection throughout (client still running)
+  ok   server received 1 register request(s): the invalid names were refused by the client before sending
+  => PASS
+
+--- E9: Unknown command ---
+  ok   alice: unknown command "/frobnicate"; type /help for the list of commands
+  ok   nothing sent: no request from alice in the log
+  => PASS
+
+--- E10: Private message to an unknown user ---
+  ok   /msg nobody hello -> error: no user called "nobody" is online (NO_SUCH_USER)
+  ok   /msg alice hi -> error: you cannot send a private message to yourself (INVALID_TARGET)
+  ok   alice still connected
+  => PASS
+
+--- E11: Leave a room you are not in ---
+  ok   /leave general -> error: not in "general" (NOT_IN_ROOM)
+  ok   /leave nowhere -> error: not in "nowhere" (NOT_IN_ROOM)
+  ok   /who nowhere -> error: no room called "nowhere" (NO_SUCH_ROOM)
+  ok   bob (in #general) received nothing, so no "left" notice
+  ok   alice still connected
+  => PASS
+
+--- E8: Malformed and corrupted frames ---
+  ok   E8a (zero-length): raw-frame tool reports PASS
+       <- error FRAME_TOO_LARGE id=null "frame length is 0"
+       connection: closed by the server (FIN) after 3 ms
+  ok   bob still receives alice's messages ("after zero-length")
+  ok   E8b (huge-length): raw-frame tool reports PASS
+       <- error FRAME_TOO_LARGE id=null "frame length 1048576 exceeds the limit of 65536"
+       connection: closed by the server (FIN) after 2 ms
+  ok   bob still receives alice's messages ("after huge-length")
+  ok   E8c (truncated): raw-frame tool reports PASS
+       <- (no reply)
+       connection: closed by the tool after 217 ms
+  ok   bob still receives alice's messages ("after truncated")
+  ok   E8d-E8i (e8-sequence): raw-frame tool reports PASS
+       <- error MALFORMED id=null "payload is not valid JSON"
+       <- error MALFORMED id=null "payload is not valid UTF-8"
+       <- error MALFORMED id=null "payload must be a JSON object"
+       <- error UNKNOWN_TYPE id=null "unknown request type \"dance\""
+       <- ok id=1
+       <- error BAD_REQUEST id=null "\"join\" needs a string field \"room\""
+       connection: left open, then closed by the tool after 217 ms
+  ok   bob still receives alice's messages ("after e8-sequence")
+  ok   server still running
+  => PASS
+
+--- E12: Chat commands before registration ---
+  ok   raw-frame tool reports PASS
+       <- error NOT_REGISTERED id=1 "register before sending \"join\""
+       <- error NOT_REGISTERED id=2 "register before sending \"say\""
+       <- error NOT_REGISTERED id=3 "register before sending \"pm\""
+       <- error NOT_REGISTERED id=4 "register before sending \"users\""
+       <- pong id=5
+       connection: left open, then closed by the tool after 220 ms
+  ok   nothing reached bob (in #general)
+  => PASS
+
+--- E13: Message longer than the frame limit ---
+  ok   alice: message not sent: it is too long (message is 70048 bytes, the limit is 65536)
+  ok   alice's client exited with code 0
+  ok   bob received only "after the long one" from alice (1 message(s))
+  => PASS
+
+--- E14: Connection that never registers ---
+  ok   raw-frame tool reports PASS
+       connection: closed by the server (FIN) after 30005 ms
+       tool ran for 30.1 s in all
+  => PASS
+
+--- E6: Server stopped with clients connected ---
+       times are measured from the server log line "shutting down"
+  ok   alice exited on its own after 33 ms with code 1: *** The server is shutting down: server stopping (SIGINT) / Disconnected: the server has shut down.
+  ok   alice: no stack trace
+  ok   alice showed the shutdown notice
+  ok   bob exited on its own after 33 ms with code 1: *** The server is shutting down: server stopping (SIGINT) / Disconnected: the server has shut down.
+  ok   bob: no stack trace
+  ok   bob showed the shutdown notice
+  ok   carol exited on its own after 33 ms with code 1: *** The server is shutting down: server stopping (SIGINT) / Disconnected: the server has shut down.
+  ok   carol: no stack trace
+  ok   carol showed the shutdown notice
+  ok   server process ended
+  ok   server log ends with a clean shutdown
+  => PASS
+
+--- E7: Server process killed ---
+  ok   alice exited on its own after 17 ms with code 1: Connection lost: the connection was reset (the server may have crashed or been killed).
+  ok   alice: no stack trace
+  ok   alice said the connection was lost
+  ok   bob exited on its own after 17 ms with code 1: Connection lost: the connection was reset (the server may have crashed or been killed).
+  ok   bob: no stack trace
+  ok   bob said the connection was lost
+  ok   carol exited on its own after 18 ms with code 1: Connection lost: the connection was reset (the server may have crashed or been killed).
+  ok   carol: no stack trace
+  ok   carol said the connection was lost
+  ok   server process ended
+  ok   server log has no shutdown: it was killed
+       alice typed "anyone there?" right after the kill
+  => PASS
+
+all 14 cases run passed

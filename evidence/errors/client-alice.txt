@@ -1,0 +1,40 @@
+$ node client/index.js --host 127.0.0.1 --port 5050 --username alice
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+Registered as alice. Type /help for commands, /join <room> to start.
+
+--- E9 ---
+> /frobnicate
+error: unknown command "/frobnicate"; type /help for the list of commands
+
+--- E10 ---
+> /msg nobody hello
+error: no user called "nobody" is online (NO_SUCH_USER)
+> /msg alice hi
+error: you cannot send a private message to yourself (INVALID_TARGET)
+
+--- E11 ---
+> /leave general
+error: not in "general" (NOT_IN_ROOM)
+> /leave nowhere
+error: not in "nowhere" (NOT_IN_ROOM)
+> /who nowhere
+error: no room called "nowhere" (NO_SUCH_ROOM)
+
+--- E8 ---
+> /join general
+*** You joined #general. Members (2): bob, alice
+> after zero-length
+[21:30:05] [#general] alice: after zero-length
+> after huge-length
+[21:30:05] [#general] alice: after huge-length
+> after truncated
+[21:30:06] [#general] alice: after truncated
+> after e8-sequence
+[21:30:06] [#general] alice: after e8-sequence
+
+--- E12 ---
+
+--- E13 ---
+> /quit
+
+[exit code 0]

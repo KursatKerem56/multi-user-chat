@@ -1,0 +1,10 @@
+$ node client/index.js --host 127.0.0.1 --port 59675 --username bob
+Connected to multi-user-chat at 127.0.0.1:59675 (protocol version 1).
+Registered as bob. Type /help for commands, /join <room> to start.
+> /join general
+*** You joined #general. Members (2): alice, bob
+
+--- server killed ---
+Connection lost: the connection was reset (the server may have crashed or been killed).
+
+[exit code 1]
