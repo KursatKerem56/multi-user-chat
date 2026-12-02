@@ -227,10 +227,18 @@ The two `run.sh` scripts and `tools/error-run` start their own servers. The othe
 
 ## Helper tools
 
-| Tool                 | Issue | Usage                                                                                                                       |
-| -------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
-| Load generator       | #19   | `node tools/load/index.js [options]`, see [Load generator](#load-generator)                                                 |
-| Malformed-frame tool | #20   | `node tools/raw-frame/index.js --list` shows the cases; run them with `--case <ids>` or `--all` (`--help` for every option) |
+The Node.js tools take `--help`. Unless noted, they need a running server and accept `--host` and `--port` (default `127.0.0.1:5050`).
+
+| Tool                     | Issue | Usage                                                                                                                       |
+| ------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| Load generator           | #19   | `node tools/load/index.js [options]`, see [Load generator](#load-generator)                                                 |
+| Malformed-frame tool     | #20   | `node tools/raw-frame/index.js --list` shows the cases; run them with `--case <ids>` or `--all` (`--help` for every option) |
+| Normal-operation runner  | #21   | `node tools/normal-run/index.js --out <dir>`: five real clients, steps N1–N13                                               |
+| Duplicate-username cases | #24   | `node tools/duplicate-name/index.js --all` (`--list` shows the cases)                                                       |
+| Client-kill cases        | #25   | `node tools/client-kill/index.js --all` (`--list` shows the cases)                                                          |
+| Error-conditions runner  | #26   | `node tools/error-run/index.js --out <dir>`: cases E1–E14. Starts, stops and kills its own servers, so needs none running   |
+| Packet captures          | #29   | `unshare -rn bash tools/pcap/capture.sh <scenario>`. Linux only, no sudo needed; see `evidence/pcap/README.md`              |
+| Report builder           | #39   | `npm run report` builds `docs/report.pdf`; needs Chrome or Edge. See [`tools/report/README.md`](tools/report/README.md)     |
 
 ### Load generator
 
