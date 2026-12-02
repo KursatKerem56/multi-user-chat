@@ -1,0 +1,22 @@
+10.29.0.1:5050 -> 10.29.0.2:39260: 16 data segments, 36 chat frames, 2 segments with 2+ complete frames, 0 frames over 2+ segments
+  frame 4  seq 1  len 82  chat frame 1: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 8  seq 83  len 41  chat frame 2: 4-byte length prefix = 37, then 37 bytes of JSON
+  frame 10  seq 124  len 55  chat frame 3: 4-byte length prefix = 51, then 51 bytes of JSON
+  frame 11  seq 179  len 49  chat frame 4: 4-byte length prefix = 45, then 45 bytes of JSON
+  frame 12  seq 228  len 82  chat frame 5: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 13  seq 310  len 82  chat frame 6: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 14  seq 392  len 82  chat frame 7: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 15  seq 474  len 82  chat frame 8: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 16  seq 556  len 82  chat frame 9: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 17  seq 638  len 82  chat frame 10: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 18  seq 720  len 82  chat frame 11: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 19  seq 802  len 82  chat frame 12: 4-byte length prefix = 78, then 78 bytes of JSON
+  frame 25  seq 884  len 1394  chat frames 13-29 (17 complete frames in one segment)
+  frame 26  seq 2278  len 410  chat frames 30-34 (5 complete frames in one segment)
+  frame 29  seq 2688  len 69  chat frame 35: 4-byte length prefix = 65, then 65 bytes of JSON
+  frame 30  seq 2757  len 24  chat frame 36: 4-byte length prefix = 20, then 20 bytes of JSON
+
+10.29.0.2:39260 -> 10.29.0.1:5050: 3 data segments, 3 chat frames, 0 segments with 2+ complete frames, 0 frames over 2+ segments
+  frame 6  seq 1  len 47  chat frame 1: 4-byte length prefix = 43, then 43 bytes of JSON
+  frame 9  seq 48  len 39  chat frame 2: 4-byte length prefix = 35, then 35 bytes of JSON
+  frame 28  seq 87  len 26  chat frame 3: 4-byte length prefix = 22, then 22 bytes of JSON

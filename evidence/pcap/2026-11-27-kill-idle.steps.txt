@@ -1,0 +1,3 @@
+2026-11-27T07:49:49.232Z bob joined #lab
+2026-11-27T07:49:49.735Z bob sat idle for 500 ms
+2026-11-27T07:49:49.743Z SIGKILL to bob: it exited by SIGKILL

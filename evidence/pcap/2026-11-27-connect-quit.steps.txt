@@ -1,0 +1,3 @@
+2026-11-27T07:49:47.090Z alice joined #lab
+2026-11-27T07:49:47.154Z alice said hi
+2026-11-27T07:49:47.219Z alice quit: exit code 0

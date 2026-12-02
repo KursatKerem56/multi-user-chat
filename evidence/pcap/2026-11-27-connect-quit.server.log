@@ -1,0 +1,8 @@
+2026-11-27T07:49:46.473Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-27T07:49:46.952Z INFO  #1 (10.29.0.2:46400) connected (1 clients)
+2026-11-27T07:49:47.007Z INFO  #1 alice (10.29.0.2:46400) registered
+2026-11-27T07:49:47.063Z INFO  #1 alice (10.29.0.2:46400) joined lab
+2026-11-27T07:49:47.236Z INFO  #1 alice (10.29.0.2:46400) disconnected: quit (clean) after 0.3 s (0 clients)
+2026-11-27T07:49:48.287Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-11-27T07:49:48.288Z INFO  server stopped
+2026-11-27T07:49:48.288Z INFO  final stats: {"clients":0,"peak":1,"accepted":1,"rejected":0,"framesIn":4,"framesOut":6,"bytesIn":164,"bytesOut":330,"relayed":1,"disconnects":{"quit":1}}

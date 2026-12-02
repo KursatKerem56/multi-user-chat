@@ -1,0 +1,10 @@
+scenario: connect-quit (tools/pcap/scenario.js)
+command: unshare -rn bash tools/pcap/capture.sh connect-quit evidence/pcap
+commit: 1401f95, 0 uncommitted files in server, client, common, tools
+time: 2026-11-27T07:49:46Z to 2026-11-27T07:49:48Z (UTC)
+machine: Linux 6.18.33.2-microsoft-standard-WSL2, node v22.22.1
+network: server in namespace A (10.29.0.1), captured client in B (10.29.0.2), veth MTU 1500, netem delay 25 ms each way
+offloads on v0: tcp-segmentation-offload: off generic-segmentation-offload: off generic-receive-offload: off 
+neighbours: 10.29.0.2 lladdr 0a:65:f0:24:d2:ef PERMANENT  (permanent, so no ARP)
+capture filter: tcp port 5050 (tcpdump on v0, A's end of the link)
+tcpdump: 19 packets captured 19 packets received by filter 0 packets dropped by kernel 

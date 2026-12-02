@@ -1,0 +1,13 @@
+2026-11-27T07:49:51.131Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-27T07:49:51.532Z INFO  #1 (127.0.0.1:49262) connected (1 clients)
+2026-11-27T07:49:51.536Z INFO  #1 carol (127.0.0.1:49262) registered
+2026-11-27T07:49:51.608Z INFO  #2 (10.29.0.2:39244) connected (2 clients)
+2026-11-27T07:49:51.666Z INFO  #2 bob (10.29.0.2:39244) registered
+2026-11-27T07:49:51.720Z INFO  #2 bob (10.29.0.2:39244) joined lab
+2026-11-27T07:49:51.753Z INFO  #1 carol (127.0.0.1:49262) joined lab
+2026-11-27T07:49:51.998Z INFO  #1 carol (127.0.0.1:49262) disconnected: quit (clean) after 0.5 s (1 clients)
+2026-11-27T07:49:52.014Z WARN  #2 bob (10.29.0.2:39244) socket error: ECONNRESET
+2026-11-27T07:49:52.015Z INFO  #2 bob (10.29.0.2:39244) disconnected: reset (abrupt) after 0.4 s (0 clients)
+2026-11-27T07:49:53.076Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-11-27T07:49:53.077Z INFO  server stopped
+2026-11-27T07:49:53.078Z INFO  final stats: {"clients":0,"peak":2,"accepted":2,"rejected":0,"framesIn":25,"framesOut":69,"bytesIn":1234,"bytesOut":4662,"relayed":20,"disconnects":{"quit":1,"reset":1}}

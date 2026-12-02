@@ -1,0 +1,4 @@
+2026-11-27T07:49:56.304Z bob joined #lab
+2026-11-27T07:49:56.316Z carol joined #lab
+2026-11-27T07:49:56.318Z carol sends m01 to m30
+2026-11-27T07:49:56.390Z bob printed all 30, in order
