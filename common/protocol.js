@@ -85,7 +85,11 @@ export const ErrorCode = Object.freeze({
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 });
 
-/** Error codes after which the server closes the connection (section 6.1). */
+/**
+ * Error codes after which the server closes the connection (section 6.1), when
+ * sent with `id: null`. FRAME_TOO_LARGE is also the ordinary, non-fatal reply
+ * to a `say` or `pm` whose event would not fit in one frame (section 6.3, step 8).
+ */
 export const FATAL_ERRORS = new Set([ErrorCode.FRAME_TOO_LARGE, ErrorCode.SERVER_FULL]);
 
 /** Canonical key for case-insensitive username / room lookups (section 3). */

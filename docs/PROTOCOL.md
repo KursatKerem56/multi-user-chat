@@ -96,7 +96,7 @@ Request details:
 - **`leave`** removes the user from the room. Other members receive a `left` event with `reason: "leave"`. A room is deleted when its last member leaves.
 - **`say`** sends `text` to a room the sender is a member of. The server broadcasts a `message` event to **every member including the sender**, so all members see the room's messages in the same order; the sender's own echo also serves as a delivery confirmation (and lets the load generator measure round-trip latency).
 - **`pm`** sends `text` to one online user. Messaging yourself is rejected (`INVALID_TARGET`).
-- **`text`** must contain at least one non-whitespace character (`EMPTY_MESSAGE`). Its maximum length is whatever keeps the whole frame within `MAX_FRAME_SIZE`; clients should check this before sending and show an error instead.
+- **`text`** must contain at least one non-whitespace character (`EMPTY_MESSAGE`). Its maximum length is whatever keeps the **event** the server sends for it within `MAX_FRAME_SIZE`. The `message` or `private` event is a few dozen bytes larger than the request: its `type` is longer, and it adds `from` and `ts`. So a request can fit while its event does not. The server then answers with an ordinary `FRAME_TOO_LARGE` error reply (step 8 of section 6.3), delivers nothing, and keeps the connection open. Clients should check the length before sending, leaving room for the event's extra fields, and show an error instead.
 
 ## 5. Server → client messages
 
@@ -145,28 +145,31 @@ The reasons for these values are in [DESIGN.md](DESIGN.md), section 6.4.
 
 A misbehaving client therefore never affects other clients, and the server never stops because of client input.
 
+`FRAME_TOO_LARGE` belongs to both classes. Sent with `id: null` for a bad length prefix, it is a framing error and the connection closes. Sent as the reply to a `say` or `pm` whose event would not fit in one frame (step 8 of section 6.3), it is a request error: framing is intact and the connection stays open. A request that carried an `id` gets it back in the reply, which tells the two cases apart; without one, only the framing error is followed by the connection closing.
+
 ### 6.2 Error codes
 
-| Code                 | Class   | Meaning                                                                                |
-| -------------------- | ------- | -------------------------------------------------------------------------------------- |
-| `FRAME_TOO_LARGE`    | framing | Declared length is 0 or larger than `MAX_FRAME_SIZE`. Connection closed.               |
-| `SERVER_FULL`        | –       | The server is at its client limit. Sent instead of `welcome`; connection closed.       |
-| `MALFORMED`          | payload | Payload is not valid UTF-8, not valid JSON, not an object, or has no string `type`.    |
-| `UNKNOWN_TYPE`       | request | `type` is not a request type from section 4.                                           |
-| `BAD_REQUEST`        | request | A required field is missing or has the wrong type.                                     |
-| `NOT_REGISTERED`     | request | Known request other than `register`/`ping`/`quit` sent before registering.             |
-| `ALREADY_REGISTERED` | request | `register` sent on a connection that already has a username.                           |
-| `INVALID_USERNAME`   | request | Username breaks the rules in section 7.                                                |
-| `USERNAME_TAKEN`     | request | Another connected user already has this username (case-insensitive).                   |
-| `INVALID_ROOM`       | request | Room name breaks the rules in section 7.                                               |
-| `ALREADY_IN_ROOM`    | request | `join` for a room the user is already in.                                              |
-| `NOT_IN_ROOM`        | request | `leave` or `say` for a room the user is not in.                                        |
-| `ROOM_LIMIT`         | request | `join` would exceed `MAX_ROOMS_PER_USER`.                                              |
-| `NO_SUCH_ROOM`       | request | `members` for a room that does not exist.                                              |
-| `NO_SUCH_USER`       | request | `pm` to a username that is not online.                                                 |
-| `INVALID_TARGET`     | request | `pm` to yourself.                                                                      |
-| `EMPTY_MESSAGE`      | request | `text` is empty or only whitespace.                                                    |
-| `INTERNAL_ERROR`     | server  | The server failed unexpectedly while handling this request. The connection stays open. |
+| Code                 | Class   | Meaning                                                                                                                    |
+| -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `FRAME_TOO_LARGE`    | framing | Declared length is 0 or larger than `MAX_FRAME_SIZE`. Connection closed.                                                   |
+| `FRAME_TOO_LARGE`    | request | `say` or `pm` whose `message`/`private` event would be over `MAX_FRAME_SIZE`. Connection stays open; nothing is delivered. |
+| `SERVER_FULL`        | –       | The server is at its client limit. Sent instead of `welcome`; connection closed.                                           |
+| `MALFORMED`          | payload | Payload is not valid UTF-8, not valid JSON, not an object, or has no string `type`.                                        |
+| `UNKNOWN_TYPE`       | request | `type` is not a request type from section 4.                                                                               |
+| `BAD_REQUEST`        | request | A required field is missing or has the wrong type.                                                                         |
+| `NOT_REGISTERED`     | request | Known request other than `register`/`ping`/`quit` sent before registering.                                                 |
+| `ALREADY_REGISTERED` | request | `register` sent on a connection that already has a username.                                                               |
+| `INVALID_USERNAME`   | request | Username breaks the rules in section 7.                                                                                    |
+| `USERNAME_TAKEN`     | request | Another connected user already has this username (case-insensitive).                                                       |
+| `INVALID_ROOM`       | request | Room name breaks the rules in section 7.                                                                                   |
+| `ALREADY_IN_ROOM`    | request | `join` for a room the user is already in.                                                                                  |
+| `NOT_IN_ROOM`        | request | `leave` or `say` for a room the user is not in.                                                                            |
+| `ROOM_LIMIT`         | request | `join` would exceed `MAX_ROOMS_PER_USER`.                                                                                  |
+| `NO_SUCH_ROOM`       | request | `members` for a room that does not exist.                                                                                  |
+| `NO_SUCH_USER`       | request | `pm` to a username that is not online.                                                                                     |
+| `INVALID_TARGET`     | request | `pm` to yourself.                                                                                                          |
+| `EMPTY_MESSAGE`      | request | `text` is empty or only whitespace.                                                                                        |
+| `INTERNAL_ERROR`     | server  | The server failed unexpectedly while handling this request. The connection stays open.                                     |
 
 ### 6.3 Order of checks
 
@@ -178,23 +181,27 @@ A request can break several rules at once (for example an unknown `type` sent be
 4. **Session state** (section 8): a known request other than `register`/`ping`/`quit` before registering → `NOT_REGISTERED`; `register` after registering → `ALREADY_REGISTERED`.
 5. **Fields:** a required field is missing or has the wrong JSON type, or `id` is present but not a non-negative integer → `BAD_REQUEST`.
 6. **Field values:** `INVALID_USERNAME`, `INVALID_ROOM`, `EMPTY_MESSAGE`. These only look at the request itself.
-7. **Server state:** `USERNAME_TAKEN`, `ALREADY_IN_ROOM`, `NOT_IN_ROOM`, `ROOM_LIMIT`, `NO_SUCH_ROOM`, `NO_SUCH_USER`, `INVALID_TARGET`. These depend on users and rooms at that moment.
+7. **Server state:** `USERNAME_TAKEN`, `ALREADY_IN_ROOM`, `NOT_IN_ROOM`, `ROOM_LIMIT`, `NO_SUCH_ROOM`, `NO_SUCH_USER`, `INVALID_TARGET`. These depend on users and rooms at that moment. The order within this step depends on the request; for example, `pm` checks `INVALID_TARGET` before `NO_SUCH_USER`, so your own name is never reported as offline.
+8. **Event size** (`say` and `pm` only): the `message` or `private` event would be larger than `MAX_FRAME_SIZE` → `FRAME_TOO_LARGE`. The event is built before anything is sent, so the request gets this one reply, nothing is delivered to anyone, and the connection stays open.
 
 Examples:
 
-| Request                                   | Sent when          | Reply            | Decided at step |
-| ----------------------------------------- | ------------------ | ---------------- | --------------- |
-| `{"type":"dance"}`                        | before registering | `UNKNOWN_TYPE`   | 3               |
-| `{"type":"join"}`                         | before registering | `NOT_REGISTERED` | 4               |
-| `{"type":"join"}`                         | after registering  | `BAD_REQUEST`    | 5               |
-| `{"type":"say","room":"a b","text":" "}`  | after registering  | `INVALID_ROOM`   | 6               |
-| `{"type":"say","room":"lab","text":" "}`  | not a member       | `EMPTY_MESSAGE`  | 6               |
-| `{"type":"say","room":"lab","text":"hi"}` | not a member       | `NOT_IN_ROOM`    | 7               |
-| `{"type":"register","username":"ALICE"}`  | `alice` is online  | `USERNAME_TAKEN` | 7               |
+| Request                                                                                         | Sent when          | Reply             | Decided at step |
+| ----------------------------------------------------------------------------------------------- | ------------------ | ----------------- | --------------- |
+| `{"type":"dance"}`                                                                              | before registering | `UNKNOWN_TYPE`    | 3               |
+| `{"type":"join"}`                                                                               | before registering | `NOT_REGISTERED`  | 4               |
+| `{"type":"join"}`                                                                               | after registering  | `BAD_REQUEST`     | 5               |
+| `{"type":"say","room":"a b","text":" "}`                                                        | after registering  | `INVALID_ROOM`    | 6               |
+| `{"type":"say","room":"lab","text":" "}`                                                        | not a member       | `EMPTY_MESSAGE`   | 6               |
+| `{"type":"say","room":"lab","text":"hi"}`                                                       | not a member       | `NOT_IN_ROOM`     | 7               |
+| `{"type":"register","username":"ALICE"}`                                                        | `alice` is online  | `USERNAME_TAKEN`  | 7               |
+| `say` from `alice` to `lab` with 65,480 characters of text (request 65,524 bytes, event 65,555) | a member of `lab`  | `FRAME_TOO_LARGE` | 8               |
 
 If handling a request that passed every check still fails unexpectedly (a bug in the server), the reply is `INTERNAL_ERROR` and the connection stays open, so one faulty handler cannot disconnect or crash anyone.
 
 If the request has a usable `id`, the error reply carries it; if the payload could not be parsed (step 2) or `id` itself is invalid (step 5), the reply has `"id": null`.
+
+After a framing error the server ignores anything more the client sends while the connection closes: no further replies, and the error is logged once.
 
 ## 7. Names
 

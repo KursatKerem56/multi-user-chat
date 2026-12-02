@@ -246,6 +246,11 @@ export class ChatServer {
   #onData(session, chunk) {
     session.lastSeen = performance.now();
     session.stats.bytesIn += chunk.length;
+    // Once the connection is closing (quit, a framing error, a timeout, ...),
+    // nothing more it sends is processed. After a framing error the decoder
+    // would throw the stored error again for every further chunk, and each
+    // one would log another warning and try to send another error.
+    if (session.closeReason) return;
     try {
       for (const payload of session.decoder.push(chunk)) {
         // After quit, a framing error or a timeout, ignore anything else in the chunk.
