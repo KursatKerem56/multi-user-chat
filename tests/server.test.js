@@ -267,6 +267,84 @@ describe('register timeout', () => {
   });
 });
 
+describe('closing with end() (#72)', () => {
+  // allowHalfOpen: these clients get the server's FIN but never send their own,
+  // like a peer that has vanished. end() alone would wait for TCP to give up.
+  const halfOpen = { allowHalfOpen: true };
+  const gone = (server) => waitFor(() => server.sessions.size === 0, 2000, 'session to close');
+  /**
+   * A half-open client does not notice that the server destroyed its side: it
+   * already had the server's FIN, and nothing else comes. Data it sends to a
+   * destroyed socket is answered with RST, though, which a socket the server
+   * is still holding open would accept and ignore. (Windows reports the RST
+   * as ECONNABORTED.)
+   */
+  async function assertDestroyed(socket) {
+    const result = new Promise((resolve) => {
+      socket.on('error', (err) => resolve(err.code));
+      socket.on('close', () => resolve('closed'));
+      setTimeout(() => resolve('still open'), 1000).unref();
+    });
+    socket.write(rawFrame('{"type":"ping","id":1}'));
+    socket.write(rawFrame('{"type":"ping","id":2}'));
+    const outcome = await result;
+    assert.ok(['ECONNRESET', 'ECONNABORTED', 'EPIPE', 'closed'].includes(outcome), outcome);
+  }
+
+  test('register timeout: a client that keeps its side open is destroyed', async () => {
+    const { server, port, logs } = await setup({ registerTimeoutMs: 50, closeGraceMs: 100 });
+    const client = await TestClient.connect(port, halfOpen);
+    await gone(server);
+    assert.ok(logs.some((l) => l.includes('did not close its side within 100 ms')));
+    assert.ok(logs.some((l) => l.includes('disconnected: register-timeout')));
+    await assertDestroyed(client.socket);
+  });
+
+  test('quit: the username is free again without waiting for TCP', async () => {
+    const { server, port, logs } = await setup({ handlers: fakeRegister, closeGraceMs: 100 });
+    const client = await TestClient.connect(port, halfOpen);
+    await client.register('alice');
+    assert.deepEqual(await client.request({ type: 'quit', id: 1 }), { type: 'ok', id: 1 });
+    await gone(server);
+    assert.ok(logs.some((l) => l.includes('disconnected: quit')));
+    assert.equal(server.users.size, 0);
+    const again = await TestClient.connect(port);
+    assert.equal((await again.register('alice')).type, 'ok');
+    client.socket.destroy();
+    await again.close();
+  });
+
+  test('framing error: the connection is destroyed after the grace period', async () => {
+    const { server, port, logs } = await setup({ closeGraceMs: 100 });
+    const client = await TestClient.connect(port, halfOpen);
+    client.sendRaw(header(0));
+    assert.equal((await client.next()).code, ErrorCode.FRAME_TOO_LARGE);
+    await gone(server);
+    assert.ok(logs.some((l) => l.includes('disconnected: protocol-error')));
+    client.socket.destroy();
+  });
+
+  test('SERVER_FULL: the refused connection is closed too', async () => {
+    const { port } = await setup({ maxClients: 1, closeGraceMs: 100 });
+    const first = await TestClient.connect(port);
+    const refused = await TestClient.connect(port, { welcome: false, ...halfOpen });
+    assert.equal((await refused.next()).code, ErrorCode.SERVER_FULL);
+    await new Promise((r) => setTimeout(r, 300));
+    await assertDestroyed(refused.socket);
+    await first.close();
+  });
+
+  test('a client that closes normally never reaches the timer', async () => {
+    const { server, port, logs } = await setup({ closeGraceMs: 100 });
+    const client = await TestClient.connect(port);
+    assert.deepEqual(await client.request({ type: 'quit', id: 1 }), { type: 'ok', id: 1 });
+    await client.closed;
+    await gone(server);
+    await new Promise((r) => setTimeout(r, 150));
+    assert.ok(!logs.some((l) => l.includes('did not close its side')));
+  });
+});
+
 describe('shutdown', () => {
   test('every client gets shutdown and is closed; close() resolves', async () => {
     const { server, port } = await setup();

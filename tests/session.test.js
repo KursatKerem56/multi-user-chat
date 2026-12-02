@@ -114,3 +114,42 @@ test('without a hard limit, only the grace period decides', async () => {
   await sleep(100);
   assert.equal(session.closeReason, 'slow-consumer');
 });
+
+test('end() destroys the socket if it is still open after closeGraceMs (#72)', async () => {
+  const timeouts = [];
+  const { socket, session } = setup({
+    closeGraceMs: 30,
+    onEndTimeout: (s) => timeouts.push(s.closeReason),
+  });
+  session.end('quit');
+  assert.equal(socket.destroyed, false, 'end() itself does not destroy');
+  await sleep(60);
+  assert.equal(socket.destroyed, true);
+  assert.deepEqual(timeouts, ['quit']);
+  assert.equal(session.closeReason, 'quit', 'the reason given to end() is kept');
+});
+
+test('clearTimers() cancels the end() timer', async () => {
+  const { socket, session } = setup({ closeGraceMs: 30 });
+  session.end('quit');
+  session.clearTimers(); // the server's cleanup does this on 'close'
+  await sleep(60);
+  assert.equal(socket.destroyed, false);
+});
+
+test('the end() timer does nothing once the session is closed', async () => {
+  const timeouts = [];
+  const { socket, session } = setup({ closeGraceMs: 30, onEndTimeout: () => timeouts.push(1) });
+  session.end('quit');
+  session.closed = true; // cleanup ran, even if the timer was not cleared
+  await sleep(60);
+  assert.equal(socket.destroyed, false);
+  assert.deepEqual(timeouts, []);
+});
+
+test('end() without closeGraceMs waits for the peer, as before', async () => {
+  const { socket, session } = setup();
+  session.end('quit');
+  await sleep(60);
+  assert.equal(socket.destroyed, false);
+});
