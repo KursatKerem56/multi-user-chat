@@ -1,0 +1,4 @@
+timestamp,clients,rooms,messages_per_client,msg_size_bytes,rate_per_client,sent,expected,received,lost,corrupted,duplicated,out_of_order,error_replies,disconnects,duration_s,latency_min_ms,latency_avg_ms,latency_p95_ms,latency_max_ms,throughput_msg_s,throughput_bytes_s,generator_cpu_percent,server_cpu_percent,server_rss_max_mb
+2026-11-26T09:34:49.805Z,5,1,20000,100,0,100000,500000,500000,0,0,0,0,0,0,1.563,0.021,4.406,10.864,17.297,319799.815,60122365.169,90.921,87.053,65.629
+2026-11-26T09:34:52.767Z,5,1,20000,100,0,100000,500000,500000,0,0,0,0,0,0,1.559,0.022,11.648,41.107,65.298,320708.428,60293184.422,91.211,84.677,70.605
+2026-11-26T09:34:55.753Z,5,1,20000,100,0,100000,500000,500000,0,0,0,0,0,0,1.574,0.021,10.979,41.162,63.409,317580.620,59705156.527,91.068,83.895,77.914
