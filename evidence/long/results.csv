@@ -1,0 +1,37 @@
+rep,case,expected,send_mode,text_bytes,request_payload_bytes,event_payload_bytes,sha256_sent,observed,intact_copies,server_reads,receiver_reads,pass
+1,100 B,delivered,1 write,100,144,175,301d53a5a35a159e067d6a380608ebcc11354ecbc5579a6d652fee9fc7829c55,"ok, 5/5 members got an identical copy",5/5,1,1,true
+1,1 KB,delivered,1 write,1024,1068,1099,b8a4048435b0194aef0527fe396763b619f699f37831205b2cb435330416ebcd,"ok, 5/5 members got an identical copy",5/5,1,1,true
+1,16 KB,delivered,1 write,16384,16428,16459,5eb62cef1bc6b3fd3723de45eee7a2b0689f049d9a0f30ef7d5150b42da18e67,"ok, 5/5 members got an identical copy",5/5,1,1,true
+1,16 KB multi-byte UTF-8,delivered,1 write,16384,16428,16459,92431d3606145d220788067c400337809206425abbd9aae42e4c61eb93d5bc8d,"ok, 5/5 members got an identical copy",5/5,1,1,true
+1,max,delivered,1 write,65461,65506,65536,5be46c7f896afbc1702833d9a06fa7ac5560c3b0ac31a58d839897730261947e,"ok, 5/5 members got an identical copy",5/5,1,2,true
+1,"max, sent in 1460 B pieces",delivered,45 writes,65461,65506,65536,934cd4c77816dbf66f1fdf12b0cf80d16e39be3138f7cdc03f4bc2a6e09abe0f,"ok, 5/5 members got an identical copy",5/5,45,2,true
+1,max + 1,rejected,1 write,65462,65507,65537,8b9f1586153fe4bc3ea677eb37272d845dfdfc7fa836cb7603ce3b7004ef34cc,"error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected",,1,,true
+1,request payload = frame limit,rejected,1 write,65491,65536,65566,a8d82814c79455a01b12dcf5c21c32b86177379009bd7ed5d27639662e2d643d,"error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected",,2,,true
+1,request payload = frame limit + 1,closed,1 write,65492,65537,65567,f9618ea61624ce20c0fc2d93a0c224c22032d00448cb4a8c0ab64e88c0cca7af,"FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat",,,,true
+1,64 KB of text,closed,1 write,65536,65580,65611,2631de110a7fd99c6cb829d621714139dfb9ae393018f349f6c5530eb69e00d3,"FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat",,,,true
+1,5 messages in 1 write,delivered,1 write,5 x 100,,,,"5/5 members got all 5, identical and in order",5/5,1,1,true
+1,"project client, request over the limit",refused by the client,not sent,65536,,,,"client raised FRAME_TOO_LARGE, 0 receivers got it, connection still works",,,,true
+2,100 B,delivered,1 write,100,145,175,ac88046d9c43b32be9ee472cca4f22e407d88c88de8951f247a5987a7071a122,"ok, 5/5 members got an identical copy",5/5,1,1,true
+2,1 KB,delivered,1 write,1024,1069,1099,ac7eeb51e851f2d44825ff4d14503261e65d49fb30ccfd5c08b7ce4980f301e2,"ok, 5/5 members got an identical copy",5/5,1,1,true
+2,16 KB,delivered,1 write,16384,16429,16459,c8491de0e42c357e5a4b00b024e340fa84a31f9d6fcd47dae45364af0ed1aa5b,"ok, 5/5 members got an identical copy",5/5,1,1,true
+2,16 KB multi-byte UTF-8,delivered,1 write,16384,16429,16459,4aec2326e77d74e963885403ba835aa4819fac84679cde84a9efbdd35f834a32,"ok, 5/5 members got an identical copy",5/5,1,1,true
+2,max,delivered,1 write,65461,65506,65536,b76e581f748f557251b56bc52125969bd2277fa2877df269c7381eed65c68c1a,"ok, 5/5 members got an identical copy",5/5,1,2,true
+2,"max, sent in 1460 B pieces",delivered,45 writes,65461,65506,65536,5c5136bf0e2bf95592b118c7460bf34f7b361735d8eedb73748ee349426fcd60,"ok, 5/5 members got an identical copy",5/5,45,2,true
+2,max + 1,rejected,1 write,65462,65507,65537,f901a18f0d139ea16f08981c763f84fdf71120fe46d7e25de607d5c8193a661c,"error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected",,1,,true
+2,request payload = frame limit,rejected,1 write,65491,65536,65566,a593010055dfb3221580b0d0758d387b4d6b012805c45a858cce0de16e2adc88,"error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected",,2,,true
+2,request payload = frame limit + 1,closed,1 write,65492,65537,65567,c847cc6291011ce8d2577bf268238c5c968fcfa32b9e5f5bc314881b3c1d312c,"FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat",,,,true
+2,64 KB of text,closed,1 write,65536,65580,65611,9882b9deb49626c6005fc2ad86e0fde526cf84c6a431ac017e17417f1e936a32,"FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat",,,,true
+2,5 messages in 1 write,delivered,1 write,5 x 100,,,,"5/5 members got all 5, identical and in order",5/5,1,1,true
+2,"project client, request over the limit",refused by the client,not sent,65536,,,,"client raised FRAME_TOO_LARGE, 0 receivers got it, connection still works",,,,true
+3,100 B,delivered,1 write,100,145,175,80e768a88ae584fb1d695c8f93b9d9e07c97fb7f0b86f5640480491734621cff,"ok, 5/5 members got an identical copy",5/5,1,1,true
+3,1 KB,delivered,1 write,1024,1069,1099,0f4173a59691358d3744c3d5e2eb5afe3d3980a8e98a54252d12fb863e55ed71,"ok, 5/5 members got an identical copy",5/5,1,1,true
+3,16 KB,delivered,1 write,16384,16429,16459,bfd7485a2ba618ba981405ff417d43ac333d555bed3b08bca91a4bd2067b0210,"ok, 5/5 members got an identical copy",5/5,1,1,true
+3,16 KB multi-byte UTF-8,delivered,1 write,16384,16429,16459,b7ad26c0406013a211ebcbc0a4700382c9db1db78436f3ef6c6807e12be2798d,"ok, 5/5 members got an identical copy",5/5,1,1,true
+3,max,delivered,1 write,65461,65506,65536,a61857e89ac5949bdbcad615b20b319a49219b3439b9a0fd0c994e5c96de5676,"ok, 5/5 members got an identical copy",5/5,1,2,true
+3,"max, sent in 1460 B pieces",delivered,45 writes,65461,65506,65536,5e9d4dbfc93a614464932f0d7f47327fcbb64ceac338503bbb7ad2e8e0daaf65,"ok, 5/5 members got an identical copy",5/5,45,2,true
+3,max + 1,rejected,1 write,65462,65507,65537,ca0e9418eac35013f3d42d09aca70b43ac9a3dd74a337a662860349ad42327a5,"error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected",,1,,true
+3,request payload = frame limit,rejected,1 write,65491,65536,65566,c6f9c663b4b778eea9832acefa5f7533433367b410b523f7c540ad9f074a2dbc,"error FRAME_TOO_LARGE (id matches), 0 members got it, sender still connected",,2,,true
+3,request payload = frame limit + 1,closed,1 write,65492,65537,65567,c5c8d08dfb60ddc3de3e69eecfae002fc87b0e03e649edc74b59a8b2f11fd13f,"FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat",,,,true
+3,64 KB of text,closed,1 write,65536,65580,65611,45675340435f032aed409ccfb7760a2010f50b933ac1d679a425670050db0e5c,"FRAME_TOO_LARGE (id null), sender disconnected, 0 receivers got the message, others still chat",,,,true
+3,5 messages in 1 write,delivered,1 write,5 x 100,,,,"5/5 members got all 5, identical and in order",5/5,1,1,true
+3,"project client, request over the limit",refused by the client,not sent,65536,,,,"client raised FRAME_TOO_LARGE, 0 receivers got it, connection still works",,,,true
