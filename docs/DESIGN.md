@@ -197,13 +197,13 @@ Because cleanup only runs on `'close'`, and `'close'` fires exactly once per soc
 
 | Scenario                               | What the server sees                                                  | Outcome                                                                                                                         |
 | -------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Client sends `quit`                    | `ok`, then server calls `socket.end()` → FIN exchange                 | Clean close; logged as `quit`.                                                                                                  |
+| Client sends `quit`                    | `ok`, then server calls `socket.end()` → FIN exchange                 | Clean close; logged as `quit`. No FIN back within 2 s → `socket.destroy()` (section 6.5).                                       |
 | Client process exits or is killed      | The client OS closes the socket: FIN (or RST if unread data remained) | `'end'` or `'error' ECONNRESET`, then `'close'` → cleanup. Logged as `eof` or `reset`.                                          |
 | Client killed in the middle of a frame | Some bytes of a frame, then FIN/RST                                   | Partial frame discarded, cleanup as above.                                                                                      |
 | Network cable pulled / VM paused       | **Nothing**: no FIN or RST is ever sent (a half-open connection)      | Two `ping`s go unanswered, then `socket.destroy()` 45 to 48 s after the last data (section 6.4); logged as `heartbeat-timeout`. |
 | Write fails (peer already gone)        | `'error' EPIPE`/`ECONNRESET` on that socket                           | Cleanup of that session only; other members of the broadcast still get the message.                                             |
-| Framing error (`FRAME_TOO_LARGE`)      | Bad length prefix                                                     | `error` event, then `socket.end()`; logged as `protocol-error`.                                                                 |
-| Never registers                        | No `register` within 30 s                                             | `socket.end()`; logged as `register-timeout`.                                                                                   |
+| Framing error (`FRAME_TOO_LARGE`)      | Bad length prefix                                                     | `error` event, then `socket.end()` (section 6.5); logged as `protocol-error`.                                                   |
+| Never registers                        | No `register` within 30 s                                             | `socket.end()` (section 6.5); logged as `register-timeout`.                                                                     |
 | Slow consumer                          | `writableLength > 1 MiB` for 2 s, or `> 4 MiB` at any time            | `socket.destroy()`; logged as `slow-consumer`.                                                                                  |
 
 ### 6.4 Dead connections (heartbeat)
@@ -220,6 +220,12 @@ The drop uses `destroy()` because `end()` sends FIN and then waits for the peer'
 
 **Why these values?** The client checks the other direction after the same 15 s of silence (#16), though it gives up sooner, 5 s after its own unanswered `ping`. A `ping` frame is 19 bytes and the client's `pong` 29, and only a client that has been silent for 15 s gets one, so an active client is never pinged. The second ping adds no information about the network, because TCP retransmits the first one until it arrives or the connection fails. It moves the drop from 30 s to 45 s after the client's last data, so a short outage (Wi-Fi roaming, a cable plugged back in) is less likely to cost the user the session.
 
+### 6.5 Closing with `end()`
+
+The server closes a connection with `socket.end()` when it has something left to deliver: the `ok` to `quit`, the `error` before a framing-error close, the `SERVER_FULL` error, and the `shutdown` event. `end()` flushes the queue, sends FIN and then waits for the client's FIN; only then does the socket close and cleanup run. A client that has vanished, or a raw client that keeps its side open, never sends that FIN, so the session would stay open until TCP gave up: it would count toward `--max-clients` and keep its username, and the heartbeat (section 6.4) skips sessions that are already closing (#72).
+
+So `end()` also starts a timer. If the socket is still open after `CLOSE_GRACE_MS = 2 s`, the server logs `did not close its side within 2000 ms, closing it` and calls `socket.destroy()`. The reason recorded by `end()` (`quit`, `register-timeout`, `protocol-error`) is kept. A normal client answers within milliseconds, so it never hits the timer; 2 s is the same grace the shutdown gives (section 8). A connection refused with `SERVER_FULL` never becomes a session, but it gets the same timer, so it cannot hold a file descriptor either.
+
 ## 7. Limits
 
 | Limit                    | Default | Configurable           | Purpose                                                         |
@@ -230,6 +236,7 @@ The drop uses `destroy()` because `end()` sends FIN and then waits for the peer'
 | `SLOW_CONSUMER_GRACE_MS` | 2 s     | no                     | How long the queue may stay above 1 MiB (section 5).            |
 | `HARD_OUTBOUND_BUFFER`   | 4 MiB   | no                     | Queue size that drops a client at once (section 5).             |
 | `REGISTER_TIMEOUT`       | 30 s    | no                     | Drop connections that never register.                           |
+| `CLOSE_GRACE_MS`         | 2 s     | no                     | Wait for the client's FIN after `end()` (section 6.5).          |
 | `PING_INTERVAL`          | 15 s    | no                     | Ping a registered client that has sent nothing (section 6.4).   |
 | `MAX_MISSED_PINGS`       | 2       | no                     | Unanswered pings in a row before the client is dropped.         |
 | `MAX_ROOMS_PER_USER`     | 10      | no                     | Bound per-user fan-out.                                         |
@@ -242,6 +249,6 @@ On `SIGINT` (Ctrl+C) or `SIGTERM`:
 
 1. Stop accepting new connections (`server.close()`).
 2. Send `shutdown { reason: "server stopping" }` to every session and call `socket.end()`.
-3. After 2 s, `socket.destroy()` any socket still open, print the final counters and exit.
+3. After 2 s, `socket.destroy()` any socket still open, print the final counters and exit. (Each `end()` also starts the 2 s timer of section 6.5; whichever fires first destroys the socket.)
 
 Clients print the shutdown reason and exit cleanly (#16).

@@ -7,6 +7,7 @@ let nextId = 1;
 
 export class Session {
   #slowTimer = null;
+  #endTimer = null;
 
   /**
    * @param {import('node:net').Socket} socket
@@ -22,6 +23,10 @@ export class Session {
    *   `sustained` is true when the grace period ran out, false for the hard limit
    * @param {(session: Session, type: string | null, bytes: number) => void} [options.onFrameOut]
    *   called after every frame written (the debug log, #13)
+   * @param {number} [options.closeGraceMs] how long `end()` waits for the
+   *   socket to close before destroying it (DESIGN.md 6.5; default: forever)
+   * @param {(session: Session) => void} [options.onEndTimeout] called just
+   *   before that destroy
    */
   constructor(
     socket,
@@ -31,6 +36,8 @@ export class Session {
       slowConsumerGraceMs = 0,
       onSlowConsumer = () => {},
       onFrameOut = null,
+      closeGraceMs = Infinity,
+      onEndTimeout = () => {},
     } = {},
   ) {
     this.maxOutboundBuffer = maxOutboundBuffer;
@@ -38,6 +45,8 @@ export class Session {
     this.slowConsumerGraceMs = slowConsumerGraceMs;
     this.onSlowConsumer = onSlowConsumer;
     this.onFrameOut = onFrameOut;
+    this.closeGraceMs = closeGraceMs;
+    this.onEndTimeout = onEndTimeout;
     this.id = nextId++;
     this.socket = socket;
     // Captured now: remoteAddress/remotePort are undefined once the socket is closed.
@@ -139,11 +148,25 @@ export class Session {
     this.closeReason ??= reason;
   }
 
-  /** Graceful close: flush what was written, then send FIN. */
+  /**
+   * Graceful close: flush what was written, then send FIN. The socket only
+   * closes once the peer's FIN arrives too, which a vanished peer or a client
+   * that keeps its side open never sends, so if the socket is still open after
+   * `closeGraceMs` it is destroyed (#72, DESIGN.md section 6.5). The reason
+   * recorded here is kept.
+   */
   end(reason) {
     this.setCloseReason(reason);
     this.clearRegisterTimer();
     this.socket.end();
+    if (this.#endTimer || !Number.isFinite(this.closeGraceMs)) return;
+    this.#endTimer = setTimeout(() => {
+      this.#endTimer = null;
+      if (this.closed) return;
+      this.onEndTimeout(this);
+      this.destroy(reason);
+    }, this.closeGraceMs);
+    this.#endTimer.unref();
   }
 
   /** Immediate close, dropping anything still queued. */
@@ -165,5 +188,7 @@ export class Session {
     this.clearRegisterTimer();
     clearTimeout(this.#slowTimer);
     this.#slowTimer = null;
+    clearTimeout(this.#endTimer);
+    this.#endTimer = null;
   }
 }

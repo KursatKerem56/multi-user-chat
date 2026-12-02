@@ -40,6 +40,12 @@ export const DEFAULT_MAX_CLIENTS = 100;
 export const MAX_CLIENTS_LIMIT = 2000;
 export const SHUTDOWN_GRACE_MS = 2000;
 /**
+ * How long a connection the server closes with end() (quit, register timeout,
+ * framing error, server full) may wait for the client's FIN before it is
+ * destroyed (#72, DESIGN.md section 6.5).
+ */
+export const CLOSE_GRACE_MS = 2000;
+/**
  * Slow-consumer limits (DESIGN.md section 5): a client whose send queue stays
  * above MAX_OUTBOUND_BUFFER for SLOW_CONSUMER_GRACE_MS, or ever passes
  * HARD_OUTBOUND_BUFFER, is disconnected.
@@ -89,6 +95,7 @@ export class ChatServer {
     maxOutboundBuffer = MAX_OUTBOUND_BUFFER,
     hardOutboundBuffer = Math.max(HARD_OUTBOUND_BUFFER, maxOutboundBuffer),
     slowConsumerGraceMs = SLOW_CONSUMER_GRACE_MS,
+    closeGraceMs = CLOSE_GRACE_MS,
     logger = consoleLogger,
     handlers = {},
     statsIntervalMs = 0,
@@ -103,6 +110,7 @@ export class ChatServer {
     this.maxOutboundBuffer = maxOutboundBuffer;
     this.hardOutboundBuffer = hardOutboundBuffer;
     this.slowConsumerGraceMs = slowConsumerGraceMs;
+    this.closeGraceMs = closeGraceMs;
     this.statsIntervalMs = statsIntervalMs;
     this.pingIntervalMs = pingIntervalMs;
     this.maxMissedPings = maxMissedPings;
@@ -185,6 +193,10 @@ export class ChatServer {
         `rejected ${socket.remoteAddress}:${socket.remotePort}: server full (${this.maxClients})`,
       );
       socket.on('error', () => {}); // the client may already be gone; nothing to do
+      // Like Session.end(): do not wait forever for the client's FIN (#72).
+      const timer = setTimeout(() => socket.destroy(), this.closeGraceMs);
+      timer.unref();
+      socket.on('close', () => clearTimeout(timer));
       socket.end(
         encode({
           type: Reply.ERROR,
@@ -203,6 +215,11 @@ export class ChatServer {
       maxOutboundBuffer: this.maxOutboundBuffer,
       hardOutboundBuffer: this.hardOutboundBuffer,
       slowConsumerGraceMs: this.slowConsumerGraceMs,
+      closeGraceMs: this.closeGraceMs,
+      onEndTimeout: (s) =>
+        this.log.info(
+          `${s.label} did not close its side within ${this.closeGraceMs} ms, closing it`,
+        ),
       onSlowConsumer: (s, queued, sustained) =>
         this.log.warn(
           `${s.label} is not reading: ${queued} bytes queued ` +
