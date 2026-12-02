@@ -55,12 +55,13 @@ npm run client -- --host 127.0.0.1 --port 5050
 
 ## Scripts
 
-| Command                | What it does                      |
-| ---------------------- | --------------------------------- |
-| `npm run server`       | Start the chat server             |
-| `npm run client`       | Start the chat client             |
-| `npm test`             | Run all tests                     |
-| `npm run lint`         | Lint with ESLint                  |
-| `npm run format`       | Format all files with Prettier    |
-| `npm run format:check` | Check formatting without changing |
-| `npm run check`        | Lint + format check + tests       |
+| Command                | What it does                                            |
+| ---------------------- | ------------------------------------------------------- |
+| `npm run server`       | Start the chat server                                   |
+| `npm run client`       | Start the chat client                                   |
+| `npm test`             | Run all tests                                           |
+| `npm run lint`         | Lint with ESLint                                        |
+| `npm run format`       | Format all files with Prettier                          |
+| `npm run format:check` | Check formatting without changing                       |
+| `npm run check`        | Lint + format check + tests                             |
+| `npm run report`       | Build `docs/report.pdf` ([how](tools/report/README.md)) |
