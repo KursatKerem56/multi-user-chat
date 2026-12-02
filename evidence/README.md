@@ -4,18 +4,18 @@ Deliverable 4 of the assignment: _"Measurement tables, relevant screenshots, log
 
 ## Status at a glance
 
-| Scenario                                                    | Folder                                       | Issue | Cases                    | Result              | Run on                                 |
-| ----------------------------------------------------------- | -------------------------------------------- | ----- | ------------------------ | ------------------- | -------------------------------------- |
-| Normal operation                                            | [`normal/`](normal/README.md)                | #21   | N1–N13                   | – (planned, not run) | –                                      |
-| Multiple users sending simultaneously                       | [`concurrent/`](concurrent/README.md)        | #22   | 3 runs × 5 senders       | PASS                | 2026-11-26, one Linux machine, loopback |
-| Long messages and message boundaries                        | [`long/`](long/README.md)                    | #23   | 12 cases × 3 repetitions | PASS (36/36 checks) | 2026-11-26, one Linux machine, loopback |
-| Connecting with an existing username                        | [`duplicate-username/`](duplicate-username/README.md) | #24   | D1–D6                    | PASS (6/6)          | 2026-11-23, one Linux machine, loopback |
-| Sudden termination of a client                              | [`client-kill/`](client-kill/README.md)      | #25   | K1–K5                    | PASS (5/5)          | 2026-11-26, Windows PC with WSL2       |
-| Error conditions                                            | [`errors/`](errors/README.md)                | #26   | E1–E14                   | – (planned, not run) | –                                      |
-| Load and scale variation                                    | `load/` _(to be added)_                      | #27   | –                        | –                   | –                                      |
-| Several physical machines                                   | `multi-machine/` _(to be added)_             | #28   | –                        | –                   | –                                      |
-| Packet captures                                             | [`pcap/`](pcap/README.md)                    | #29   | P1–P6                    | PASS (6/6)          | 2026-11-27, Windows PC with WSL2       |
-| A client whose network adapter is disconnected (heartbeat) | [`heartbeat/`](heartbeat/README.md)          | #17   | H1–H2                    | PASS (2/2)          | 2026-11-25, Windows PC with WSL2       |
+| Scenario                                                   | Folder                                                | Issue | Cases                    | Result               | Run on                                  |
+| ---------------------------------------------------------- | ----------------------------------------------------- | ----- | ------------------------ | -------------------- | --------------------------------------- |
+| Normal operation                                           | [`normal/`](normal/README.md)                         | #21   | N1–N13                   | – (planned, not run) | –                                       |
+| Multiple users sending simultaneously                      | [`concurrent/`](concurrent/README.md)                 | #22   | 3 runs × 5 senders       | PASS                 | 2026-11-26, one Linux machine, loopback |
+| Long messages and message boundaries                       | [`long/`](long/README.md)                             | #23   | 12 cases × 3 repetitions | PASS (36/36 checks)  | 2026-11-26, one Linux machine, loopback |
+| Connecting with an existing username                       | [`duplicate-username/`](duplicate-username/README.md) | #24   | D1–D6                    | PASS (6/6)           | 2026-11-23, one Linux machine, loopback |
+| Sudden termination of a client                             | [`client-kill/`](client-kill/README.md)               | #25   | K1–K5                    | PASS (5/5)           | 2026-11-26, Windows PC with WSL2        |
+| Error conditions                                           | [`errors/`](errors/README.md)                         | #26   | E1–E14                   | – (planned, not run) | –                                       |
+| Load and scale variation                                   | [`scale/`](scale/README.md) _(in #76)_                | #27   | –                        | –                    | –                                       |
+| Several physical machines                                  | `multi-machine/` _(to be added)_                      | #28   | –                        | –                    | –                                       |
+| Packet captures                                            | [`pcap/`](pcap/README.md)                             | #29   | P1–P6                    | PASS (6/6)           | 2026-11-27, Windows PC with WSL2        |
+| A client whose network adapter is disconnected (heartbeat) | [`heartbeat/`](heartbeat/README.md)                   | #17   | H1–H2                    | PASS (2/2)           | 2026-11-25, Windows PC with WSL2        |
 
 `–` means not run yet. When a scenario is run, its owner updates its row here in the same PR as the results.
 
@@ -23,15 +23,15 @@ Deliverable 4 of the assignment: _"Measurement tables, relevant screenshots, log
 
 The assignment asks for three groups of scenarios and names four tests explicitly.
 
-| Requirement                                                                                 | Covered by                                                                                       |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| _Normal operation:_ correct functioning of the expected features                            | [`normal/`](normal/README.md)                                                                    |
-| _Load or scale variation:_ more clients, heavier traffic                                    | `load/` (#27); the burst of 500,000 deliveries in [`concurrent/`](concurrent/README.md)          |
+| Requirement                                                                                       | Covered by                                                                                                  |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| _Normal operation:_ correct functioning of the expected features                                  | [`normal/`](normal/README.md)                                                                               |
+| _Load or scale variation:_ more clients, heavier traffic                                          | [`scale/`](scale/README.md) (#27); the burst of 500,000 deliveries in [`concurrent/`](concurrent/README.md) |
 | _Error conditions:_ disconnections, inaccessible servers, corrupted messages, connection failures | [`errors/`](errors/README.md), [`client-kill/`](client-kill/README.md), [`heartbeat/`](heartbeat/README.md) |
-| Multiple users sending messages simultaneously                                              | [`concurrent/`](concurrent/README.md)                                                            |
-| Long messages                                                                               | [`long/`](long/README.md), and P4 in [`pcap/`](pcap/README.md) on the wire                      |
-| Connecting with an existing username                                                        | [`duplicate-username/`](duplicate-username/README.md)                                            |
-| Sudden termination of a client                                                              | [`client-kill/`](client-kill/README.md), and P2, P3 in [`pcap/`](pcap/README.md) on the wire    |
+| Multiple users sending messages simultaneously                                                    | [`concurrent/`](concurrent/README.md)                                                                       |
+| Long messages                                                                                     | [`long/`](long/README.md), and P4 in [`pcap/`](pcap/README.md) on the wire                                  |
+| Connecting with an existing username                                                              | [`duplicate-username/`](duplicate-username/README.md)                                                       |
+| Sudden termination of a client                                                                    | [`client-kill/`](client-kill/README.md), and P2, P3 in [`pcap/`](pcap/README.md) on the wire                |
 
 The packet captures in [`pcap/`](pcap/README.md) back up several of these at the TCP level: the handshake and clean close, a killed client's FIN or RST, one long message split over many segments, and several small messages merged into one.
 
@@ -45,16 +45,16 @@ Besides these manual and scripted runs, the unit and integration tests in [`test
 
 ## How a scenario folder is laid out
 
-Every folder follows the same pattern, so the report and the reader can find things in the same place:
+New scenario folders use this layout, so the report and the reader can find things in the same place. The folders made before it was written all have a results summary, the test environment and the per-case record, but not all of them have the last two sections yet.
 
-| Section in `README.md` | Contents                                                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| Results summary        | One line per case, with `PASS`, `FAIL` (linking the bug issue) or `–` (not run yet)                      |
-| Test environment       | Date, tester, commit, Node.js version, OS and machines, server address                                   |
-| Per case               | **Initial conditions**, **steps**, **expected result**, **observed result**, and the files that show it  |
-| Limitations            | What the run does not show (for example: loopback only, no real network delay)                           |
-| Evidence files         | Every file in the folder and what it is                                                                  |
+| Section in `README.md` | Contents                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| Results summary        | One line per case, with `PASS`, `FAIL` (linking the bug issue) or `–` (not run yet)                     |
+| Test environment       | Date, tester, commit, Node.js version, OS and machines, server address                                  |
+| Per case               | **Initial conditions**, **steps**, **expected result**, **observed result**, and the files that show it |
+| Limitations            | What the run does not show (for example: loopback only, no real network delay)                          |
+| Evidence files         | Every file in the folder and what it is                                                                 |
 
-Raw data stays next to the README that uses it: server logs (`*.log`), client transcripts (`*.txt`), measurements (`*.csv`), captures (`*.pcap`, `*.pcapng`) and screenshots (`*.png`). Files from a dated run start with the date, for example `2026-11-26-server.log`. A script that produced the results (`run.sh`, a runner in [`tools/`](../tools/)) is linked from the README, so the run can be repeated.
+Raw data stays next to the README that uses it: server logs (`*.log`), client transcripts (`*.txt`), measurements (`*.csv`), captures (`*.pcap`, `*.pcapng`) and screenshots (`*.png`). In new folders, files from a dated run start with the date, for example `2026-11-26-server.log`; some earlier folders use plain names such as `server.log` and `run.txt`. A script that produced the results (`run.sh`, a runner in [`tools/`](../tools/)) is linked from the README, so the run can be repeated.
 
-To add a scenario, copy the layout of a finished folder such as [`duplicate-username/`](duplicate-username/README.md), and add a row to both tables above.
+To add a scenario, copy the layout of a folder that has every section, such as [`concurrent/`](concurrent/README.md) or [`long/`](long/README.md), and add a row to both tables above.
