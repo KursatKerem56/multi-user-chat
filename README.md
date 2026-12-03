@@ -2,7 +2,7 @@
 
 Computer Networks course project 4: a multi-user chat over TCP with rooms, private messages and a custom application-level protocol, written in Node.js.
 
-> **Status: work in progress.** Sections marked _TBD_ are filled in as the features they describe are merged (tracking issue #30). The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
+> **Status:** complete for the finished program. The one _TBD_ left, the results of the multi-machine runs, is filled in by #28. The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Contents
 
@@ -155,11 +155,11 @@ The client does not reconnect automatically. Start it again once the server is b
 Output looks like this:
 
 ```
-[14:05:09] [#general] alice: hello            room message (time from the server's clock)
-[14:05:12] [PM from bob] are you coming?      private message to you
-[14:05:15] [PM to bob] yes                    private message you sent
-*** carol joined #general                     notices start with ***
-error: nobody is not online (NO_SUCH_USER)    errors go to stderr
+[14:05:09] [#general] alice: hello                       room message (time from the server's clock)
+[14:05:12] [PM from bob] are you coming?                 private message to you
+[14:05:15] [PM to bob] yes                               private message you sent
+*** carol joined #general                                notices start with ***
+error: no user called "nobody" is online (NO_SUCH_USER)  errors go to stderr
 ```
 
 ## Sample session
@@ -208,14 +208,37 @@ npm run check         # all three, exactly what CI runs on every PR
 
 Test files live in `tests/` and are named `*.test.js`. To run a single file: `node --test tests/smoke.test.js`.
 
-Manual test scenarios, with their initial conditions, steps, expected and observed results, are documented in `evidence/` (one folder per scenario).
+### Test scenarios and evidence
+
+The test scenarios the assignment requires are written up in `evidence/`, one folder per scenario. Each folder's `README.md` gives the initial conditions, steps, expected and observed results of every case, and the logs, transcripts or captures that back them up.
+
+| Folder                         | Scenario                                                                                           | Issue | How it is run                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------- |
+| `evidence/normal/`             | Normal operation, five users                                                                       | #21   | `node tools/normal-run/index.js --out evidence/normal`      |
+| `evidence/concurrent/`         | Several users sending at the same time                                                             | #22   | `bash evidence/concurrent/run.sh` (Linux)                   |
+| `evidence/long/`               | Long messages and message boundaries                                                               | #23   | `bash evidence/long/run.sh` (Linux)                         |
+| `evidence/duplicate-username/` | Connecting with a username already in use                                                          | #24   | `node tools/duplicate-name/index.js --all`                  |
+| `evidence/client-kill/`        | A client killed without quitting                                                                   | #25   | `node tools/client-kill/index.js --all`                     |
+| `evidence/errors/`             | Error conditions: unreachable server, server stopped or killed, corrupted frames, invalid commands | #26   | `node tools/error-run/index.js --out evidence/errors`       |
+| `evidence/heartbeat/`          | A client whose network adapter is turned off                                                       | #17   | by hand, see the folder's README                            |
+| `evidence/pcap/`               | Wireshark captures of the protocol                                                                 | #29   | `unshare -rn bash tools/pcap/capture.sh <scenario>` (Linux) |
+
+The two `run.sh` scripts and `tools/error-run` start their own servers. The other runners need one already running (`node server/index.js --port 5050 --log-file <folder>/server.log`). The folder's README gives the exact commands.
 
 ## Helper tools
 
-| Tool                 | Issue | Usage                                                                                                                       |
-| -------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
-| Load generator       | #19   | `node tools/load/index.js [options]`, see [Load generator](#load-generator)                                                 |
-| Malformed-frame tool | #20   | `node tools/raw-frame/index.js --list` shows the cases; run them with `--case <ids>` or `--all` (`--help` for every option) |
+The Node.js tools take `--help`. Unless noted, they need a running server and accept `--host` and `--port` (default `127.0.0.1:5050`).
+
+| Tool                     | Issue | Usage                                                                                                                       |
+| ------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| Load generator           | #19   | `node tools/load/index.js [options]`, see [Load generator](#load-generator)                                                 |
+| Malformed-frame tool     | #20   | `node tools/raw-frame/index.js --list` shows the cases; run them with `--case <ids>` or `--all` (`--help` for every option) |
+| Normal-operation runner  | #21   | `node tools/normal-run/index.js --out <dir>`: five real clients, steps N1–N13                                               |
+| Duplicate-username cases | #24   | `node tools/duplicate-name/index.js --all` (`--list` shows the cases)                                                       |
+| Client-kill cases        | #25   | `node tools/client-kill/index.js --all` (`--list` shows the cases)                                                          |
+| Error-conditions runner  | #26   | `node tools/error-run/index.js --out <dir>`: cases E1–E14. Starts, stops and kills its own servers, so needs none running   |
+| Packet captures          | #29   | `unshare -rn bash tools/pcap/capture.sh <scenario>`. Linux only, no sudo needed; see `evidence/pcap/README.md`              |
+| Report builder           | #39   | `npm run report` builds `docs/report.pdf`; needs Chrome or Edge. See [`tools/report/README.md`](tools/report/README.md)     |
 
 ### Load generator
 
