@@ -67,4 +67,4 @@ As Figure 5.2 shows, throughput with no delay rose from about 326,000 deliveries
 
 ## 5.5 What the results do not show
 
-Most measurements ran on one machine, over loopback or a virtual link. The run across machines (#28) used virtual machines on one PC, and the PC's traffic to the server VM did not leave the PC, so it shows the chat working between machines but not over a real network. The load generator runs all bots in one thread, so the no-delay figures are limited by it as well as by the server. Section 6 discusses these limits.
+Most measurements ran on one machine, over loopback or a virtual link. The run across machines (#28) used virtual machines on one PC. The PC's traffic to the server VM did not leave the PC, and the path between the VMs was not checked, so it shows the chat working between machines but not over a real network. The load generator runs all bots in one thread, so the no-delay figures are limited by it as well as by the server. Section 6 discusses these limits.
