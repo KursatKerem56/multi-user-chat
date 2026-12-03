@@ -6,13 +6,14 @@ All results come from the evidence folders listed in `evidence/README.md`, where
 
 Every required scenario passed, as Table 5.1 summarises; the per-case tables are in the evidence folders.
 
-| Scenario (issue)                      | Cases  | Result | What the run shows                                                                                                                                                         |
-| ------------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Normal operation (#21)                | N1–N13 | 13/13  | Five real clients used every command. Room messages reached exactly the room's members, with the same server timestamp; private messages reached only their target.        |
-| Existing username (#24)               | D1–D6  | 6/6    | A taken name is refused with `USERNAME_TAKEN` and the client can retry on the same connection. When eight connections asked for one name at once, exactly one got it.      |
-| Sudden termination of a client (#25)  | K1–K5  | 5/5    | The room was told and the name freed every time. An idle killed client closed with FIN, one with unread data with RST. Half a message (30,024 bytes) reached no one.       |
-| Adapter disconnected, heartbeat (#17) | H1–H2  | 2/2    | With no FIN or RST, the server pinged twice and dropped the client 45.2 s after its last data, inside the documented 45–48 s.                                              |
-| Error conditions (#26)                | E1–E14 | 14/14  | Unreachable servers gave one clear message and exit code 1 (a lost connection attempt timed out after about 5 s). On Ctrl+C every client got a notice and exited in 33 ms. |
+| Scenario (issue)                      | Cases  | Result | What the run shows                                                                                                                                                                                          |
+| ------------------------------------- | ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal operation (#21)                | N1–N13 | 13/13  | Five real clients used every command. Room messages reached exactly the room's members, with the same server timestamp; private messages reached only their target.                                         |
+| Existing username (#24)               | D1–D6  | 6/6    | A taken name is refused with `USERNAME_TAKEN` and the client can retry on the same connection. When eight connections asked for one name at once, exactly one got it.                                       |
+| Sudden termination of a client (#25)  | K1–K5  | 5/5    | The room was told and the name freed every time. An idle killed client closed with FIN, one with unread data with RST. Half a message (30,024 bytes) reached no one.                                        |
+| Adapter disconnected, heartbeat (#17) | H1–H2  | 2/2    | With no FIN or RST, the server pinged twice and dropped the client 45.2 s after its last data, inside the documented 45–48 s.                                                                               |
+| Error conditions (#26)                | E1–E14 | 14/14  | Unreachable servers gave one clear message and exit code 1 (a lost connection attempt timed out after about 5 s). On Ctrl+C every client got a notice and exited in 33 ms.                                  |
+| Across machines (#28)                 | M1–M3  | 3/3    | N1–N13 passed from a Kali VM and from the Windows PC, and every E8 case from the Kali VM. 20 load runs lost no message; median mean latency was 2.4 ms on localhost and 4.5–9.6 ms from the other machines. |
 
 _Table 5.1: Functional and error test results._
 
@@ -66,4 +67,4 @@ As Figure 5.2 shows, throughput with no delay rose from about 326,000 deliveries
 
 ## 5.5 What the results do not show
 
-All measurements ran on one machine at a time, over loopback or a virtual link; runs across physical machines (#28) are still open. The load generator runs all bots in one thread, so the no-delay figures are limited by it as well as by the server. Section 6 discusses these limits.
+Most measurements ran on one machine, over loopback or a virtual link. The run across machines (#28) used virtual machines on one PC, and the PC's traffic to the server VM did not leave the PC, so it shows the chat working between machines but not over a real network. The load generator runs all bots in one thread, so the no-delay figures are limited by it as well as by the server. Section 6 discusses these limits.
