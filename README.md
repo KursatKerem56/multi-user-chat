@@ -220,10 +220,11 @@ The test scenarios the assignment requires are written up in `evidence/`, one fo
 | `evidence/duplicate-username/` | Connecting with a username already in use                                                          | #24   | `node tools/duplicate-name/index.js --all`                  |
 | `evidence/client-kill/`        | A client killed without quitting                                                                   | #25   | `node tools/client-kill/index.js --all`                     |
 | `evidence/errors/`             | Error conditions: unreachable server, server stopped or killed, corrupted frames, invalid commands | #26   | `node tools/error-run/index.js --out evidence/errors`       |
+| `evidence/scale/`              | Load and scale variation: 5 to 100 clients, five loads                                             | #27   | `bash evidence/scale/run.sh` (Linux, about 15 minutes)      |
 | `evidence/heartbeat/`          | A client whose network adapter is turned off                                                       | #17   | by hand, see the folder's README                            |
 | `evidence/pcap/`               | Wireshark captures of the protocol                                                                 | #29   | `unshare -rn bash tools/pcap/capture.sh <scenario>` (Linux) |
 
-The two `run.sh` scripts and `tools/error-run` start their own servers. The other runners need one already running (`node server/index.js --port 5050 --log-file <folder>/server.log`). The folder's README gives the exact commands.
+The three `run.sh` scripts and `tools/error-run` start their own servers. The other runners need one already running (`node server/index.js --port 5050 --log-file <folder>/server.log`). The folder's README gives the exact commands.
 
 ## Helper tools
 
