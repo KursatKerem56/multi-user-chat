@@ -1,0 +1,95 @@
+server 127.0.0.1:5050, clients alice, bob, carol, dave, eve
+run at 2026-12-02T18:26:13.480Z, Node.js v22.14.0, win32
+
+--- N1: Server starts ---
+  ok   server accepts TCP connections on 127.0.0.1:5050
+  => PASS
+
+--- N2: Five clients register ---
+  ok   alice: "Registered as alice."
+  ok   bob: "Registered as bob."
+  ok   carol: "Registered as carol."
+  ok   dave: "Registered as dave."
+  ok   eve: "Registered as eve."
+  => PASS
+
+--- N3: List online users ---
+  ok   alice /users -> *** Online (5): alice, bob, carol, dave, eve
+  => PASS
+
+--- N4: Join a room ---
+  ok   alice: *** You joined #general. Members (1): alice
+  ok   bob: *** You joined #general. Members (2): alice, bob
+  ok   carol: *** You joined #general. Members (3): alice, bob, carol
+  ok   alice sees "bob joined #general"
+  ok   alice sees "carol joined #general"
+  ok   bob sees "carol joined #general"
+  ok   carol, the last to join, is shown all three members
+  ok   dave received nothing (not in the room)
+  ok   eve received nothing (not in the room)
+  => PASS
+
+--- N5: List rooms ---
+  ok   dave /rooms -> *** Rooms (1): #general (3)
+  => PASS
+
+--- N6: List the members of a room ---
+  ok   dave /who general -> *** Members of #general (3): alice, bob, carol
+  => PASS
+
+--- N7: Room message reaches all members ---
+  ok   alice: [21:26:14] [#general] alice: hello general
+  ok   bob: [21:26:14] [#general] alice: hello general
+  ok   carol: [21:26:14] [#general] alice: hello general
+  ok   all three show the same server timestamp
+  ok   dave received nothing (not in #general)
+  ok   eve received nothing (not in #general)
+  => PASS
+
+--- N8: Messages stay inside their room ---
+  ok   dave joins #random
+  ok   eve joins #random
+  ok   dave: [21:26:14] [#random] dave: hi random
+  ok   eve: [21:26:14] [#random] dave: hi random
+  ok   alice received nothing (not in #random)
+  ok   bob received nothing (not in #random)
+  ok   carol received nothing (not in #random)
+  => PASS
+
+--- N9: One user in two rooms ---
+  ok   carol joins #random (still in #general)
+  ok   carol: [21:26:15] [#general] bob: still here
+  ok   carol: [21:26:15] [#random] eve: welcome carol
+  ok   carol /who random -> *** Members of #random (3): dave, eve, carol
+  => PASS
+
+--- N10: Private message ---
+  ok   eve: [21:26:15] [PM from bob] are you coming?
+  ok   bob: [21:26:15] [PM to eve] are you coming?
+  ok   alice received nothing (not the recipient)
+  ok   carol received nothing (not the recipient)
+  ok   dave received nothing (not the recipient)
+  => PASS
+
+--- N11: Leave a room ---
+  ok   carol: *** You left #general.
+  ok   alice sees "carol left #general"
+  ok   bob sees "carol left #general"
+  ok   bob: [21:26:15] [#general] alice: carol left?
+  ok   carol received nothing (no longer in #general)
+  ok   alice /who general -> *** Members of #general (2): alice, bob
+  => PASS
+
+--- N12: Quit ---
+  ok   eve's client exited with code 0
+  ok   carol: *** eve left #random (disconnected)
+  ok   dave: *** eve left #random (disconnected)
+  ok   alice /users -> *** Online (4): alice, bob, carol, dave
+  ok   dave /who random -> *** Members of #random (2): dave, carol
+  => PASS
+
+--- N13: Help lists every command ---
+  ok   all 9 commands listed
+  => PASS
+
+all 13 steps passed
