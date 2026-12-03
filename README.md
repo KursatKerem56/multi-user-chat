@@ -2,7 +2,7 @@
 
 Computer Networks course project 4: a multi-user chat over TCP with rooms, private messages and a custom application-level protocol, written in Node.js.
 
-> **Status:** complete for the finished program. The one _TBD_ left, the results of the multi-machine runs, is filled in by #28. The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
+> **Status:** complete for the finished program. The wire protocol is specified in [`docs/PROTOCOL.md`](docs/PROTOCOL.md), and the server's concurrency model and state in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Contents
 
@@ -221,6 +221,7 @@ The test scenarios the assignment requires are written up in `evidence/`, one fo
 | `evidence/client-kill/`        | A client killed without quitting                                                                   | #25   | `node tools/client-kill/index.js --all`                     |
 | `evidence/errors/`             | Error conditions: unreachable server, server stopped or killed, corrupted frames, invalid commands | #26   | `node tools/error-run/index.js --out evidence/errors`       |
 | `evidence/scale/`              | Load and scale variation: 5 to 100 clients, five loads                                             | #27   | `bash evidence/scale/run.sh` (Linux, about 15 minutes)      |
+| `evidence/multi-machine/`      | The chat across machines: server in an Ubuntu VM, clients on Windows, WSL2 and a Kali VM           | #28   | on several machines, see the folder's README                |
 | `evidence/heartbeat/`          | A client whose network adapter is turned off                                                       | #17   | by hand, see the folder's README                            |
 | `evidence/pcap/`               | Wireshark captures of the protocol                                                                 | #29   | `unshare -rn bash tools/pcap/capture.sh <scenario>` (Linux) |
 
