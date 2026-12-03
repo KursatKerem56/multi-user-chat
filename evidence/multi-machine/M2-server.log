@@ -1,0 +1,15 @@
+2026-12-03T16:51:46.291Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-12-03T16:52:05.175Z INFO  #1 (192.168.136.101:60728) connected (1 clients)
+2026-12-03T16:52:05.180Z INFO  #1 alice (192.168.136.101:60728) registered
+2026-12-03T16:52:11.631Z INFO  #2 (192.168.136.101:54138) connected (2 clients)
+2026-12-03T16:52:11.636Z INFO  #2 bob (192.168.136.101:54138) registered
+2026-12-03T16:52:40.529Z INFO  #3 (192.168.136.204:33144) connected (3 clients)
+2026-12-03T16:52:40.534Z INFO  #4 (192.168.136.204:33154) connected (4 clients)
+2026-12-03T16:52:40.539Z WARN  #4 (192.168.136.204:33154) framing error: frame length is 0
+2026-12-03T16:52:40.564Z INFO  #4 (192.168.136.204:33154) disconnected: protocol-error (by the server) after 0.0 s (3 clients)
+2026-12-03T16:52:40.647Z INFO  #3 (192.168.136.204:33144) disconnected: eof (abrupt) after 0.1 s (2 clients)
+2026-12-03T16:53:32.721Z INFO  #1 alice (192.168.136.101:60728) disconnected: quit (clean) after 87.5 s (1 clients)
+2026-12-03T16:53:40.732Z INFO  #2 bob (192.168.136.101:54138) disconnected: quit (clean) after 89.1 s (0 clients)
+2026-12-03T16:53:51.565Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-12-03T16:53:51.566Z INFO  server stopped
+2026-12-03T16:53:51.567Z INFO  final stats: {"clients":0,"peak":4,"accepted":4,"rejected":0,"framesIn":15,"framesOut":20,"bytesIn":438,"bytesOut":831,"relayed":0,"disconnects":{"protocol-error":1,"eof":1,"quit":2}}

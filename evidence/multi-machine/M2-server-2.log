@@ -1,0 +1,37 @@
+2026-12-03T16:56:47.035Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-12-03T16:56:55.639Z INFO  #1 (192.168.136.101:63206) connected (1 clients)
+2026-12-03T16:56:55.644Z INFO  #1 alice (192.168.136.101:63206) registered
+2026-12-03T16:57:00.345Z INFO  #1 alice (192.168.136.101:63206) joined general
+2026-12-03T16:57:10.497Z INFO  #2 (192.168.136.101:54136) connected (2 clients)
+2026-12-03T16:57:10.502Z INFO  #2 bob (192.168.136.101:54136) registered
+2026-12-03T16:57:20.216Z INFO  #2 bob (192.168.136.101:54136) joined general
+2026-12-03T16:57:32.549Z INFO  #3 (192.168.136.204:33418) connected (3 clients)
+2026-12-03T16:57:32.555Z INFO  #4 (192.168.136.204:33432) connected (4 clients)
+2026-12-03T16:57:32.562Z WARN  #4 (192.168.136.204:33432) framing error: frame length is 0
+2026-12-03T16:57:32.570Z INFO  #4 (192.168.136.204:33432) disconnected: protocol-error (by the server) after 0.0 s (3 clients)
+2026-12-03T16:57:32.578Z INFO  #3 (192.168.136.204:33418) disconnected: eof (abrupt) after 0.0 s (2 clients)
+2026-12-03T16:57:55.581Z INFO  #5 (192.168.136.204:47426) connected (3 clients)
+2026-12-03T16:57:55.585Z INFO  #6 (192.168.136.204:47440) connected (4 clients)
+2026-12-03T16:57:55.587Z WARN  #6 (192.168.136.204:47440) framing error: frame length 1048576 exceeds the limit of 65536
+2026-12-03T16:57:55.589Z INFO  #6 (192.168.136.204:47440) disconnected: protocol-error (by the server) after 0.0 s (3 clients)
+2026-12-03T16:57:55.699Z INFO  #5 (192.168.136.204:47426) disconnected: eof (abrupt) after 0.1 s (2 clients)
+2026-12-03T16:58:32.073Z INFO  #7 (192.168.136.204:45060) connected (3 clients)
+2026-12-03T16:58:32.077Z INFO  #8 (192.168.136.204:45066) connected (4 clients)
+2026-12-03T16:58:32.318Z INFO  #8 (192.168.136.204:45066) discarded 14 bytes of an incomplete frame
+2026-12-03T16:58:32.322Z INFO  #8 (192.168.136.204:45066) disconnected: eof (abrupt) after 0.2 s (3 clients)
+2026-12-03T16:58:32.379Z INFO  #7 (192.168.136.204:45060) disconnected: eof (abrupt) after 0.3 s (2 clients)
+2026-12-03T16:59:00.332Z INFO  #9 (192.168.136.204:57348) connected (3 clients)
+2026-12-03T16:59:00.335Z INFO  #10 (192.168.136.204:57358) connected (4 clients)
+2026-12-03T16:59:00.338Z INFO  #10 (192.168.136.204:57358) (malformed): error MALFORMED "payload is not valid JSON"
+2026-12-03T16:59:00.340Z INFO  #10 (192.168.136.204:57358) (malformed): error MALFORMED "payload is not valid UTF-8"
+2026-12-03T16:59:00.341Z INFO  #10 (192.168.136.204:57358) (malformed): error MALFORMED "payload must be a JSON object"
+2026-12-03T16:59:00.351Z INFO  #10 (192.168.136.204:57358) "dance": error UNKNOWN_TYPE "unknown request type \"dance\""
+2026-12-03T16:59:00.379Z INFO  #10 rawframe (192.168.136.204:57358) registered
+2026-12-03T16:59:00.383Z INFO  #10 rawframe (192.168.136.204:57358) join: error BAD_REQUEST "\"join\" needs a string field \"room\""
+2026-12-03T16:59:00.601Z INFO  #10 rawframe (192.168.136.204:57358) disconnected: eof (abrupt) after 0.3 s (3 clients)
+2026-12-03T16:59:00.610Z INFO  #9 (192.168.136.204:57348) disconnected: eof (abrupt) after 0.3 s (2 clients)
+2026-12-03T17:01:00.330Z INFO  #1 alice (192.168.136.101:63206) disconnected: quit (clean) after 244.7 s (1 clients)
+2026-12-03T17:01:03.277Z INFO  #2 bob (192.168.136.101:54136) disconnected: quit (clean) after 232.8 s (0 clients)
+2026-12-03T17:03:13.515Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-12-03T17:03:13.515Z INFO  server stopped
+2026-12-03T17:03:13.516Z INFO  final stats: {"clients":0,"peak":4,"accepted":10,"rejected":0,"framesIn":47,"framesOut":69,"bytesIn":1519,"bytesOut":3578,"relayed":4,"disconnects":{"protocol-error":2,"eof":6,"quit":2}}

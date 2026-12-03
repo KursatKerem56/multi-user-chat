@@ -1,0 +1,64 @@
+2026-12-03T16:42:12.209Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-12-03T16:42:28.560Z INFO  #1 (192.168.136.204:44862) connected (1 clients)
+2026-12-03T16:42:28.581Z INFO  #1 (192.168.136.204:44862) disconnected: eof (abrupt) after 0.0 s (0 clients)
+2026-12-03T16:42:28.677Z INFO  #2 (192.168.136.204:44874) connected (1 clients)
+2026-12-03T16:42:28.682Z INFO  #3 (192.168.136.204:44888) connected (2 clients)
+2026-12-03T16:42:28.685Z INFO  #2 bob (192.168.136.204:44874) registered
+2026-12-03T16:42:28.687Z INFO  #3 carol (192.168.136.204:44888) registered
+2026-12-03T16:42:28.688Z INFO  #4 (192.168.136.204:44898) connected (3 clients)
+2026-12-03T16:42:28.689Z INFO  #5 (192.168.136.204:44906) connected (4 clients)
+2026-12-03T16:42:28.692Z INFO  #4 eve (192.168.136.204:44898) registered
+2026-12-03T16:42:28.693Z INFO  #5 alice (192.168.136.204:44906) registered
+2026-12-03T16:42:28.699Z INFO  #6 (192.168.136.204:44908) connected (5 clients)
+2026-12-03T16:42:28.703Z INFO  #6 dave (192.168.136.204:44908) registered
+2026-12-03T16:42:29.386Z INFO  #5 alice (192.168.136.204:44906) joined general
+2026-12-03T16:42:29.407Z INFO  #2 bob (192.168.136.204:44874) joined general
+2026-12-03T16:42:29.434Z INFO  #3 carol (192.168.136.204:44888) joined general
+2026-12-03T16:42:30.323Z INFO  #6 dave (192.168.136.204:44908) joined random
+2026-12-03T16:42:30.344Z INFO  #4 eve (192.168.136.204:44898) joined random
+2026-12-03T16:42:30.803Z INFO  #3 carol (192.168.136.204:44888) joined random
+2026-12-03T16:42:31.360Z INFO  #3 carol (192.168.136.204:44888) left general
+2026-12-03T16:42:31.836Z INFO  #4 eve (192.168.136.204:44898) disconnected: quit (clean) after 3.1 s (4 clients)
+2026-12-03T16:42:31.916Z INFO  #5 alice (192.168.136.204:44906) disconnected: quit (clean) after 3.2 s (3 clients)
+2026-12-03T16:42:31.919Z INFO  #6 dave (192.168.136.204:44908) disconnected: quit (clean) after 3.2 s (2 clients)
+2026-12-03T16:42:31.920Z INFO  #2 bob (192.168.136.204:44874) disconnected: quit (clean) after 3.2 s (1 clients)
+2026-12-03T16:42:31.922Z INFO  #3 carol (192.168.136.204:44888) disconnected: quit (clean) after 3.2 s (0 clients)
+2026-12-03T16:43:47.724Z INFO  #7 (192.168.136.101:60496) connected (1 clients)
+2026-12-03T16:43:47.770Z INFO  #7 (192.168.136.101:60496) disconnected: eof (abrupt) after 0.0 s (0 clients)
+2026-12-03T16:43:47.935Z INFO  #8 (192.168.136.101:60497) connected (1 clients)
+2026-12-03T16:43:47.936Z INFO  #9 (192.168.136.101:60498) connected (2 clients)
+2026-12-03T16:43:47.938Z INFO  #8 alice (192.168.136.101:60497) registered
+2026-12-03T16:43:47.939Z INFO  #9 bob (192.168.136.101:60498) registered
+2026-12-03T16:43:47.941Z INFO  #10 (192.168.136.101:60499) connected (3 clients)
+2026-12-03T16:43:47.945Z INFO  #10 carol (192.168.136.101:60499) registered
+2026-12-03T16:43:47.945Z INFO  #11 (192.168.136.101:60500) connected (4 clients)
+2026-12-03T16:43:47.948Z INFO  #11 dave (192.168.136.101:60500) registered
+2026-12-03T16:43:47.950Z INFO  #12 (192.168.136.101:60501) connected (5 clients)
+2026-12-03T16:43:47.953Z INFO  #12 eve (192.168.136.101:60501) registered
+2026-12-03T16:43:47.997Z INFO  #8 alice (192.168.136.101:60497) joined general
+2026-12-03T16:43:48.018Z INFO  #9 bob (192.168.136.101:60498) joined general
+2026-12-03T16:43:48.050Z INFO  #10 carol (192.168.136.101:60499) joined general
+2026-12-03T16:43:48.926Z INFO  #11 dave (192.168.136.101:60500) joined random
+2026-12-03T16:43:48.950Z INFO  #12 eve (192.168.136.101:60501) joined random
+2026-12-03T16:43:49.390Z INFO  #10 carol (192.168.136.101:60499) joined random
+2026-12-03T16:43:49.894Z INFO  #10 carol (192.168.136.101:60499) left general
+2026-12-03T16:43:50.361Z INFO  #12 eve (192.168.136.101:60501) disconnected: quit (clean) after 2.4 s (4 clients)
+2026-12-03T16:43:50.439Z INFO  #11 dave (192.168.136.101:60500) disconnected: quit (clean) after 2.5 s (3 clients)
+2026-12-03T16:43:50.441Z INFO  #10 carol (192.168.136.101:60499) disconnected: quit (clean) after 2.5 s (2 clients)
+2026-12-03T16:43:50.441Z INFO  #9 bob (192.168.136.101:60498) disconnected: quit (clean) after 2.5 s (1 clients)
+2026-12-03T16:43:50.442Z INFO  #8 alice (192.168.136.101:60497) disconnected: quit (clean) after 2.5 s (0 clients)
+2026-12-03T16:44:55.200Z INFO  #13 (192.168.136.101:60525) connected (1 clients)
+2026-12-03T16:44:55.205Z INFO  #13 alice (192.168.136.101:60525) registered
+2026-12-03T16:45:10.589Z INFO  #14 (192.168.136.101:54172) connected (2 clients)
+2026-12-03T16:45:10.596Z INFO  #14 bob (192.168.136.101:54172) registered
+2026-12-03T16:45:23.796Z INFO  #15 (192.168.136.204:54368) connected (3 clients)
+2026-12-03T16:45:23.800Z INFO  #15 carol (192.168.136.204:54368) registered
+2026-12-03T16:45:37.506Z INFO  #13 alice (192.168.136.101:60525) joined general
+2026-12-03T16:45:42.638Z INFO  #14 bob (192.168.136.101:54172) joined general
+2026-12-03T16:45:49.925Z INFO  #15 carol (192.168.136.204:54368) joined general
+2026-12-03T16:47:03.504Z INFO  #15 carol (192.168.136.204:54368) disconnected: quit (clean) after 99.7 s (2 clients)
+2026-12-03T16:49:39.662Z INFO  #13 alice (192.168.136.101:60525) disconnected: quit (clean) after 284.5 s (1 clients)
+2026-12-03T16:49:42.942Z INFO  #14 bob (192.168.136.101:54172) disconnected: quit (clean) after 272.4 s (0 clients)
+2026-12-03T16:51:34.087Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-12-03T16:51:34.096Z INFO  server stopped
+2026-12-03T16:51:34.097Z INFO  final stats: {"clients":0,"peak":5,"accepted":15,"rejected":0,"framesIn":110,"framesOut":189,"bytesIn":4264,"bytesOut":10777,"relayed":16,"disconnects":{"eof":2,"quit":13}}

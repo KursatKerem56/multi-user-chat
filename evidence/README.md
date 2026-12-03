@@ -13,7 +13,7 @@ Deliverable 4 of the assignment: _"Measurement tables, relevant screenshots, log
 | Sudden termination of a client                             | [`client-kill/`](client-kill/README.md)               | #25   | K1–K5                    | PASS (5/5)           | 2026-11-26, Windows PC with WSL2        |
 | Error conditions                                           | [`errors/`](errors/README.md)                         | #26   | E1–E14                   | – (planned, not run) | –                                       |
 | Load and scale variation | [`scale/`](scale/README.md) | #27 | 25 configurations × 3 runs | 73/75 clean; 2 runs with slow-consumer disconnects | 2026-11-26, one Linux machine, loopback |
-| Several physical machines                                  | `multi-machine/` _(to be added)_                      | #28   | –                        | –                    | –                                       |
+| Several physical machines                                  | [`multi-machine/`](multi-machine/README.md)           | #28   | M1–M3                    | PASS (3/3)           | 2026-12-03, Windows PC with WSL2, 2 VMs |
 | Packet captures                                            | [`pcap/`](pcap/README.md)                             | #29   | P1–P6                    | PASS (6/6)           | 2026-11-27, Windows PC with WSL2        |
 | A client whose network adapter is disconnected (heartbeat) | [`heartbeat/`](heartbeat/README.md)                   | #17   | H1–H2                    | PASS (2/2)           | 2026-11-25, Windows PC with WSL2        |
 

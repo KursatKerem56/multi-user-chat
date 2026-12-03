@@ -1,0 +1,34 @@
+
+Pinging 192.168.136.210 with 32 bytes of data:
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+Reply from 192.168.136.210: bytes=32 time<1ms TTL=64
+
+Ping statistics for 192.168.136.210:
+    Packets: Sent = 10, Received = 10, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+Pinging 192.168.136.186 with 32 bytes of data:
+Reply from 192.168.136.186: bytes=32 time=4ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=6ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=5ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=3ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=3ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=2ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=2ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=3ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=2ms TTL=64
+Reply from 192.168.136.186: bytes=32 time=2ms TTL=64
+
+Ping statistics for 192.168.136.186:
+    Packets: Sent = 10, Received = 10, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 2ms, Maximum = 6ms, Average = 3ms
