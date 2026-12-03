@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" font-family="system-ui, sans-serif">
 <rect width="760" height="460" fill="#ffffff"/>
 <text x="20" y="28" fill="#191919" font-size="17" font-weight="600">Throughput vs. clients, no send delay (100 B)</text>
-<text x="20" y="48" fill="#666666" font-size="13" >Mean of the runs; vertical bars show min to max</text>
+<text x="20" y="48" fill="#666666" font-size="13" >Mean of the clean runs; vertical bars show min to max</text>
 <line x1="90" x2="730" y1="390" y2="390" stroke="#e5e5e5"/>
 <text x="82" y="394" fill="#666666" font-size="13" text-anchor="end">0</text>
 <line x1="90" x2="730" y1="330" y2="330" stroke="#e5e5e5"/>
-<text x="82" y="334" fill="#666666" font-size="13" text-anchor="end">100,000</text>
+<text x="82" y="334" fill="#666666" font-size="13" text-anchor="end">100K</text>
 <line x1="90" x2="730" y1="270" y2="270" stroke="#e5e5e5"/>
-<text x="82" y="274" fill="#666666" font-size="13" text-anchor="end">200,000</text>
+<text x="82" y="274" fill="#666666" font-size="13" text-anchor="end">200K</text>
 <line x1="90" x2="730" y1="210" y2="210" stroke="#e5e5e5"/>
-<text x="82" y="214" fill="#666666" font-size="13" text-anchor="end">300,000</text>
+<text x="82" y="214" fill="#666666" font-size="13" text-anchor="end">300K</text>
 <line x1="90" x2="730" y1="150" y2="150" stroke="#e5e5e5"/>
-<text x="82" y="154" fill="#666666" font-size="13" text-anchor="end">400,000</text>
+<text x="82" y="154" fill="#666666" font-size="13" text-anchor="end">400K</text>
 <line x1="90" x2="730" y1="90" y2="90" stroke="#e5e5e5"/>
-<text x="82" y="94" fill="#666666" font-size="13" text-anchor="end">500,000</text>
+<text x="82" y="94" fill="#666666" font-size="13" text-anchor="end">500K</text>
 <text x="120.76923076923077" y="410" fill="#666666" font-size="13" text-anchor="middle">5</text>
 <text x="151.53846153846155" y="410" fill="#666666" font-size="13" text-anchor="middle">10</text>
 <text x="243.84615384615384" y="410" fill="#666666" font-size="13" text-anchor="middle">25</text>
@@ -22,11 +22,11 @@
 <line x1="90" x2="730" y1="390" y2="390" stroke="#999999"/>
 <text x="410" y="438" fill="#666666" font-size="13" text-anchor="middle">Clients in one room</text>
 <text x="0" y="0" fill="#666666" font-size="13" text-anchor="middle" transform="translate(20 240) rotate(-90)">Deliveries per second</text>
-<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,194.67629920000002 151.53846153846155,147.48489239999995 243.84615384615384,136.31772 397.6923076923077,131.9884278 705.3846153846154,128.4288742"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,194.67629920000002 151.53846153846155,160.4578086 243.84615384615384,136.31772 397.6923076923077,131.9884278 705.3846153846154,128.4288742"/>
 <path d="M120.76923076923077 199.45718639999998V188.53592880000002M116.76923076923077 199.45718639999998h8M116.76923076923077 188.53592880000002h8" stroke="#257de0" stroke-width="1" fill="none"/>
 <circle cx="120.76923076923077" cy="194.67629920000002" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>No delay, 5 clients: 325539.50</title></circle>
-<path d="M151.53846153846155 160.4578086V138.189894M147.53846153846155 160.4578086h8M147.53846153846155 138.189894h8" stroke="#257de0" stroke-width="1" fill="none"/>
-<circle cx="151.53846153846155" cy="147.48489239999995" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>No delay, 10 clients: 404191.85</title></circle>
+<path d="M151.53846153846155 160.4578086V160.4578086M147.53846153846155 160.4578086h8M147.53846153846155 160.4578086h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="151.53846153846155" cy="160.4578086" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>No delay, 10 clients: 382570.32</title></circle>
 <path d="M243.84615384615384 138.1179144V134.8738224M239.84615384615384 138.1179144h8M239.84615384615384 134.8738224h8" stroke="#257de0" stroke-width="1" fill="none"/>
 <circle cx="243.84615384615384" cy="136.31772" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>No delay, 25 clients: 422803.80</title></circle>
 <path d="M397.6923076923077 136.59178799999998V128.07460980000002M393.6923076923077 136.59178799999998h8M393.6923076923077 128.07460980000002h8" stroke="#257de0" stroke-width="1" fill="none"/>
