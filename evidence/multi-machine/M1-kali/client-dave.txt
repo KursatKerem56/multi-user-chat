@@ -1,0 +1,44 @@
+$ node client/index.js --host 192.168.136.210 --port 5050 --username dave
+Connected to multi-user-chat at 192.168.136.210:5050 (protocol version 1).
+Registered as dave. Type /help for commands, /join <room> to start.
+
+--- N3: List online users ---
+
+--- N4: Join a room ---
+
+--- N5: List rooms ---
+> /rooms
+*** Rooms (1): #general (3)
+
+--- N6: List the members of a room ---
+> /who general
+*** Members of #general (3): alice, bob, carol
+
+--- N7: Room message reaches all members ---
+
+--- N8: Messages stay inside their room ---
+> /join random
+*** You joined #random. Members (1): dave
+*** eve joined #random
+> hi random
+[19:42:30] [#random] dave: hi random
+
+--- N9: One user in two rooms ---
+*** carol joined #random
+[19:42:30] [#random] eve: welcome carol
+
+--- N10: Private message ---
+
+--- N11: Leave a room ---
+
+--- N12: Quit ---
+*** eve left #random (disconnected)
+> /who random
+*** Members of #random (2): dave, carol
+
+--- N13: Help lists every command ---
+
+--- end of run ---
+> /quit
+
+[exit code 0]

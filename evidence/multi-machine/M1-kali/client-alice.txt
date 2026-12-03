@@ -1,0 +1,59 @@
+$ node client/index.js --host 192.168.136.210 --port 5050 --username alice
+Connected to multi-user-chat at 192.168.136.210:5050 (protocol version 1).
+Registered as alice. Type /help for commands, /join <room> to start.
+
+--- N3: List online users ---
+> /users
+*** Online (5): bob, carol, eve, alice, dave
+
+--- N4: Join a room ---
+> /join general
+*** You joined #general. Members (1): alice
+*** bob joined #general
+*** carol joined #general
+
+--- N5: List rooms ---
+
+--- N6: List the members of a room ---
+
+--- N7: Room message reaches all members ---
+> hello general
+[19:42:29] [#general] alice: hello general
+
+--- N8: Messages stay inside their room ---
+
+--- N9: One user in two rooms ---
+[19:42:30] [#general] bob: still here
+
+--- N10: Private message ---
+
+--- N11: Leave a room ---
+*** carol left #general
+> carol left?
+[19:42:31] [#general] alice: carol left?
+> /who general
+*** Members of #general (2): alice, bob
+
+--- N12: Quit ---
+> /users
+*** Online (4): bob, carol, alice, dave
+
+--- N13: Help lists every command ---
+> /help
+Commands:
+  <text>               send text to your current room
+  /join <room>         join a room (created if new) and make it your current room
+  /leave [room]        leave a room (default: your current room)
+  /msg <user> <text>   send a private message
+  /rooms               list all rooms and how many members they have
+  /users               list everyone online
+  /who [room]          list the members of a room (default: your current room)
+  /help                show this list
+  /quit                leave the chat
+Room names may be written with or without #. Start a message with // to send
+text that begins with /.
+
+--- end of run ---
+> /quit
+
+[exit code 0]

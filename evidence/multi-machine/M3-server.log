@@ -1,0 +1,412 @@
+2026-12-03T17:03:19.340Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-12-03T17:03:32.499Z INFO  #1 (127.0.0.1:34858) connected (1 clients)
+2026-12-03T17:03:32.503Z INFO  #1 lgb138-0 (127.0.0.1:34858) registered
+2026-12-03T17:03:32.504Z INFO  #1 lgb138-0 (127.0.0.1:34858) joined lgb138-r0
+2026-12-03T17:03:32.504Z INFO  #2 (127.0.0.1:34872) connected (2 clients)
+2026-12-03T17:03:32.506Z INFO  #2 lgb138-1 (127.0.0.1:34872) registered
+2026-12-03T17:03:32.506Z INFO  #2 lgb138-1 (127.0.0.1:34872) joined lgb138-r0
+2026-12-03T17:03:32.508Z INFO  #3 (127.0.0.1:34878) connected (3 clients)
+2026-12-03T17:03:32.509Z INFO  #3 lgb138-2 (127.0.0.1:34878) registered
+2026-12-03T17:03:32.510Z INFO  #3 lgb138-2 (127.0.0.1:34878) joined lgb138-r0
+2026-12-03T17:03:32.511Z INFO  #4 (127.0.0.1:34880) connected (4 clients)
+2026-12-03T17:03:32.512Z INFO  #4 lgb138-3 (127.0.0.1:34880) registered
+2026-12-03T17:03:32.513Z INFO  #4 lgb138-3 (127.0.0.1:34880) joined lgb138-r0
+2026-12-03T17:03:32.514Z INFO  #5 (127.0.0.1:34892) connected (5 clients)
+2026-12-03T17:03:32.515Z INFO  #5 lgb138-4 (127.0.0.1:34892) registered
+2026-12-03T17:03:32.516Z INFO  #5 lgb138-4 (127.0.0.1:34892) joined lgb138-r0
+2026-12-03T17:03:42.771Z INFO  #1 lgb138-0 (127.0.0.1:34858) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:03:42.775Z INFO  #5 lgb138-4 (127.0.0.1:34892) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:03:42.775Z INFO  #4 lgb138-3 (127.0.0.1:34880) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:03:42.775Z INFO  #3 lgb138-2 (127.0.0.1:34878) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:03:42.775Z INFO  #2 lgb138-1 (127.0.0.1:34872) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:03:42.846Z INFO  #6 (127.0.0.1:60364) connected (1 clients)
+2026-12-03T17:03:42.848Z INFO  #6 lge81c-0 (127.0.0.1:60364) registered
+2026-12-03T17:03:42.849Z INFO  #6 lge81c-0 (127.0.0.1:60364) joined lge81c-r0
+2026-12-03T17:03:42.850Z INFO  #7 (127.0.0.1:60368) connected (2 clients)
+2026-12-03T17:03:42.851Z INFO  #7 lge81c-1 (127.0.0.1:60368) registered
+2026-12-03T17:03:42.852Z INFO  #7 lge81c-1 (127.0.0.1:60368) joined lge81c-r0
+2026-12-03T17:03:42.853Z INFO  #8 (127.0.0.1:60380) connected (3 clients)
+2026-12-03T17:03:42.854Z INFO  #8 lge81c-2 (127.0.0.1:60380) registered
+2026-12-03T17:03:42.854Z INFO  #8 lge81c-2 (127.0.0.1:60380) joined lge81c-r0
+2026-12-03T17:03:42.855Z INFO  #9 (127.0.0.1:60392) connected (4 clients)
+2026-12-03T17:03:42.856Z INFO  #9 lge81c-3 (127.0.0.1:60392) registered
+2026-12-03T17:03:42.857Z INFO  #9 lge81c-3 (127.0.0.1:60392) joined lge81c-r0
+2026-12-03T17:03:42.858Z INFO  #10 (127.0.0.1:60402) connected (5 clients)
+2026-12-03T17:03:42.859Z INFO  #10 lge81c-4 (127.0.0.1:60402) registered
+2026-12-03T17:03:42.862Z INFO  #10 lge81c-4 (127.0.0.1:60402) joined lge81c-r0
+2026-12-03T17:03:53.078Z INFO  #10 lge81c-4 (127.0.0.1:60402) disconnected: eof (abrupt) after 10.2 s (4 clients)
+2026-12-03T17:03:53.078Z INFO  #9 lge81c-3 (127.0.0.1:60392) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:03:53.078Z INFO  #8 lge81c-2 (127.0.0.1:60380) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:03:53.078Z INFO  #7 lge81c-1 (127.0.0.1:60368) disconnected: eof (abrupt) after 10.2 s (1 clients)
+2026-12-03T17:03:53.078Z INFO  #6 lge81c-0 (127.0.0.1:60364) disconnected: eof (abrupt) after 10.2 s (0 clients)
+2026-12-03T17:03:53.149Z INFO  #11 (127.0.0.1:53868) connected (1 clients)
+2026-12-03T17:03:53.151Z INFO  #11 lg3eca-0 (127.0.0.1:53868) registered
+2026-12-03T17:03:53.152Z INFO  #11 lg3eca-0 (127.0.0.1:53868) joined lg3eca-r0
+2026-12-03T17:03:53.153Z INFO  #12 (127.0.0.1:53874) connected (2 clients)
+2026-12-03T17:03:53.157Z INFO  #12 lg3eca-1 (127.0.0.1:53874) registered
+2026-12-03T17:03:53.158Z INFO  #12 lg3eca-1 (127.0.0.1:53874) joined lg3eca-r0
+2026-12-03T17:03:53.159Z INFO  #13 (127.0.0.1:53884) connected (3 clients)
+2026-12-03T17:03:53.160Z INFO  #13 lg3eca-2 (127.0.0.1:53884) registered
+2026-12-03T17:03:53.161Z INFO  #13 lg3eca-2 (127.0.0.1:53884) joined lg3eca-r0
+2026-12-03T17:03:53.162Z INFO  #14 (127.0.0.1:53892) connected (4 clients)
+2026-12-03T17:03:53.163Z INFO  #14 lg3eca-3 (127.0.0.1:53892) registered
+2026-12-03T17:03:53.164Z INFO  #14 lg3eca-3 (127.0.0.1:53892) joined lg3eca-r0
+2026-12-03T17:03:53.164Z INFO  #15 (127.0.0.1:53894) connected (5 clients)
+2026-12-03T17:03:53.165Z INFO  #15 lg3eca-4 (127.0.0.1:53894) registered
+2026-12-03T17:03:53.166Z INFO  #15 lg3eca-4 (127.0.0.1:53894) joined lg3eca-r0
+2026-12-03T17:04:03.407Z INFO  #11 lg3eca-0 (127.0.0.1:53868) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:04:03.409Z INFO  #15 lg3eca-4 (127.0.0.1:53894) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:04:03.409Z INFO  #14 lg3eca-3 (127.0.0.1:53892) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:04:03.409Z INFO  #13 lg3eca-2 (127.0.0.1:53884) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:04:03.409Z INFO  #12 lg3eca-1 (127.0.0.1:53874) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:04:03.491Z INFO  #16 (127.0.0.1:54922) connected (1 clients)
+2026-12-03T17:04:03.493Z INFO  #16 lgb1a1-0 (127.0.0.1:54922) registered
+2026-12-03T17:04:03.494Z INFO  #16 lgb1a1-0 (127.0.0.1:54922) joined lgb1a1-r0
+2026-12-03T17:04:03.497Z INFO  #17 (127.0.0.1:54928) connected (2 clients)
+2026-12-03T17:04:03.498Z INFO  #17 lgb1a1-1 (127.0.0.1:54928) registered
+2026-12-03T17:04:03.499Z INFO  #17 lgb1a1-1 (127.0.0.1:54928) joined lgb1a1-r0
+2026-12-03T17:04:03.500Z INFO  #18 (127.0.0.1:54936) connected (3 clients)
+2026-12-03T17:04:03.501Z INFO  #18 lgb1a1-2 (127.0.0.1:54936) registered
+2026-12-03T17:04:03.502Z INFO  #18 lgb1a1-2 (127.0.0.1:54936) joined lgb1a1-r0
+2026-12-03T17:04:03.503Z INFO  #19 (127.0.0.1:54952) connected (4 clients)
+2026-12-03T17:04:03.504Z INFO  #19 lgb1a1-3 (127.0.0.1:54952) registered
+2026-12-03T17:04:03.505Z INFO  #19 lgb1a1-3 (127.0.0.1:54952) joined lgb1a1-r0
+2026-12-03T17:04:03.505Z INFO  #20 (127.0.0.1:54956) connected (5 clients)
+2026-12-03T17:04:03.506Z INFO  #20 lgb1a1-4 (127.0.0.1:54956) registered
+2026-12-03T17:04:03.510Z INFO  #20 lgb1a1-4 (127.0.0.1:54956) joined lgb1a1-r0
+2026-12-03T17:04:13.730Z INFO  #18 lgb1a1-2 (127.0.0.1:54936) disconnected: eof (abrupt) after 10.2 s (4 clients)
+2026-12-03T17:04:13.732Z INFO  #17 lgb1a1-1 (127.0.0.1:54928) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:04:13.733Z WARN  #19 lgb1a1-3 (127.0.0.1:54952) socket error: EPIPE
+2026-12-03T17:04:13.733Z WARN  #20 lgb1a1-4 (127.0.0.1:54956) socket error: EPIPE
+2026-12-03T17:04:13.733Z INFO  #16 lgb1a1-0 (127.0.0.1:54922) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:04:13.734Z INFO  #20 lgb1a1-4 (127.0.0.1:54956) disconnected: reset (abrupt) after 10.2 s (1 clients)
+2026-12-03T17:04:13.735Z INFO  #19 lgb1a1-3 (127.0.0.1:54952) disconnected: reset (abrupt) after 10.2 s (0 clients)
+2026-12-03T17:04:13.809Z INFO  #21 (127.0.0.1:58138) connected (1 clients)
+2026-12-03T17:04:13.811Z INFO  #21 lg7bc6-0 (127.0.0.1:58138) registered
+2026-12-03T17:04:13.812Z INFO  #21 lg7bc6-0 (127.0.0.1:58138) joined lg7bc6-r0
+2026-12-03T17:04:13.813Z INFO  #22 (127.0.0.1:58148) connected (2 clients)
+2026-12-03T17:04:13.814Z INFO  #22 lg7bc6-1 (127.0.0.1:58148) registered
+2026-12-03T17:04:13.817Z INFO  #22 lg7bc6-1 (127.0.0.1:58148) joined lg7bc6-r0
+2026-12-03T17:04:13.818Z INFO  #23 (127.0.0.1:58154) connected (3 clients)
+2026-12-03T17:04:13.820Z INFO  #23 lg7bc6-2 (127.0.0.1:58154) registered
+2026-12-03T17:04:13.821Z INFO  #23 lg7bc6-2 (127.0.0.1:58154) joined lg7bc6-r0
+2026-12-03T17:04:13.822Z INFO  #24 (127.0.0.1:58156) connected (4 clients)
+2026-12-03T17:04:13.825Z INFO  #24 lg7bc6-3 (127.0.0.1:58156) registered
+2026-12-03T17:04:13.827Z INFO  #24 lg7bc6-3 (127.0.0.1:58156) joined lg7bc6-r0
+2026-12-03T17:04:13.828Z INFO  #25 (127.0.0.1:58172) connected (5 clients)
+2026-12-03T17:04:13.831Z INFO  #25 lg7bc6-4 (127.0.0.1:58172) registered
+2026-12-03T17:04:13.831Z INFO  #25 lg7bc6-4 (127.0.0.1:58172) joined lg7bc6-r0
+2026-12-03T17:04:24.069Z INFO  #22 lg7bc6-1 (127.0.0.1:58148) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:04:24.072Z INFO  #21 lg7bc6-0 (127.0.0.1:58138) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:04:24.072Z WARN  #23 lg7bc6-2 (127.0.0.1:58154) socket error: EPIPE
+2026-12-03T17:04:24.072Z WARN  #24 lg7bc6-3 (127.0.0.1:58156) socket error: EPIPE
+2026-12-03T17:04:24.072Z WARN  #25 lg7bc6-4 (127.0.0.1:58172) socket error: EPIPE
+2026-12-03T17:04:24.073Z INFO  #25 lg7bc6-4 (127.0.0.1:58172) disconnected: reset (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:04:24.073Z INFO  #24 lg7bc6-3 (127.0.0.1:58156) disconnected: reset (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:04:24.073Z INFO  #23 lg7bc6-2 (127.0.0.1:58154) disconnected: reset (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:04:50.292Z INFO  #26 (192.168.136.101:54180) connected (1 clients)
+2026-12-03T17:04:50.295Z INFO  #26 lg2eb4-0 (192.168.136.101:54180) registered
+2026-12-03T17:04:50.296Z INFO  #26 lg2eb4-0 (192.168.136.101:54180) joined lg2eb4-r0
+2026-12-03T17:04:50.299Z INFO  #27 (192.168.136.101:54188) connected (2 clients)
+2026-12-03T17:04:50.302Z INFO  #27 lg2eb4-1 (192.168.136.101:54188) registered
+2026-12-03T17:04:50.309Z INFO  #27 lg2eb4-1 (192.168.136.101:54188) joined lg2eb4-r0
+2026-12-03T17:04:50.312Z INFO  #28 (192.168.136.101:54190) connected (3 clients)
+2026-12-03T17:04:50.313Z INFO  #28 lg2eb4-2 (192.168.136.101:54190) registered
+2026-12-03T17:04:50.314Z INFO  #28 lg2eb4-2 (192.168.136.101:54190) joined lg2eb4-r0
+2026-12-03T17:04:50.317Z INFO  #29 (192.168.136.101:54098) connected (4 clients)
+2026-12-03T17:04:50.318Z INFO  #29 lg2eb4-3 (192.168.136.101:54098) registered
+2026-12-03T17:04:50.324Z INFO  #29 lg2eb4-3 (192.168.136.101:54098) joined lg2eb4-r0
+2026-12-03T17:04:50.324Z INFO  #30 (192.168.136.101:54114) connected (5 clients)
+2026-12-03T17:04:50.327Z INFO  #30 lg2eb4-4 (192.168.136.101:54114) registered
+2026-12-03T17:04:50.328Z INFO  #30 lg2eb4-4 (192.168.136.101:54114) joined lg2eb4-r0
+2026-12-03T17:05:00.567Z INFO  #29 lg2eb4-3 (192.168.136.101:54098) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:05:00.568Z INFO  #30 lg2eb4-4 (192.168.136.101:54114) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:05:00.568Z INFO  #27 lg2eb4-1 (192.168.136.101:54188) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:05:00.568Z INFO  #28 lg2eb4-2 (192.168.136.101:54190) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:05:00.568Z INFO  #26 lg2eb4-0 (192.168.136.101:54180) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:05:00.709Z INFO  #31 (192.168.136.101:54132) connected (1 clients)
+2026-12-03T17:05:00.712Z INFO  #31 lgdc64-0 (192.168.136.101:54132) registered
+2026-12-03T17:05:00.713Z INFO  #31 lgdc64-0 (192.168.136.101:54132) joined lgdc64-r0
+2026-12-03T17:05:00.715Z INFO  #32 (192.168.136.101:54148) connected (2 clients)
+2026-12-03T17:05:00.716Z INFO  #32 lgdc64-1 (192.168.136.101:54148) registered
+2026-12-03T17:05:00.718Z INFO  #32 lgdc64-1 (192.168.136.101:54148) joined lgdc64-r0
+2026-12-03T17:05:00.720Z INFO  #33 (192.168.136.101:54158) connected (3 clients)
+2026-12-03T17:05:00.724Z INFO  #33 lgdc64-2 (192.168.136.101:54158) registered
+2026-12-03T17:05:00.742Z INFO  #33 lgdc64-2 (192.168.136.101:54158) joined lgdc64-r0
+2026-12-03T17:05:00.744Z INFO  #34 (192.168.136.101:54168) connected (4 clients)
+2026-12-03T17:05:00.747Z INFO  #34 lgdc64-3 (192.168.136.101:54168) registered
+2026-12-03T17:05:00.748Z INFO  #34 lgdc64-3 (192.168.136.101:54168) joined lgdc64-r0
+2026-12-03T17:05:00.750Z INFO  #35 (192.168.136.101:54172) connected (5 clients)
+2026-12-03T17:05:00.752Z INFO  #35 lgdc64-4 (192.168.136.101:54172) registered
+2026-12-03T17:05:00.753Z INFO  #35 lgdc64-4 (192.168.136.101:54172) joined lgdc64-r0
+2026-12-03T17:05:10.994Z INFO  #32 lgdc64-1 (192.168.136.101:54148) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:05:10.996Z INFO  #31 lgdc64-0 (192.168.136.101:54132) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:05:10.997Z WARN  #33 lgdc64-2 (192.168.136.101:54158) socket error: EPIPE
+2026-12-03T17:05:10.997Z WARN  #34 lgdc64-3 (192.168.136.101:54168) socket error: EPIPE
+2026-12-03T17:05:10.997Z WARN  #35 lgdc64-4 (192.168.136.101:54172) socket error: EPIPE
+2026-12-03T17:05:10.997Z INFO  #35 lgdc64-4 (192.168.136.101:54172) disconnected: reset (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:05:10.997Z INFO  #34 lgdc64-3 (192.168.136.101:54168) disconnected: reset (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:05:10.997Z INFO  #33 lgdc64-2 (192.168.136.101:54158) disconnected: reset (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:05:11.145Z INFO  #36 (192.168.136.101:54150) connected (1 clients)
+2026-12-03T17:05:11.148Z INFO  #36 lgae00-0 (192.168.136.101:54150) registered
+2026-12-03T17:05:11.150Z INFO  #36 lgae00-0 (192.168.136.101:54150) joined lgae00-r0
+2026-12-03T17:05:11.152Z INFO  #37 (192.168.136.101:54154) connected (2 clients)
+2026-12-03T17:05:11.154Z INFO  #37 lgae00-1 (192.168.136.101:54154) registered
+2026-12-03T17:05:11.156Z INFO  #37 lgae00-1 (192.168.136.101:54154) joined lgae00-r0
+2026-12-03T17:05:11.158Z INFO  #38 (192.168.136.101:54166) connected (3 clients)
+2026-12-03T17:05:11.161Z INFO  #38 lgae00-2 (192.168.136.101:54166) registered
+2026-12-03T17:05:11.163Z INFO  #38 lgae00-2 (192.168.136.101:54166) joined lgae00-r0
+2026-12-03T17:05:11.165Z INFO  #39 (192.168.136.101:54182) connected (4 clients)
+2026-12-03T17:05:11.167Z INFO  #39 lgae00-3 (192.168.136.101:54182) registered
+2026-12-03T17:05:11.168Z INFO  #39 lgae00-3 (192.168.136.101:54182) joined lgae00-r0
+2026-12-03T17:05:11.172Z INFO  #40 (192.168.136.101:54094) connected (5 clients)
+2026-12-03T17:05:11.173Z INFO  #40 lgae00-4 (192.168.136.101:54094) registered
+2026-12-03T17:05:11.174Z INFO  #40 lgae00-4 (192.168.136.101:54094) joined lgae00-r0
+2026-12-03T17:05:21.404Z INFO  #40 lgae00-4 (192.168.136.101:54094) disconnected: eof (abrupt) after 10.2 s (4 clients)
+2026-12-03T17:05:21.404Z INFO  #38 lgae00-2 (192.168.136.101:54166) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:05:21.405Z INFO  #37 lgae00-1 (192.168.136.101:54154) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:05:21.405Z INFO  #36 lgae00-0 (192.168.136.101:54150) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:05:21.405Z INFO  #39 lgae00-3 (192.168.136.101:54182) disconnected: eof (abrupt) after 10.2 s (0 clients)
+2026-12-03T17:05:21.546Z INFO  #41 (192.168.136.101:54130) connected (1 clients)
+2026-12-03T17:05:21.548Z INFO  #41 lg57b9-0 (192.168.136.101:54130) registered
+2026-12-03T17:05:21.550Z INFO  #41 lg57b9-0 (192.168.136.101:54130) joined lg57b9-r0
+2026-12-03T17:05:21.553Z INFO  #42 (192.168.136.101:54136) connected (2 clients)
+2026-12-03T17:05:21.555Z INFO  #42 lg57b9-1 (192.168.136.101:54136) registered
+2026-12-03T17:05:21.560Z INFO  #42 lg57b9-1 (192.168.136.101:54136) joined lg57b9-r0
+2026-12-03T17:05:21.562Z INFO  #43 (192.168.136.101:54146) connected (3 clients)
+2026-12-03T17:05:21.564Z INFO  #43 lg57b9-2 (192.168.136.101:54146) registered
+2026-12-03T17:05:21.565Z INFO  #43 lg57b9-2 (192.168.136.101:54146) joined lg57b9-r0
+2026-12-03T17:05:21.567Z INFO  #44 (192.168.136.101:54152) connected (4 clients)
+2026-12-03T17:05:21.568Z INFO  #44 lg57b9-3 (192.168.136.101:54152) registered
+2026-12-03T17:05:21.570Z INFO  #44 lg57b9-3 (192.168.136.101:54152) joined lg57b9-r0
+2026-12-03T17:05:21.573Z INFO  #45 (192.168.136.101:54160) connected (5 clients)
+2026-12-03T17:05:21.577Z INFO  #45 lg57b9-4 (192.168.136.101:54160) registered
+2026-12-03T17:05:21.579Z INFO  #45 lg57b9-4 (192.168.136.101:54160) joined lg57b9-r0
+2026-12-03T17:05:31.827Z INFO  #45 lg57b9-4 (192.168.136.101:54160) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:05:31.827Z INFO  #44 lg57b9-3 (192.168.136.101:54152) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:05:31.827Z INFO  #42 lg57b9-1 (192.168.136.101:54136) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:05:31.827Z INFO  #43 lg57b9-2 (192.168.136.101:54146) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:05:31.827Z INFO  #41 lg57b9-0 (192.168.136.101:54130) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:05:31.976Z INFO  #46 (192.168.136.101:54184) connected (1 clients)
+2026-12-03T17:05:31.979Z INFO  #46 lg8723-0 (192.168.136.101:54184) registered
+2026-12-03T17:05:31.981Z INFO  #46 lg8723-0 (192.168.136.101:54184) joined lg8723-r0
+2026-12-03T17:05:31.983Z INFO  #47 (192.168.136.101:54178) connected (2 clients)
+2026-12-03T17:05:31.985Z INFO  #47 lg8723-1 (192.168.136.101:54178) registered
+2026-12-03T17:05:31.987Z INFO  #47 lg8723-1 (192.168.136.101:54178) joined lg8723-r0
+2026-12-03T17:05:31.991Z INFO  #48 (192.168.136.101:54186) connected (3 clients)
+2026-12-03T17:05:31.998Z INFO  #48 lg8723-2 (192.168.136.101:54186) registered
+2026-12-03T17:05:32.003Z INFO  #48 lg8723-2 (192.168.136.101:54186) joined lg8723-r0
+2026-12-03T17:05:32.005Z INFO  #49 (192.168.136.101:54102) connected (4 clients)
+2026-12-03T17:05:32.007Z INFO  #49 lg8723-3 (192.168.136.101:54102) registered
+2026-12-03T17:05:32.008Z INFO  #49 lg8723-3 (192.168.136.101:54102) joined lg8723-r0
+2026-12-03T17:05:32.009Z INFO  #50 (192.168.136.101:54116) connected (5 clients)
+2026-12-03T17:05:32.010Z INFO  #50 lg8723-4 (192.168.136.101:54116) registered
+2026-12-03T17:05:32.012Z INFO  #50 lg8723-4 (192.168.136.101:54116) joined lg8723-r0
+2026-12-03T17:05:42.258Z INFO  #49 lg8723-3 (192.168.136.101:54102) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:05:42.259Z INFO  #48 lg8723-2 (192.168.136.101:54186) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:05:42.259Z INFO  #50 lg8723-4 (192.168.136.101:54116) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:05:42.260Z INFO  #46 lg8723-0 (192.168.136.101:54184) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:05:42.260Z INFO  #47 lg8723-1 (192.168.136.101:54178) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:05:42.547Z INFO  #51 (192.168.136.101:63450) connected (1 clients)
+2026-12-03T17:05:42.550Z INFO  #51 lgc910-0 (192.168.136.101:63450) registered
+2026-12-03T17:05:42.550Z INFO  #51 lgc910-0 (192.168.136.101:63450) joined lgc910-r0
+2026-12-03T17:05:42.552Z INFO  #52 (192.168.136.101:63451) connected (2 clients)
+2026-12-03T17:05:42.556Z INFO  #52 lgc910-1 (192.168.136.101:63451) registered
+2026-12-03T17:05:42.558Z INFO  #52 lgc910-1 (192.168.136.101:63451) joined lgc910-r0
+2026-12-03T17:05:42.558Z INFO  #53 (192.168.136.101:63452) connected (3 clients)
+2026-12-03T17:05:42.559Z INFO  #53 lgc910-2 (192.168.136.101:63452) registered
+2026-12-03T17:05:42.565Z INFO  #53 lgc910-2 (192.168.136.101:63452) joined lgc910-r0
+2026-12-03T17:05:42.565Z INFO  #54 (192.168.136.101:63453) connected (4 clients)
+2026-12-03T17:05:42.566Z INFO  #54 lgc910-3 (192.168.136.101:63453) registered
+2026-12-03T17:05:42.567Z INFO  #54 lgc910-3 (192.168.136.101:63453) joined lgc910-r0
+2026-12-03T17:05:42.568Z INFO  #55 (192.168.136.101:63454) connected (5 clients)
+2026-12-03T17:05:42.569Z INFO  #55 lgc910-4 (192.168.136.101:63454) registered
+2026-12-03T17:05:42.570Z INFO  #55 lgc910-4 (192.168.136.101:63454) joined lgc910-r0
+2026-12-03T17:05:52.794Z INFO  #55 lgc910-4 (192.168.136.101:63454) disconnected: eof (abrupt) after 10.2 s (4 clients)
+2026-12-03T17:05:52.795Z INFO  #54 lgc910-3 (192.168.136.101:63453) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:05:52.795Z INFO  #53 lgc910-2 (192.168.136.101:63452) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:05:52.798Z INFO  #52 lgc910-1 (192.168.136.101:63451) disconnected: eof (abrupt) after 10.2 s (1 clients)
+2026-12-03T17:05:52.798Z INFO  #51 lgc910-0 (192.168.136.101:63450) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:05:53.082Z INFO  #56 (192.168.136.101:56836) connected (1 clients)
+2026-12-03T17:05:53.089Z INFO  #56 lg2463-0 (192.168.136.101:56836) registered
+2026-12-03T17:05:53.090Z INFO  #56 lg2463-0 (192.168.136.101:56836) joined lg2463-r0
+2026-12-03T17:05:53.093Z INFO  #57 (192.168.136.101:56837) connected (2 clients)
+2026-12-03T17:05:53.095Z INFO  #57 lg2463-1 (192.168.136.101:56837) registered
+2026-12-03T17:05:53.096Z INFO  #57 lg2463-1 (192.168.136.101:56837) joined lg2463-r0
+2026-12-03T17:05:53.099Z INFO  #58 (192.168.136.101:56838) connected (3 clients)
+2026-12-03T17:05:53.100Z INFO  #58 lg2463-2 (192.168.136.101:56838) registered
+2026-12-03T17:05:53.101Z INFO  #58 lg2463-2 (192.168.136.101:56838) joined lg2463-r0
+2026-12-03T17:05:53.102Z INFO  #59 (192.168.136.101:56839) connected (4 clients)
+2026-12-03T17:05:53.103Z INFO  #59 lg2463-3 (192.168.136.101:56839) registered
+2026-12-03T17:05:53.105Z INFO  #59 lg2463-3 (192.168.136.101:56839) joined lg2463-r0
+2026-12-03T17:05:53.112Z INFO  #60 (192.168.136.101:56840) connected (5 clients)
+2026-12-03T17:05:53.127Z INFO  #60 lg2463-4 (192.168.136.101:56840) registered
+2026-12-03T17:05:53.129Z INFO  #60 lg2463-4 (192.168.136.101:56840) joined lg2463-r0
+2026-12-03T17:06:03.364Z INFO  #60 lg2463-4 (192.168.136.101:56840) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:06:03.367Z INFO  #59 lg2463-3 (192.168.136.101:56839) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:06:03.370Z INFO  #58 lg2463-2 (192.168.136.101:56838) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:06:03.370Z INFO  #57 lg2463-1 (192.168.136.101:56837) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:06:03.370Z INFO  #56 lg2463-0 (192.168.136.101:56836) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:06:03.584Z INFO  #61 (192.168.136.101:56847) connected (1 clients)
+2026-12-03T17:06:03.586Z INFO  #61 lg0ec3-0 (192.168.136.101:56847) registered
+2026-12-03T17:06:03.587Z INFO  #61 lg0ec3-0 (192.168.136.101:56847) joined lg0ec3-r0
+2026-12-03T17:06:03.589Z INFO  #62 (192.168.136.101:56848) connected (2 clients)
+2026-12-03T17:06:03.591Z INFO  #62 lg0ec3-1 (192.168.136.101:56848) registered
+2026-12-03T17:06:03.592Z INFO  #62 lg0ec3-1 (192.168.136.101:56848) joined lg0ec3-r0
+2026-12-03T17:06:03.593Z INFO  #63 (192.168.136.101:56849) connected (3 clients)
+2026-12-03T17:06:03.595Z INFO  #63 lg0ec3-2 (192.168.136.101:56849) registered
+2026-12-03T17:06:03.596Z INFO  #63 lg0ec3-2 (192.168.136.101:56849) joined lg0ec3-r0
+2026-12-03T17:06:03.601Z INFO  #64 (192.168.136.101:56850) connected (4 clients)
+2026-12-03T17:06:03.602Z INFO  #64 lg0ec3-3 (192.168.136.101:56850) registered
+2026-12-03T17:06:03.603Z INFO  #64 lg0ec3-3 (192.168.136.101:56850) joined lg0ec3-r0
+2026-12-03T17:06:03.605Z INFO  #65 (192.168.136.101:56851) connected (5 clients)
+2026-12-03T17:06:03.607Z INFO  #65 lg0ec3-4 (192.168.136.101:56851) registered
+2026-12-03T17:06:03.607Z INFO  #65 lg0ec3-4 (192.168.136.101:56851) joined lg0ec3-r0
+2026-12-03T17:06:13.834Z INFO  #61 lg0ec3-0 (192.168.136.101:56847) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:06:13.845Z INFO  #63 lg0ec3-2 (192.168.136.101:56849) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:06:13.845Z INFO  #65 lg0ec3-4 (192.168.136.101:56851) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:06:13.845Z INFO  #64 lg0ec3-3 (192.168.136.101:56850) disconnected: eof (abrupt) after 10.2 s (1 clients)
+2026-12-03T17:06:13.845Z INFO  #62 lg0ec3-1 (192.168.136.101:56848) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:06:14.056Z INFO  #66 (192.168.136.101:56859) connected (1 clients)
+2026-12-03T17:06:14.058Z INFO  #66 lge203-0 (192.168.136.101:56859) registered
+2026-12-03T17:06:14.059Z INFO  #66 lge203-0 (192.168.136.101:56859) joined lge203-r0
+2026-12-03T17:06:14.061Z INFO  #67 (192.168.136.101:56860) connected (2 clients)
+2026-12-03T17:06:14.062Z INFO  #67 lge203-1 (192.168.136.101:56860) registered
+2026-12-03T17:06:14.062Z INFO  #67 lge203-1 (192.168.136.101:56860) joined lge203-r0
+2026-12-03T17:06:14.064Z INFO  #68 (192.168.136.101:56861) connected (3 clients)
+2026-12-03T17:06:14.067Z INFO  #68 lge203-2 (192.168.136.101:56861) registered
+2026-12-03T17:06:14.068Z INFO  #68 lge203-2 (192.168.136.101:56861) joined lge203-r0
+2026-12-03T17:06:14.070Z INFO  #69 (192.168.136.101:56862) connected (4 clients)
+2026-12-03T17:06:14.079Z INFO  #69 lge203-3 (192.168.136.101:56862) registered
+2026-12-03T17:06:14.084Z INFO  #69 lge203-3 (192.168.136.101:56862) joined lge203-r0
+2026-12-03T17:06:14.084Z INFO  #70 (192.168.136.101:56863) connected (5 clients)
+2026-12-03T17:06:14.085Z INFO  #70 lge203-4 (192.168.136.101:56863) registered
+2026-12-03T17:06:14.087Z INFO  #70 lge203-4 (192.168.136.101:56863) joined lge203-r0
+2026-12-03T17:06:24.313Z INFO  #66 lge203-0 (192.168.136.101:56859) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:06:24.316Z INFO  #70 lge203-4 (192.168.136.101:56863) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:06:24.316Z INFO  #69 lge203-3 (192.168.136.101:56862) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:06:24.316Z INFO  #68 lge203-2 (192.168.136.101:56861) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:06:24.316Z INFO  #67 lge203-1 (192.168.136.101:56860) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:06:24.555Z INFO  #71 (192.168.136.101:56866) connected (1 clients)
+2026-12-03T17:06:24.564Z INFO  #71 lgc980-0 (192.168.136.101:56866) registered
+2026-12-03T17:06:24.564Z INFO  #71 lgc980-0 (192.168.136.101:56866) joined lgc980-r0
+2026-12-03T17:06:24.566Z INFO  #72 (192.168.136.101:56867) connected (2 clients)
+2026-12-03T17:06:24.575Z INFO  #72 lgc980-1 (192.168.136.101:56867) registered
+2026-12-03T17:06:24.579Z INFO  #72 lgc980-1 (192.168.136.101:56867) joined lgc980-r0
+2026-12-03T17:06:24.586Z INFO  #73 (192.168.136.101:56868) connected (3 clients)
+2026-12-03T17:06:24.587Z INFO  #73 lgc980-2 (192.168.136.101:56868) registered
+2026-12-03T17:06:24.588Z INFO  #73 lgc980-2 (192.168.136.101:56868) joined lgc980-r0
+2026-12-03T17:06:24.589Z INFO  #74 (192.168.136.101:56869) connected (4 clients)
+2026-12-03T17:06:24.591Z INFO  #74 lgc980-3 (192.168.136.101:56869) registered
+2026-12-03T17:06:24.591Z INFO  #74 lgc980-3 (192.168.136.101:56869) joined lgc980-r0
+2026-12-03T17:06:24.594Z INFO  #75 (192.168.136.101:56870) connected (5 clients)
+2026-12-03T17:06:24.595Z INFO  #75 lgc980-4 (192.168.136.101:56870) registered
+2026-12-03T17:06:24.600Z INFO  #75 lgc980-4 (192.168.136.101:56870) joined lgc980-r0
+2026-12-03T17:06:34.824Z INFO  #75 lgc980-4 (192.168.136.101:56870) disconnected: eof (abrupt) after 10.2 s (4 clients)
+2026-12-03T17:06:34.824Z INFO  #74 lgc980-3 (192.168.136.101:56869) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:06:34.824Z INFO  #73 lgc980-2 (192.168.136.101:56868) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:06:34.824Z INFO  #72 lgc980-1 (192.168.136.101:56867) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:06:34.824Z INFO  #71 lgc980-0 (192.168.136.101:56866) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:07:37.650Z INFO  #76 (192.168.136.204:56186) connected (1 clients)
+2026-12-03T17:07:37.653Z INFO  #76 lgf060-0 (192.168.136.204:56186) registered
+2026-12-03T17:07:37.654Z INFO  #76 lgf060-0 (192.168.136.204:56186) joined lgf060-r0
+2026-12-03T17:07:37.658Z INFO  #77 (192.168.136.204:56200) connected (2 clients)
+2026-12-03T17:07:37.661Z INFO  #77 lgf060-1 (192.168.136.204:56200) registered
+2026-12-03T17:07:37.663Z INFO  #77 lgf060-1 (192.168.136.204:56200) joined lgf060-r0
+2026-12-03T17:07:37.665Z INFO  #78 (192.168.136.204:56204) connected (3 clients)
+2026-12-03T17:07:37.711Z INFO  #78 lgf060-2 (192.168.136.204:56204) registered
+2026-12-03T17:07:37.733Z INFO  #78 lgf060-2 (192.168.136.204:56204) joined lgf060-r0
+2026-12-03T17:07:37.739Z INFO  #79 (192.168.136.204:56208) connected (4 clients)
+2026-12-03T17:07:37.792Z INFO  #79 lgf060-3 (192.168.136.204:56208) registered
+2026-12-03T17:07:37.808Z INFO  #79 lgf060-3 (192.168.136.204:56208) joined lgf060-r0
+2026-12-03T17:07:37.811Z INFO  #80 (192.168.136.204:56224) connected (5 clients)
+2026-12-03T17:07:37.833Z INFO  #80 lgf060-4 (192.168.136.204:56224) registered
+2026-12-03T17:07:37.855Z INFO  #80 lgf060-4 (192.168.136.204:56224) joined lgf060-r0
+2026-12-03T17:07:48.117Z INFO  #76 lgf060-0 (192.168.136.204:56186) disconnected: eof (abrupt) after 10.5 s (4 clients)
+2026-12-03T17:07:48.118Z INFO  #80 lgf060-4 (192.168.136.204:56224) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:07:48.118Z INFO  #79 lgf060-3 (192.168.136.204:56208) disconnected: eof (abrupt) after 10.4 s (2 clients)
+2026-12-03T17:07:48.118Z INFO  #78 lgf060-2 (192.168.136.204:56204) disconnected: eof (abrupt) after 10.5 s (1 clients)
+2026-12-03T17:07:48.118Z INFO  #77 lgf060-1 (192.168.136.204:56200) disconnected: eof (abrupt) after 10.5 s (0 clients)
+2026-12-03T17:07:48.273Z INFO  #81 (192.168.136.204:39810) connected (1 clients)
+2026-12-03T17:07:48.277Z INFO  #81 lgd8aa-0 (192.168.136.204:39810) registered
+2026-12-03T17:07:48.281Z INFO  #81 lgd8aa-0 (192.168.136.204:39810) joined lgd8aa-r0
+2026-12-03T17:07:48.287Z INFO  #82 (192.168.136.204:39814) connected (2 clients)
+2026-12-03T17:07:48.290Z INFO  #82 lgd8aa-1 (192.168.136.204:39814) registered
+2026-12-03T17:07:48.293Z INFO  #82 lgd8aa-1 (192.168.136.204:39814) joined lgd8aa-r0
+2026-12-03T17:07:48.299Z INFO  #83 (192.168.136.204:39830) connected (3 clients)
+2026-12-03T17:07:48.303Z INFO  #83 lgd8aa-2 (192.168.136.204:39830) registered
+2026-12-03T17:07:48.306Z INFO  #83 lgd8aa-2 (192.168.136.204:39830) joined lgd8aa-r0
+2026-12-03T17:07:48.309Z INFO  #84 (192.168.136.204:39844) connected (4 clients)
+2026-12-03T17:07:48.312Z INFO  #84 lgd8aa-3 (192.168.136.204:39844) registered
+2026-12-03T17:07:48.314Z INFO  #84 lgd8aa-3 (192.168.136.204:39844) joined lgd8aa-r0
+2026-12-03T17:07:48.318Z INFO  #85 (192.168.136.204:39856) connected (5 clients)
+2026-12-03T17:07:48.322Z INFO  #85 lgd8aa-4 (192.168.136.204:39856) registered
+2026-12-03T17:07:48.337Z INFO  #85 lgd8aa-4 (192.168.136.204:39856) joined lgd8aa-r0
+2026-12-03T17:07:58.544Z INFO  #85 lgd8aa-4 (192.168.136.204:39856) disconnected: eof (abrupt) after 10.2 s (4 clients)
+2026-12-03T17:07:58.544Z INFO  #84 lgd8aa-3 (192.168.136.204:39844) disconnected: eof (abrupt) after 10.2 s (3 clients)
+2026-12-03T17:07:58.545Z INFO  #83 lgd8aa-2 (192.168.136.204:39830) disconnected: eof (abrupt) after 10.2 s (2 clients)
+2026-12-03T17:07:58.545Z INFO  #82 lgd8aa-1 (192.168.136.204:39814) disconnected: eof (abrupt) after 10.3 s (1 clients)
+2026-12-03T17:07:58.545Z INFO  #81 lgd8aa-0 (192.168.136.204:39810) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:07:58.685Z INFO  #86 (192.168.136.204:59222) connected (1 clients)
+2026-12-03T17:07:58.691Z INFO  #86 lg27b8-0 (192.168.136.204:59222) registered
+2026-12-03T17:07:58.696Z INFO  #86 lg27b8-0 (192.168.136.204:59222) joined lg27b8-r0
+2026-12-03T17:07:58.703Z INFO  #87 (192.168.136.204:59236) connected (2 clients)
+2026-12-03T17:07:58.709Z INFO  #87 lg27b8-1 (192.168.136.204:59236) registered
+2026-12-03T17:07:58.722Z INFO  #87 lg27b8-1 (192.168.136.204:59236) joined lg27b8-r0
+2026-12-03T17:07:58.726Z INFO  #88 (192.168.136.204:59242) connected (3 clients)
+2026-12-03T17:07:58.749Z INFO  #88 lg27b8-2 (192.168.136.204:59242) registered
+2026-12-03T17:07:58.756Z INFO  #88 lg27b8-2 (192.168.136.204:59242) joined lg27b8-r0
+2026-12-03T17:07:58.772Z INFO  #89 (192.168.136.204:59254) connected (4 clients)
+2026-12-03T17:07:58.779Z INFO  #89 lg27b8-3 (192.168.136.204:59254) registered
+2026-12-03T17:07:58.786Z INFO  #89 lg27b8-3 (192.168.136.204:59254) joined lg27b8-r0
+2026-12-03T17:07:58.802Z INFO  #90 (192.168.136.204:59264) connected (5 clients)
+2026-12-03T17:07:58.821Z INFO  #90 lg27b8-4 (192.168.136.204:59264) registered
+2026-12-03T17:07:58.882Z INFO  #90 lg27b8-4 (192.168.136.204:59264) joined lg27b8-r0
+2026-12-03T17:08:09.082Z INFO  #89 lg27b8-3 (192.168.136.204:59254) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:08:09.083Z INFO  #88 lg27b8-2 (192.168.136.204:59242) disconnected: eof (abrupt) after 10.4 s (3 clients)
+2026-12-03T17:08:09.084Z INFO  #87 lg27b8-1 (192.168.136.204:59236) disconnected: eof (abrupt) after 10.4 s (2 clients)
+2026-12-03T17:08:09.084Z INFO  #86 lg27b8-0 (192.168.136.204:59222) disconnected: eof (abrupt) after 10.4 s (1 clients)
+2026-12-03T17:08:09.086Z INFO  #90 lg27b8-4 (192.168.136.204:59264) disconnected: eof (abrupt) after 10.3 s (0 clients)
+2026-12-03T17:08:09.239Z INFO  #91 (192.168.136.204:36130) connected (1 clients)
+2026-12-03T17:08:09.267Z INFO  #91 lg1cef-0 (192.168.136.204:36130) registered
+2026-12-03T17:08:09.279Z INFO  #91 lg1cef-0 (192.168.136.204:36130) joined lg1cef-r0
+2026-12-03T17:08:09.296Z INFO  #92 (192.168.136.204:36146) connected (2 clients)
+2026-12-03T17:08:09.307Z INFO  #92 lg1cef-1 (192.168.136.204:36146) registered
+2026-12-03T17:08:09.310Z INFO  #92 lg1cef-1 (192.168.136.204:36146) joined lg1cef-r0
+2026-12-03T17:08:09.312Z INFO  #93 (192.168.136.204:36154) connected (3 clients)
+2026-12-03T17:08:09.315Z INFO  #93 lg1cef-2 (192.168.136.204:36154) registered
+2026-12-03T17:08:09.320Z INFO  #93 lg1cef-2 (192.168.136.204:36154) joined lg1cef-r0
+2026-12-03T17:08:09.413Z INFO  #94 (192.168.136.204:36166) connected (4 clients)
+2026-12-03T17:08:09.419Z INFO  #94 lg1cef-3 (192.168.136.204:36166) registered
+2026-12-03T17:08:09.423Z INFO  #94 lg1cef-3 (192.168.136.204:36166) joined lg1cef-r0
+2026-12-03T17:08:09.430Z INFO  #95 (192.168.136.204:36172) connected (5 clients)
+2026-12-03T17:08:09.451Z INFO  #95 lg1cef-4 (192.168.136.204:36172) registered
+2026-12-03T17:08:09.454Z INFO  #95 lg1cef-4 (192.168.136.204:36172) joined lg1cef-r0
+2026-12-03T17:08:19.701Z INFO  #95 lg1cef-4 (192.168.136.204:36172) disconnected: eof (abrupt) after 10.3 s (4 clients)
+2026-12-03T17:08:19.702Z INFO  #94 lg1cef-3 (192.168.136.204:36166) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:08:19.702Z INFO  #93 lg1cef-2 (192.168.136.204:36154) disconnected: eof (abrupt) after 10.4 s (2 clients)
+2026-12-03T17:08:19.705Z INFO  #92 lg1cef-1 (192.168.136.204:36146) disconnected: eof (abrupt) after 10.4 s (1 clients)
+2026-12-03T17:08:19.707Z INFO  #91 lg1cef-0 (192.168.136.204:36130) disconnected: eof (abrupt) after 10.5 s (0 clients)
+2026-12-03T17:08:19.847Z INFO  #96 (192.168.136.204:48468) connected (1 clients)
+2026-12-03T17:08:19.864Z INFO  #96 lge455-0 (192.168.136.204:48468) registered
+2026-12-03T17:08:19.870Z INFO  #96 lge455-0 (192.168.136.204:48468) joined lge455-r0
+2026-12-03T17:08:19.875Z INFO  #97 (192.168.136.204:48470) connected (2 clients)
+2026-12-03T17:08:19.879Z INFO  #97 lge455-1 (192.168.136.204:48470) registered
+2026-12-03T17:08:19.883Z INFO  #97 lge455-1 (192.168.136.204:48470) joined lge455-r0
+2026-12-03T17:08:19.886Z INFO  #98 (192.168.136.204:48476) connected (3 clients)
+2026-12-03T17:08:19.890Z INFO  #98 lge455-2 (192.168.136.204:48476) registered
+2026-12-03T17:08:19.898Z INFO  #98 lge455-2 (192.168.136.204:48476) joined lge455-r0
+2026-12-03T17:08:19.900Z INFO  #99 (192.168.136.204:48492) connected (4 clients)
+2026-12-03T17:08:19.905Z INFO  #99 lge455-3 (192.168.136.204:48492) registered
+2026-12-03T17:08:19.926Z INFO  #99 lge455-3 (192.168.136.204:48492) joined lge455-r0
+2026-12-03T17:08:19.952Z INFO  #100 (192.168.136.204:48498) connected (5 clients)
+2026-12-03T17:08:19.990Z INFO  #100 lge455-4 (192.168.136.204:48498) registered
+2026-12-03T17:08:20.001Z INFO  #100 lge455-4 (192.168.136.204:48498) joined lge455-r0
+2026-12-03T17:08:30.236Z INFO  #96 lge455-0 (192.168.136.204:48468) disconnected: eof (abrupt) after 10.4 s (4 clients)
+2026-12-03T17:08:30.237Z INFO  #100 lge455-4 (192.168.136.204:48498) disconnected: eof (abrupt) after 10.3 s (3 clients)
+2026-12-03T17:08:30.237Z INFO  #99 lge455-3 (192.168.136.204:48492) disconnected: eof (abrupt) after 10.3 s (2 clients)
+2026-12-03T17:08:30.237Z INFO  #98 lge455-2 (192.168.136.204:48476) disconnected: eof (abrupt) after 10.4 s (1 clients)
+2026-12-03T17:08:30.237Z INFO  #97 lge455-1 (192.168.136.204:48470) disconnected: eof (abrupt) after 10.4 s (0 clients)
+2026-12-03T17:08:56.254Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-12-03T17:08:56.256Z INFO  server stopped
+2026-12-03T17:08:56.256Z INFO  final stats: {"clients":0,"peak":5,"accepted":100,"rejected":0,"framesIn":10200,"framesOut":60544,"bytesIn":1559300,"bytesOut":9876232,"relayed":10000,"disconnects":{"eof":92,"reset":8}}

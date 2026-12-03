@@ -1,0 +1,8 @@
+2026-12-03T16:52:40.599Z  zero-length (E8a): length prefix 0
+  -> 00 00 00 00  (length 0)
+  <- error FRAME_TOO_LARGE id=null "frame length is 0"
+  connection: closed by the server (FIN) after 18 ms
+  bystander: pong in 73 ms
+  PASS
+
+1 cases: 1 PASS, 0 FAIL

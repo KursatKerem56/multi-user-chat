@@ -1,0 +1,43 @@
+2026-12-03T16:57:32.617Z  zero-length (E8a): length prefix 0
+  -> 00 00 00 00  (length 0)
+  <- error FRAME_TOO_LARGE id=null "frame length is 0"
+  connection: closed by the server (FIN) after 7 ms
+  bystander: pong in 8 ms
+  PASS
+
+1 cases: 1 PASS, 0 FAIL
+2026-12-03T16:57:55.648Z  huge-length (E8b): length prefix of 1 MiB, no payload
+  -> 00 10 00 00  (length 1 MiB)
+  <- error FRAME_TOO_LARGE id=null "frame length 1048576 exceeds the limit of 65536"
+  connection: closed by the server (FIN) after 3 ms
+  bystander: pong in 93 ms
+  PASS
+
+1 cases: 1 PASS, 0 FAIL
+2026-12-03T16:58:32.150Z  truncated (E8c): 10 of 100 payload bytes, then disconnect
+  -> 00 00 00 64 7b 22 74 79 70 65 22 3a 22 70  (length 100, 10 bytes of payload)
+  <- (no reply)
+  .. close
+  connection: closed by the tool after 240 ms
+  bystander: pong in 6 ms
+  PASS
+
+1 cases: 1 PASS, 0 FAIL
+2026-12-03T16:59:00.412Z  e8-sequence (E8d–E8i): E8d–E8i on one connection: the stream stays in sync
+  -> 00 00 00 13 7b 22 74 79 70 65 22 3a 22 72 65 67 69 73 74 65 72 22 2c  (invalid JSON)
+  <- error MALFORMED id=null "payload is not valid JSON"
+  -> 00 00 00 03 ff fe fd  (invalid UTF-8)
+  <- error MALFORMED id=null "payload is not valid UTF-8"
+  -> 00 00 00 07 5b 31 2c 32 2c 33 5d  (JSON that is not an object)
+  <- error MALFORMED id=null "payload must be a JSON object"
+  -> 00 00 00 10 7b 22 74 79 70 65 22 3a 22 64 61 6e 63 65 22 7d  (unknown type)
+  <- error UNKNOWN_TYPE id=null "unknown request type \"dance\""
+  -> 00 00 00 30 7b 22 74 79 70 65 22 3a 22 72 65 67 69 73 74 65 72 22 2c 22 69 64 22 3a 31 2c 22 75 … (52 bytes)  (register)
+  <- ok id=1
+  -> 00 00 00 0f 7b 22 74 79 70 65 22 3a 22 6a 6f 69 6e 22 7d  (join without a room)
+  <- error BAD_REQUEST id=null "\"join\" needs a string field \"room\""
+  connection: left open, then closed by the tool after 260 ms
+  bystander: pong in 4 ms
+  PASS
+
+1 cases: 1 PASS, 0 FAIL
