@@ -39,7 +39,7 @@ The server ran in an Ubuntu VM. The clients ran on the Windows PC that hosts the
 
 The values come from `grep PRETTY_NAME /etc/os-release` and `cmd /c ver`, `node --version`, `hostname -I`, `ip -4 addr` and `ipconfig`, and `sudo ufw status` on the Ubuntu VM. Only the server accepts connections, and its firewall was off, so no rule was added. The clients only make outgoing connections.
 
-WSL2 uses NAT here, so the server sees WSL's connections coming from the Windows PC's address: WSL adds an operating system, not a network address. Both VMs also run on the Windows PC, so traffic between these machines may never reach the Wi-Fi. M3's ping shows that it did not.
+WSL2 uses NAT here, so the server sees WSL's connections coming from the Windows PC's address: WSL adds an operating system, not a network address. Both VMs also run on the Windows PC, so traffic between these machines may never reach the Wi-Fi. M3's ping from the PC shows that the PC's traffic to the server VM did not; the path between the two VMs was not pinged.
 
 ## Steps
 
@@ -50,6 +50,8 @@ node server/index.js --port 5050 --log-file evidence/multi-machine/M1-server.log
 ```
 
 Afterwards the files made on the VMs were copied to the PC over HTTP (`python3 -m http.server` on each VM) and checked with `sha256sum` on both ends.
+
+To run a step again, give its files new names first. The server's `--log-file` and `tee -a` append, `tools/load --out` adds a row, and `tools/normal-run --out` overwrites its folder, so the exact commands below would change the files recorded here.
 
 ### M1: Normal operation across machines
 
@@ -63,7 +65,7 @@ Afterwards the files made on the VMs were copied to the PC over HTTP (`python3 -
 
      Then the same on the Windows PC with Windows' own Node.js (`node.exe`, started from this repository's folder in WSL) and `--out evidence/multi-machine/M1-windows`.
 
-  2. A short chat by hand, one user per machine: alice on the Windows PC (PowerShell), bob in WSL2 and carol on the Kali VM, each started with `node client/index.js --host 192.168.136.210 --port 5050 --username <name>`. All three type `/join general` and send one line, alice sends `/msg carol only you can see this`, and carol types `/quit`.
+  2. A short chat by hand, one user per machine: alice on the Windows PC (PowerShell), bob in WSL2 and carol on the Kali VM, each started with `node client/index.js --host 192.168.136.210 --port 5050 --username alice` (bob and carol with their own names). All three type `/join general` and send one line, alice sends `/msg carol only you can see this`, and carol types `/quit`.
 
 - **Expected:** both runs print `all 13 steps passed`. In the chat each line reaches all three windows with the same timestamp, the private message reaches carol and nobody else, and alice and bob see carol leave. The server log shows alice and bob at the Windows PC's address and carol at the Kali VM's.
 - **Observed:**
@@ -117,7 +119,7 @@ The load generator (#19) puts the same load on the server from each place: 5 bot
      ```
 
 - **Expected:** every run ends with `clean run`. Latency from the other machines is higher than on localhost. Each CSV row's `timestamp` is the time that run finished, so the four files show whether two sets overlapped. If the VMs answer the ping in under 1 ms and the gateway takes several ms, the traffic stayed inside the PC, and M3 compares localhost with VirtualBox's virtual network, not with Wi-Fi.
-- **Observed:** all 20 runs end with `clean run`, and each place delivered 12,500 of 12,500 messages. The sets did not overlap: the rows' times (UTC, as in the CSV files) run from 17:03:42 to 17:04:24 for localhost, 17:05:01 to 17:05:42 for WSL2, 17:05:53 to 17:06:35 for the Windows PC and 17:07:48 to 17:08:30 for the Kali VM. Per place, the median of the five runs' mean and p95 latency, the largest maximum, and the messages lost:
+- **Observed:** all 20 runs end with `clean run`, and each place delivered 12,500 of 12,500 messages. The sets did not overlap: the rows' times (UTC, as in the CSV files) run from 17:03:42 to 17:04:24 for localhost, 17:05:01 to 17:05:42 for WSL2, 17:05:53 to 17:06:35 for the Windows PC and 17:07:48 to 17:08:30 for the Kali VM. Those times come from four machines' clocks; the server's own count agrees, since its final stats show at most 5 clients at once (`"peak":5`). Per place, the median of the five runs' mean and p95 latency, the largest maximum, and the messages lost:
 
   | Place                 | Mean (ms) | p95 (ms) | Max (ms) | Lost |
   | --------------------- | --------- | -------- | -------- | ---- |
@@ -126,16 +128,18 @@ The load generator (#19) puts the same load on the server from each place: 5 bot
   | Windows PC            | 4.548     | 8.100    | 32.043   | 0    |
   | Kali VM               | 9.639     | 23.746   | 152.941  | 0    |
 
-  The server VM answered all 10 pings in under 1 ms (`time<1ms`); the hotspot's gateway took 2 to 6 ms, 3 ms on average. So the traffic between the PC and its VMs never crossed the Wi-Fi, and these numbers compare localhost with VirtualBox's virtual network.
+  Every other place was slower than localhost: the median mean was 1.9 times localhost's from the Windows PC, 3.7 times from WSL2 and 4.1 times from the Kali VM (p95: 1.7, 3.9 and 5.0 times).
 
-  The server log ends 8 of the 100 bot connections with `reset` (RST) instead of `eof` (FIN): 5 in the last two localhost runs and 3 in the second WSL2 run, each at the end of its run. The load generator closes every bot with `socket.destroy()` (`tools/load/bot.js`) as soon as the last expected message has arrived, and a socket closed while it still holds unread data ends with RST (DESIGN.md section 6.3: "FIN (or RST if unread data remained)"; see also [`client-kill/`](../client-kill/README.md)). No run lost a connection while it was measuring: `disconnects` is 0 in every CSV row.
+  The server VM answered all 10 pings from the PC in under 1 ms (`time<1ms`); the hotspot's gateway took 2 to 6 ms, 3 ms on average. So the PC's traffic to the server VM never crossed the Wi-Fi, and the WSL2 and Windows PC rows compare localhost with VirtualBox's virtual network. The Kali VM's path to the server VM was not pinged.
+
+  The server log ends 8 of the 100 bot connections with `reset` instead of `eof`: 5 in the last two localhost runs and 3 in the second WSL2 run, each at the end of its run and each after a `socket error: EPIPE` warning for that connection. At the end of a run the load generator waits 300 ms, then closes all five bots at once with `socket.destroy()` and no `quit` (`tools/load/run.js` and `bot.js`). A write from the server to a bot that had already closed, most likely the notice that another bot left, then failed with EPIPE, which the server logs as `reset` (DESIGN.md section 6.3: "Write fails (peer already gone)"). The load runs in [`scale/`](../scale/README.md) show the same. No run lost a connection while it was measuring: `disconnects` is 0 in every CSV row.
 
 - **Evidence:** `M3-ping.txt`, `M3-localhost.csv`, `M3-wsl.csv`, `M3-windows.csv`, `M3-kali.csv`, `M3-server.log`
 
 ## Limitations
 
-- All four machines ran on one PC: two VMs, WSL2 and Windows itself. Their traffic stayed inside the PC (M3's ping), so this run shows the chat working between separate operating systems and network stacks, but not over a real Wi-Fi hop. We had no second physical computer for it.
-- WSL2 runs behind NAT, so the server sees the Windows PC's address for both. Only `run.txt`'s platform line (`win32` or `linux`) and the client windows tell them apart.
+- All four machines ran on one PC: two VMs, WSL2 and Windows itself. The PC's traffic to the server VM stayed inside the PC (M3's ping), and the path between the two VMs was not measured. So this run shows the chat working between separate operating systems and network stacks; it does not show a measured Wi-Fi hop. We had no second physical computer for one.
+- WSL2 runs behind NAT, so the server sees the Windows PC's address for both, and its logs cannot tell them apart. The screenshots can (PowerShell's `PS C:\…` prompt on Windows, `thegg@DESKTOP-…` in WSL2), and in M3 so can the CSV file each run wrote.
 - The M1 runner starts all five of its clients on one machine. Each scripted run has the server on another machine, but its clients never talk to clients elsewhere; the chat by hand covers that, in a few steps rather than all thirteen.
 - M3 is five runs per place in one session, and the runs vary: the Kali VM's means range from 6.506 to 12.551 ms.
 - No packet capture was made here; the issue asks for screenshots and logs. Captures of the protocol are in [`pcap/`](../pcap/README.md).

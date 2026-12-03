@@ -305,7 +305,7 @@ When reading results:
    - macOS / Linux: `nc -vz 192.168.1.20 5050`
    - Then: `npm run client -- --host 192.168.1.20 --port 5050`
 
-We ran this on 2026-12-03: the server in an Ubuntu VM, and clients on a Windows PC, in WSL2 and in a Kali VM, all on one phone hotspot with the VMs on bridged adapters. The normal-operation steps passed from two client machines, the malformed-frame cases passed from the Kali VM while two other users kept chatting, and the latency runs lost no messages. Both VMs ran on that same PC, so their traffic never crossed the Wi-Fi. Logs, screenshots and the latency table are in [`evidence/multi-machine/`](evidence/multi-machine/README.md).
+We ran this on 2026-12-03 with the server in an Ubuntu VM and clients on a Windows PC, in WSL2 and in a Kali VM; the PC and both VMs (on bridged adapters) were on one phone hotspot. The normal-operation steps passed from two client machines, the malformed-frame cases passed from the Kali VM while alice's messages kept reaching bob, and the latency runs lost no messages. Both VMs ran on that same PC, and a ping showed the PC's traffic to the server VM never left the PC. Logs, screenshots and the latency table are in [`evidence/multi-machine/`](evidence/multi-machine/README.md).
 
 ### Firewalls
 
