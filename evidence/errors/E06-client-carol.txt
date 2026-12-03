@@ -1,0 +1,9 @@
+$ node client/index.js --host 127.0.0.1 --port 59670 --username carol
+Connected to multi-user-chat at 127.0.0.1:59670 (protocol version 1).
+Registered as carol. Type /help for commands, /join <room> to start.
+
+--- server gets Ctrl+C ---
+*** The server is shutting down: server stopping (SIGINT)
+Disconnected: the server has shut down.
+
+[exit code 1]

@@ -1,0 +1,17 @@
+$ node tools/raw-frame/index.js --host 127.0.0.1 --port 5050 --case before-register
+2026-12-02T18:30:06.695Z  before-register (E12): chat requests before registering
+  -> 00 00 00 27 7b 22 74 79 70 65 22 3a 22 6a 6f 69 6e 22 2c 22 69 64 22 3a 31 2c 22 72 6f 6f 6d 22 … (43 bytes)  (join)
+  <- error NOT_REGISTERED id=1 "register before sending \"join\""
+  -> 00 00 00 35 7b 22 74 79 70 65 22 3a 22 73 61 79 22 2c 22 69 64 22 3a 32 2c 22 72 6f 6f 6d 22 3a … (57 bytes)  (say)
+  <- error NOT_REGISTERED id=2 "register before sending \"say\""
+  -> 00 00 00 2b 7b 22 74 79 70 65 22 3a 22 70 6d 22 2c 22 69 64 22 3a 33 2c 22 74 6f 22 3a 22 62 6f … (47 bytes)  (pm)
+  <- error NOT_REGISTERED id=3 "register before sending \"pm\""
+  -> 00 00 00 17 7b 22 74 79 70 65 22 3a 22 75 73 65 72 73 22 2c 22 69 64 22 3a 34 7d  (users)
+  <- error NOT_REGISTERED id=4 "register before sending \"users\""
+  -> 00 00 00 16 7b 22 74 79 70 65 22 3a 22 70 69 6e 67 22 2c 22 69 64 22 3a 35 7d  (ping)
+  <- pong id=5
+  connection: left open, then closed by the tool after 220 ms
+  bystander: pong in 1 ms
+  PASS
+
+1 cases: 1 PASS, 0 FAIL

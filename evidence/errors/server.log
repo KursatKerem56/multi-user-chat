@@ -1,0 +1,169 @@
+2026-12-02T18:29:58.689Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-12-02T18:30:04.289Z INFO  #1 (127.0.0.1:59616) connected (1 clients)
+2026-12-02T18:30:04.289Z DEBUG #1 (127.0.0.1:59616) -> welcome 82 B
+2026-12-02T18:30:04.459Z DEBUG #1 (127.0.0.1:59616) <- register 52 B
+2026-12-02T18:30:04.459Z DEBUG #1 alice_01 (127.0.0.1:59616) -> ok 46 B
+2026-12-02T18:30:04.460Z INFO  #1 alice_01 (127.0.0.1:59616) registered
+2026-12-02T18:30:04.491Z DEBUG #1 alice_01 (127.0.0.1:59616) <- quit 26 B
+2026-12-02T18:30:04.492Z DEBUG #1 alice_01 (127.0.0.1:59616) -> ok 24 B
+2026-12-02T18:30:04.494Z INFO  #1 alice_01 (127.0.0.1:59616) disconnected: quit (clean) after 0.2 s (0 clients)
+2026-12-02T18:30:04.601Z INFO  #2 (127.0.0.1:59617) connected (1 clients)
+2026-12-02T18:30:04.602Z DEBUG #2 (127.0.0.1:59617) -> welcome 82 B
+2026-12-02T18:30:04.604Z DEBUG #2 (127.0.0.1:59617) <- register 49 B
+2026-12-02T18:30:04.605Z DEBUG #2 alice (127.0.0.1:59617) -> ok 43 B
+2026-12-02T18:30:04.605Z INFO  #2 alice (127.0.0.1:59617) registered
+2026-12-02T18:30:04.609Z INFO  #3 (127.0.0.1:59618) connected (2 clients)
+2026-12-02T18:30:04.610Z DEBUG #3 (127.0.0.1:59618) -> welcome 82 B
+2026-12-02T18:30:04.612Z DEBUG #3 (127.0.0.1:59618) <- register 47 B
+2026-12-02T18:30:04.612Z DEBUG #3 bob (127.0.0.1:59618) -> ok 41 B
+2026-12-02T18:30:04.613Z INFO  #3 bob (127.0.0.1:59618) registered
+2026-12-02T18:30:04.630Z DEBUG #3 bob (127.0.0.1:59618) <- join 43 B
+2026-12-02T18:30:04.631Z DEBUG #3 bob (127.0.0.1:59618) -> ok 59 B
+2026-12-02T18:30:04.632Z INFO  #3 bob (127.0.0.1:59618) joined general
+2026-12-02T18:30:05.094Z DEBUG #2 alice (127.0.0.1:59617) <- pm 53 B
+2026-12-02T18:30:05.095Z INFO  #2 alice (127.0.0.1:59617) pm: error NO_SUCH_USER "no user called \"nobody\" is online"
+2026-12-02T18:30:05.095Z DEBUG #2 alice (127.0.0.1:59617) -> error 97 B
+2026-12-02T18:30:05.123Z DEBUG #2 alice (127.0.0.1:59617) <- pm 49 B
+2026-12-02T18:30:05.123Z INFO  #2 alice (127.0.0.1:59617) pm: error INVALID_TARGET "you cannot send a private message to yourself"
+2026-12-02T18:30:05.124Z DEBUG #2 alice (127.0.0.1:59617) -> error 109 B
+2026-12-02T18:30:05.155Z DEBUG #2 alice (127.0.0.1:59617) <- leave 44 B
+2026-12-02T18:30:05.155Z INFO  #2 alice (127.0.0.1:59617) leave: error NOT_IN_ROOM "not in \"general\""
+2026-12-02T18:30:05.155Z DEBUG #2 alice (127.0.0.1:59617) -> error 79 B
+2026-12-02T18:30:05.185Z DEBUG #2 alice (127.0.0.1:59617) <- leave 44 B
+2026-12-02T18:30:05.185Z INFO  #2 alice (127.0.0.1:59617) leave: error NOT_IN_ROOM "not in \"nowhere\""
+2026-12-02T18:30:05.185Z DEBUG #2 alice (127.0.0.1:59617) -> error 79 B
+2026-12-02T18:30:05.215Z DEBUG #2 alice (127.0.0.1:59617) <- members 46 B
+2026-12-02T18:30:05.215Z INFO  #2 alice (127.0.0.1:59617) members: error NO_SUCH_ROOM "no room called \"nowhere\""
+2026-12-02T18:30:05.215Z DEBUG #2 alice (127.0.0.1:59617) -> error 88 B
+2026-12-02T18:30:05.652Z DEBUG #2 alice (127.0.0.1:59617) <- join 43 B
+2026-12-02T18:30:05.652Z DEBUG #2 alice (127.0.0.1:59617) -> ok 67 B
+2026-12-02T18:30:05.653Z DEBUG #3 bob (127.0.0.1:59618) -> joined 53 B
+2026-12-02T18:30:05.653Z INFO  #2 alice (127.0.0.1:59617) joined general
+2026-12-02T18:30:05.759Z INFO  #4 (127.0.0.1:59623) connected (3 clients)
+2026-12-02T18:30:05.760Z DEBUG #4 (127.0.0.1:59623) -> welcome 82 B
+2026-12-02T18:30:05.763Z INFO  #5 (127.0.0.1:59624) connected (4 clients)
+2026-12-02T18:30:05.763Z DEBUG #5 (127.0.0.1:59624) -> welcome 82 B
+2026-12-02T18:30:05.765Z WARN  #5 (127.0.0.1:59624) framing error: frame length is 0
+2026-12-02T18:30:05.765Z DEBUG #5 (127.0.0.1:59624) -> error 85 B
+2026-12-02T18:30:05.766Z INFO  #5 (127.0.0.1:59624) disconnected: protocol-error (by the server) after 0.0 s (3 clients)
+2026-12-02T18:30:05.767Z DEBUG #4 (127.0.0.1:59623) <- ping 26 B
+2026-12-02T18:30:05.768Z DEBUG #4 (127.0.0.1:59623) -> pong 26 B
+2026-12-02T18:30:05.769Z INFO  #4 (127.0.0.1:59623) disconnected: eof (abrupt) after 0.0 s (2 clients)
+2026-12-02T18:30:05.778Z DEBUG #2 alice (127.0.0.1:59617) <- say 69 B
+2026-12-02T18:30:05.778Z DEBUG #3 bob (127.0.0.1:59618) -> message 100 B
+2026-12-02T18:30:05.779Z DEBUG #2 alice (127.0.0.1:59617) -> message 100 B
+2026-12-02T18:30:05.779Z DEBUG #2 alice (127.0.0.1:59617) -> ok 43 B
+2026-12-02T18:30:05.884Z INFO  #6 (127.0.0.1:59625) connected (3 clients)
+2026-12-02T18:30:05.884Z DEBUG #6 (127.0.0.1:59625) -> welcome 82 B
+2026-12-02T18:30:05.888Z INFO  #7 (127.0.0.1:59626) connected (4 clients)
+2026-12-02T18:30:05.888Z DEBUG #7 (127.0.0.1:59626) -> welcome 82 B
+2026-12-02T18:30:05.889Z WARN  #7 (127.0.0.1:59626) framing error: frame length 1048576 exceeds the limit of 65536
+2026-12-02T18:30:05.889Z DEBUG #7 (127.0.0.1:59626) -> error 115 B
+2026-12-02T18:30:05.890Z INFO  #7 (127.0.0.1:59626) disconnected: protocol-error (by the server) after 0.0 s (3 clients)
+2026-12-02T18:30:05.891Z DEBUG #6 (127.0.0.1:59625) <- ping 26 B
+2026-12-02T18:30:05.892Z DEBUG #6 (127.0.0.1:59625) -> pong 26 B
+2026-12-02T18:30:05.892Z INFO  #6 (127.0.0.1:59625) disconnected: eof (abrupt) after 0.0 s (2 clients)
+2026-12-02T18:30:05.902Z DEBUG #2 alice (127.0.0.1:59617) <- say 69 B
+2026-12-02T18:30:05.902Z DEBUG #3 bob (127.0.0.1:59618) -> message 100 B
+2026-12-02T18:30:05.903Z DEBUG #2 alice (127.0.0.1:59617) -> message 100 B
+2026-12-02T18:30:05.903Z DEBUG #2 alice (127.0.0.1:59617) -> ok 43 B
+2026-12-02T18:30:06.003Z INFO  #8 (127.0.0.1:59627) connected (3 clients)
+2026-12-02T18:30:06.003Z DEBUG #8 (127.0.0.1:59627) -> welcome 82 B
+2026-12-02T18:30:06.007Z INFO  #9 (127.0.0.1:59628) connected (4 clients)
+2026-12-02T18:30:06.008Z DEBUG #9 (127.0.0.1:59628) -> welcome 82 B
+2026-12-02T18:30:06.223Z INFO  #9 (127.0.0.1:59628) discarded 14 bytes of an incomplete frame
+2026-12-02T18:30:06.224Z INFO  #9 (127.0.0.1:59628) disconnected: eof (abrupt) after 0.2 s (3 clients)
+2026-12-02T18:30:06.225Z DEBUG #8 (127.0.0.1:59627) <- ping 26 B
+2026-12-02T18:30:06.225Z DEBUG #8 (127.0.0.1:59627) -> pong 26 B
+2026-12-02T18:30:06.226Z INFO  #8 (127.0.0.1:59627) disconnected: eof (abrupt) after 0.2 s (2 clients)
+2026-12-02T18:30:06.235Z DEBUG #2 alice (127.0.0.1:59617) <- say 68 B
+2026-12-02T18:30:06.236Z DEBUG #3 bob (127.0.0.1:59618) -> message 98 B
+2026-12-02T18:30:06.236Z DEBUG #2 alice (127.0.0.1:59617) -> message 98 B
+2026-12-02T18:30:06.236Z DEBUG #2 alice (127.0.0.1:59617) -> ok 44 B
+2026-12-02T18:30:06.342Z INFO  #10 (127.0.0.1:59629) connected (3 clients)
+2026-12-02T18:30:06.343Z DEBUG #10 (127.0.0.1:59629) -> welcome 82 B
+2026-12-02T18:30:06.345Z INFO  #11 (127.0.0.1:59630) connected (4 clients)
+2026-12-02T18:30:06.345Z DEBUG #11 (127.0.0.1:59630) -> welcome 82 B
+2026-12-02T18:30:06.347Z DEBUG #11 (127.0.0.1:59630) <- (malformed) 23 B
+2026-12-02T18:30:06.347Z INFO  #11 (127.0.0.1:59630) (malformed): error MALFORMED "payload is not valid JSON"
+2026-12-02T18:30:06.347Z DEBUG #11 (127.0.0.1:59630) -> error 87 B
+2026-12-02T18:30:06.347Z DEBUG #11 (127.0.0.1:59630) <- (malformed) 7 B
+2026-12-02T18:30:06.348Z INFO  #11 (127.0.0.1:59630) (malformed): error MALFORMED "payload is not valid UTF-8"
+2026-12-02T18:30:06.348Z DEBUG #11 (127.0.0.1:59630) -> error 88 B
+2026-12-02T18:30:06.348Z DEBUG #11 (127.0.0.1:59630) <- (malformed) 11 B
+2026-12-02T18:30:06.348Z INFO  #11 (127.0.0.1:59630) (malformed): error MALFORMED "payload must be a JSON object"
+2026-12-02T18:30:06.349Z DEBUG #11 (127.0.0.1:59630) -> error 91 B
+2026-12-02T18:30:06.349Z DEBUG #11 (127.0.0.1:59630) <- "dance" 20 B
+2026-12-02T18:30:06.349Z INFO  #11 (127.0.0.1:59630) "dance": error UNKNOWN_TYPE "unknown request type \"dance\""
+2026-12-02T18:30:06.350Z DEBUG #11 (127.0.0.1:59630) -> error 95 B
+2026-12-02T18:30:06.350Z DEBUG #11 (127.0.0.1:59630) <- register 52 B
+2026-12-02T18:30:06.350Z DEBUG #11 rawframe (127.0.0.1:59630) -> ok 46 B
+2026-12-02T18:30:06.351Z INFO  #11 rawframe (127.0.0.1:59630) registered
+2026-12-02T18:30:06.351Z DEBUG #11 rawframe (127.0.0.1:59630) <- join 19 B
+2026-12-02T18:30:06.351Z INFO  #11 rawframe (127.0.0.1:59630) join: error BAD_REQUEST "\"join\" needs a string field \"room\""
+2026-12-02T18:30:06.351Z DEBUG #11 rawframe (127.0.0.1:59630) -> error 102 B
+2026-12-02T18:30:06.565Z INFO  #11 rawframe (127.0.0.1:59630) disconnected: eof (abrupt) after 0.2 s (3 clients)
+2026-12-02T18:30:06.566Z DEBUG #10 (127.0.0.1:59629) <- ping 26 B
+2026-12-02T18:30:06.566Z DEBUG #10 (127.0.0.1:59629) -> pong 26 B
+2026-12-02T18:30:06.567Z INFO  #10 (127.0.0.1:59629) disconnected: eof (abrupt) after 0.2 s (2 clients)
+2026-12-02T18:30:06.576Z DEBUG #2 alice (127.0.0.1:59617) <- say 70 B
+2026-12-02T18:30:06.576Z DEBUG #3 bob (127.0.0.1:59618) -> message 100 B
+2026-12-02T18:30:06.577Z DEBUG #2 alice (127.0.0.1:59617) -> message 100 B
+2026-12-02T18:30:06.577Z DEBUG #2 alice (127.0.0.1:59617) -> ok 44 B
+2026-12-02T18:30:06.699Z INFO  #12 (127.0.0.1:59631) connected (3 clients)
+2026-12-02T18:30:06.699Z DEBUG #12 (127.0.0.1:59631) -> welcome 82 B
+2026-12-02T18:30:06.702Z INFO  #13 (127.0.0.1:59632) connected (4 clients)
+2026-12-02T18:30:06.702Z DEBUG #13 (127.0.0.1:59632) -> welcome 82 B
+2026-12-02T18:30:06.704Z DEBUG #13 (127.0.0.1:59632) <- join 43 B
+2026-12-02T18:30:06.704Z INFO  #13 (127.0.0.1:59632) join: error NOT_REGISTERED "register before sending \"join\""
+2026-12-02T18:30:06.704Z DEBUG #13 (127.0.0.1:59632) -> error 96 B
+2026-12-02T18:30:06.705Z DEBUG #13 (127.0.0.1:59632) <- say 57 B
+2026-12-02T18:30:06.705Z INFO  #13 (127.0.0.1:59632) say: error NOT_REGISTERED "register before sending \"say\""
+2026-12-02T18:30:06.705Z DEBUG #13 (127.0.0.1:59632) -> error 95 B
+2026-12-02T18:30:06.705Z DEBUG #13 (127.0.0.1:59632) <- pm 47 B
+2026-12-02T18:30:06.706Z INFO  #13 (127.0.0.1:59632) pm: error NOT_REGISTERED "register before sending \"pm\""
+2026-12-02T18:30:06.706Z DEBUG #13 (127.0.0.1:59632) -> error 94 B
+2026-12-02T18:30:06.707Z DEBUG #13 (127.0.0.1:59632) <- users 27 B
+2026-12-02T18:30:06.707Z INFO  #13 (127.0.0.1:59632) users: error NOT_REGISTERED "register before sending \"users\""
+2026-12-02T18:30:06.707Z DEBUG #13 (127.0.0.1:59632) -> error 97 B
+2026-12-02T18:30:06.708Z DEBUG #13 (127.0.0.1:59632) <- ping 26 B
+2026-12-02T18:30:06.708Z DEBUG #13 (127.0.0.1:59632) -> pong 26 B
+2026-12-02T18:30:06.924Z INFO  #13 (127.0.0.1:59632) disconnected: eof (abrupt) after 0.2 s (3 clients)
+2026-12-02T18:30:06.925Z DEBUG #12 (127.0.0.1:59631) <- ping 26 B
+2026-12-02T18:30:06.925Z DEBUG #12 (127.0.0.1:59631) -> pong 26 B
+2026-12-02T18:30:06.926Z INFO  #12 (127.0.0.1:59631) disconnected: eof (abrupt) after 0.2 s (2 clients)
+2026-12-02T18:30:07.343Z DEBUG #2 alice (127.0.0.1:59617) <- quit 27 B
+2026-12-02T18:30:07.343Z DEBUG #2 alice (127.0.0.1:59617) -> ok 25 B
+2026-12-02T18:30:07.345Z DEBUG #3 bob (127.0.0.1:59618) -> left 73 B
+2026-12-02T18:30:07.345Z INFO  #2 alice (127.0.0.1:59617) disconnected: quit (clean) after 2.7 s (1 clients)
+2026-12-02T18:30:07.453Z INFO  #14 (127.0.0.1:59636) connected (2 clients)
+2026-12-02T18:30:07.453Z DEBUG #14 (127.0.0.1:59636) -> welcome 82 B
+2026-12-02T18:30:07.457Z DEBUG #14 (127.0.0.1:59636) <- register 49 B
+2026-12-02T18:30:07.457Z DEBUG #14 alice (127.0.0.1:59636) -> ok 43 B
+2026-12-02T18:30:07.457Z INFO  #14 alice (127.0.0.1:59636) registered
+2026-12-02T18:30:07.460Z DEBUG #14 alice (127.0.0.1:59636) <- join 43 B
+2026-12-02T18:30:07.460Z DEBUG #14 alice (127.0.0.1:59636) -> ok 67 B
+2026-12-02T18:30:07.460Z DEBUG #3 bob (127.0.0.1:59618) -> joined 53 B
+2026-12-02T18:30:07.461Z INFO  #14 alice (127.0.0.1:59636) joined general
+2026-12-02T18:30:07.461Z DEBUG #14 alice (127.0.0.1:59636) <- say 70 B
+2026-12-02T18:30:07.461Z DEBUG #3 bob (127.0.0.1:59618) -> message 101 B
+2026-12-02T18:30:07.462Z DEBUG #14 alice (127.0.0.1:59636) -> message 101 B
+2026-12-02T18:30:07.462Z DEBUG #14 alice (127.0.0.1:59636) -> ok 43 B
+2026-12-02T18:30:07.464Z DEBUG #14 alice (127.0.0.1:59636) <- quit 26 B
+2026-12-02T18:30:07.464Z DEBUG #14 alice (127.0.0.1:59636) -> ok 24 B
+2026-12-02T18:30:07.466Z DEBUG #3 bob (127.0.0.1:59618) -> left 73 B
+2026-12-02T18:30:07.466Z INFO  #14 alice (127.0.0.1:59636) disconnected: quit (clean) after 0.0 s (1 clients)
+2026-12-02T18:30:07.564Z INFO  #15 (127.0.0.1:59637) connected (2 clients)
+2026-12-02T18:30:07.565Z DEBUG #15 (127.0.0.1:59637) -> welcome 82 B
+2026-12-02T18:30:19.851Z DEBUG #3 bob (127.0.0.1:59618) -> ping 19 B
+2026-12-02T18:30:19.851Z DEBUG #3 bob (127.0.0.1:59618) <- pong 29 B
+2026-12-02T18:30:34.952Z DEBUG #3 bob (127.0.0.1:59618) -> ping 19 B
+2026-12-02T18:30:34.952Z DEBUG #3 bob (127.0.0.1:59618) <- pong 29 B
+2026-12-02T18:30:37.570Z INFO  #15 (127.0.0.1:59637) did not register within 30000 ms
+2026-12-02T18:30:37.572Z INFO  #15 (127.0.0.1:59637) disconnected: register-timeout (by the server) after 30.0 s (1 clients)
+2026-12-02T18:30:37.582Z DEBUG #3 bob (127.0.0.1:59618) <- quit 26 B
+2026-12-02T18:30:37.583Z DEBUG #3 bob (127.0.0.1:59618) -> ok 24 B
+2026-12-02T18:30:37.584Z INFO  #3 bob (127.0.0.1:59618) disconnected: quit (clean) after 33.0 s (0 clients)
+2026-12-02T18:30:38.216Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-12-02T18:30:38.217Z INFO  server stopped
+2026-12-02T18:30:38.217Z INFO  final stats: {"clients":0,"peak":4,"accepted":15,"rejected":0,"framesIn":39,"framesOut":70,"bytesIn":1555,"bytesOut":4897,"relayed":5,"disconnects":{"quit":4,"protocol-error":2,"eof":8,"register-timeout":1}}

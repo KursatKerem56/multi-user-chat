@@ -1,0 +1,6 @@
+$ node client/index.js --host 10.255.255.1 --port 5050
+> (end of input)
+error: cannot connect to 10.255.255.1:5050: timed out after 5 s (host unreachable, or a firewall is dropping the connection)
+
+[exit code 1]
+[ran for 5.1 s]

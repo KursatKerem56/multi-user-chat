@@ -1,0 +1,31 @@
+$ node client/index.js --host 127.0.0.1 --port 5050 --username bob
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+Registered as bob. Type /help for commands, /join <room> to start.
+> /join general
+*** You joined #general. Members (1): bob
+
+--- E9 ---
+
+--- E10 ---
+
+--- E11 ---
+
+--- E8 ---
+*** alice joined #general
+[21:30:05] [#general] alice: after zero-length
+[21:30:05] [#general] alice: after huge-length
+[21:30:06] [#general] alice: after truncated
+[21:30:06] [#general] alice: after e8-sequence
+
+--- E12 ---
+
+--- E13 ---
+*** alice left #general (disconnected)
+*** alice joined #general
+[21:30:07] [#general] alice: after the long one
+*** alice left #general (disconnected)
+
+--- end of run ---
+> /quit
+
+[exit code 0]

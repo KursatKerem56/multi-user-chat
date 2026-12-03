@@ -1,0 +1,8 @@
+$ node tools/raw-frame/index.js --host 127.0.0.1 --port 5050 --case idle
+2026-12-02T18:30:07.560Z  idle (E14): connect and send nothing
+  .. wait for the server to close
+  connection: closed by the server (FIN) after 30005 ms
+  bystander: skipped
+  PASS
+
+1 cases: 1 PASS, 0 FAIL

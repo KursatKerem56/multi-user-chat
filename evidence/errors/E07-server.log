@@ -1,0 +1,9 @@
+2026-12-02T18:30:41.251Z INFO  listening on 0.0.0.0:59675 (max 100 clients)
+2026-12-02T18:30:41.400Z INFO  #1 (127.0.0.1:59676) connected (1 clients)
+2026-12-02T18:30:41.406Z INFO  #1 alice (127.0.0.1:59676) registered
+2026-12-02T18:30:41.407Z INFO  #2 (127.0.0.1:59677) connected (2 clients)
+2026-12-02T18:30:41.411Z INFO  #2 bob (127.0.0.1:59677) registered
+2026-12-02T18:30:41.417Z INFO  #3 (127.0.0.1:59678) connected (3 clients)
+2026-12-02T18:30:41.420Z INFO  #3 carol (127.0.0.1:59678) registered
+2026-12-02T18:30:41.438Z INFO  #1 alice (127.0.0.1:59676) joined general
+2026-12-02T18:30:41.469Z INFO  #2 bob (127.0.0.1:59677) joined general

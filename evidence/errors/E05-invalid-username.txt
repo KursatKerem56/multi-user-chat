@@ -1,0 +1,17 @@
+$ node client/index.js --host 127.0.0.1 --port 5050
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+> 
+A username is required (1–20 letters, digits, _ or -).
+> a b
+"a b" is not a valid username: use 1–20 letters, digits, _ or -.
+> abcdefghijklmnopqrstu
+"abcdefghijklmnopqrstu" is not a valid username: use 1–20 letters, digits, _ or -.
+> ali$ce
+"ali$ce" is not a valid username: use 1–20 letters, digits, _ or -.
+> ömer
+"ömer" is not a valid username: use 1–20 letters, digits, _ or -.
+> alice_01
+Registered as alice_01. Type /help for commands, /join <room> to start.
+> /quit
+
+[exit code 0]
