@@ -1,40 +1,43 @@
 # 4. Test methodology
 
-Test records are kept under `evidence/`; functional scenarios give initial conditions, steps, expected and observed results. Automated tests (`node:test`) run locally and in CI: per-feature tests for every request type and, in review (#79), integration tests on a real server, including a scripted session through every request type and a seeded random walk of requests and abrupt disconnects.
+Test records are kept under `evidence/`; functional scenarios give initial conditions, steps, expected and observed results. Automated tests (`node:test`) run locally and in CI: per-feature tests (registration, rooms, room and private messages, user lists, disconnects) and integration tests on a real server (#79), including a scripted session through every request type and a seeded random walk of requests and abrupt disconnects.
 
 ## 4.1 Environment
 
-| Tests                    | Environment                                                                        | Node.js  |
-| ------------------------ | ---------------------------------------------------------------------------------- | -------- |
-| #22, #27                 | Linux (kernel 7.0), i7-12700H (20 threads), 15.2 GiB; loopback                     | v24.22.3 |
-| #23                      | Linux (kernel 7.0); loopback. CPU and memory not recorded                          | v24.22.3 |
-| Existing username (#24)  | One Linux machine; loopback                                                        | v22.23.5 |
-| Dead connection (#17)    | WSL2 on Windows; one client in a network namespace with a virtual adapter, no VM   | v22.22.1 |
-| Client termination (#25) | WSL2 on Windows                                                                    | v22.22.1 |
-| Packet captures (#29)    | Linux network namespaces joined by a virtual link: MTU 1,500, 25 ms delay each way | –        |
+| Tests                    | Environment                                                                                       | Node.js  |
+| ------------------------ | ------------------------------------------------------------------------------------------------- | -------- |
+| #22, #27                 | Linux (kernel 7.0), i7-12700H (20 threads), 15.2 GiB; loopback                                    | v24.22.3 |
+| #23                      | Linux (kernel 7.0); loopback. CPU and memory not recorded                                         | v24.22.3 |
+| Normal operation (#21)   | Windows 11, one machine; loopback                                                                 | v22.14.0 |
+| Error conditions (#26)   | Windows 11, one machine; loopback                                                                 | v22.14.0 |
+| Existing username (#24)  | One Linux machine; loopback                                                                       | v22.23.5 |
+| Dead connection (#17)    | WSL2 on Windows; one client in a network namespace with a virtual adapter, no VM                  | v22.22.1 |
+| Client termination (#25) | WSL2 on Windows                                                                                   | v22.22.1 |
+| Packet captures (#29)    | WSL2 on Windows; two network namespaces joined by a virtual link: MTU 1,500, 25 ms delay each way | v22.22.1 |
 
 ## 4.2 Scenarios
 
-| Test                                                                                                                                 | Issue | Status, 30 Nov |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ----- | -------------- |
-| **Normal:** 13 manual steps with five clients covering the chat commands                                                             | #21   | Planned        |
-| **Normal:** five clients each send 20,000 messages of 100 B at once; 3 runs                                                          | #22   | In review      |
-| **Normal:** long and oversize messages, split and joined writes; 12 cases × 3                                                        | #23   | In review      |
-| **Load:** 5–100 clients; 100 B, 1,024 B and 8,192 B; fixed rates and no delay                                                        | #27   | In review      |
-| **Error:** existing username (D1–D6), e.g. eight simultaneous registrations (D3) and reuse of a name after an abrupt disconnect (D5) | #24   | Done           |
-| **Error:** adapter disabled without FIN or RST; heartbeat must detect it                                                             | #17   | Done           |
-| **Error:** clients killed while idle, mid-message and five at once, and an adapter disconnected (K1–K5)                              | #25   | In review      |
-| **Error:** 14 cases, including unreachable or stopped server and malformed frames                                                    | #26   | Planned        |
+| Test                                                                                                                                 | Issue | Status, 3 Dec |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----- | ------------- |
+| **Normal:** 13 steps (N1–N13) with five real clients covering every chat command                                                     | #21   | Done          |
+| **Normal:** five clients each send 20,000 messages of 100 B at once; 3 runs                                                          | #22   | Done          |
+| **Normal:** long and oversize messages, split and joined writes; 12 cases × 3                                                        | #23   | Done          |
+| **Load:** 5–100 clients; 100 B, 1,024 B and 8,192 B; fixed rates and no delay                                                        | #27   | In review     |
+| **Error:** existing username (D1–D6), e.g. eight simultaneous registrations (D3) and reuse of a name after an abrupt disconnect (D5) | #24   | Done          |
+| **Error:** adapter disabled without FIN or RST; heartbeat must detect it                                                             | #17   | Done          |
+| **Error:** clients killed while idle, mid-message and five at once, and an adapter disconnected (K1–K5)                              | #25   | Done          |
+| **Error:** 14 cases (E1–E14): unreachable server, invalid names, server stopped or killed, malformed frames, invalid commands        | #26   | Done          |
 
-Testing across physical machines or VMs (#28) is also planned.
+Testing across physical machines or VMs (#28) is still open.
 
 ## 4.3 Tools
 
+- **Normal-run and error-run runners:** start real clients, type each step into them as a user would, and check what every client printed and its exit code. The error runner also starts, stops (with a real Ctrl+C) and kills servers itself.
 - **Load generator:** bots join their room, then send. It checks loss, corruption, duplicates and per-sender order (not whether all members see the same order), and counts error replies and disconnects.
 - **Long-message test:** compares SHA-256 hashes of sent and received text and counts data chunks per delivered message.
 - **Raw-frame tool**, **duplicate-name runner** and **client-kill runner:** produce malformed or out-of-order input, simultaneous registrations, and real clients killed by a signal.
 - **Server logs** give disconnect reasons and, at debug level, every frame. #22 uses them to check that senders' requests interleave.
-- **Packet captures** (in review, #29): `tcpdump` on the virtual link, annotated with `tshark` to show which chat frames each TCP segment carries. The normal MTU makes long messages split into segments as on a real network; loopback's 65,536-byte MTU would not.
+- **Packet captures** (#29): `tcpdump` on the virtual link, annotated with `tshark` to show which chat frames each TCP segment carries. The normal MTU makes long messages split into segments as on a real network; loopback's 65,536-byte MTU would not.
 
 ## 4.4 Measurements
 
