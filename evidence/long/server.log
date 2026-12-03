@@ -1,0 +1,78 @@
+2026-11-26T11:14:46.044Z INFO  listening on 127.0.0.1:5050 (max 100 clients)
+2026-11-26T11:14:47.044Z INFO  #1 (127.0.0.1:54242) connected (1 clients)
+2026-11-26T11:14:47.045Z INFO  #1 bob (127.0.0.1:54242) registered
+2026-11-26T11:14:47.046Z INFO  #1 bob (127.0.0.1:54242) joined lab
+2026-11-26T11:14:47.048Z INFO  #2 (127.0.0.1:54252) connected (2 clients)
+2026-11-26T11:14:47.049Z INFO  #2 carol (127.0.0.1:54252) registered
+2026-11-26T11:14:47.052Z INFO  #2 carol (127.0.0.1:54252) joined lab
+2026-11-26T11:14:47.054Z INFO  #3 (127.0.0.1:54256) connected (3 clients)
+2026-11-26T11:14:47.055Z INFO  #3 dave (127.0.0.1:54256) registered
+2026-11-26T11:14:47.056Z INFO  #3 dave (127.0.0.1:54256) joined lab
+2026-11-26T11:14:47.059Z INFO  #4 (127.0.0.1:54262) connected (4 clients)
+2026-11-26T11:14:47.059Z INFO  #4 erin (127.0.0.1:54262) registered
+2026-11-26T11:14:47.061Z INFO  #4 erin (127.0.0.1:54262) joined lab
+2026-11-26T11:14:47.063Z INFO  #5 (127.0.0.1:54272) connected (5 clients)
+2026-11-26T11:14:47.064Z INFO  #5 alice (127.0.0.1:54272) registered
+2026-11-26T11:14:47.066Z INFO  #5 alice (127.0.0.1:54272) joined lab
+2026-11-26T11:14:47.200Z INFO  #5 alice (127.0.0.1:54272) say: error FRAME_TOO_LARGE "text is too long: the message event would be over the 65536-byte frame limit"
+2026-11-26T11:14:47.206Z INFO  #5 alice (127.0.0.1:54272) say: error FRAME_TOO_LARGE "text is too long: the message event would be over the 65536-byte frame limit"
+2026-11-26T11:14:47.210Z WARN  #5 alice (127.0.0.1:54272) framing error: frame length 65537 exceeds the limit of 65536
+2026-11-26T11:14:47.210Z WARN  #5 alice (127.0.0.1:54272) framing error: frame length 65537 exceeds the limit of 65536
+2026-11-26T11:14:47.211Z INFO  #5 alice (127.0.0.1:54272) disconnected: protocol-error (by the server) after 0.1 s (4 clients)
+2026-11-26T11:14:47.214Z INFO  #6 (127.0.0.1:54280) connected (5 clients)
+2026-11-26T11:14:47.214Z INFO  #6 alice (127.0.0.1:54280) registered
+2026-11-26T11:14:47.217Z INFO  #6 alice (127.0.0.1:54280) joined lab
+2026-11-26T11:14:47.221Z WARN  #6 alice (127.0.0.1:54280) framing error: frame length 65580 exceeds the limit of 65536
+2026-11-26T11:14:47.221Z WARN  #6 alice (127.0.0.1:54280) framing error: frame length 65580 exceeds the limit of 65536
+2026-11-26T11:14:47.222Z INFO  #6 alice (127.0.0.1:54280) disconnected: protocol-error (by the server) after 0.0 s (4 clients)
+2026-11-26T11:14:47.226Z INFO  #7 (127.0.0.1:54286) connected (5 clients)
+2026-11-26T11:14:47.226Z INFO  #7 alice (127.0.0.1:54286) registered
+2026-11-26T11:14:47.228Z INFO  #7 alice (127.0.0.1:54286) joined lab
+2026-11-26T11:14:47.239Z INFO  #8 (127.0.0.1:54288) connected (6 clients)
+2026-11-26T11:14:47.240Z INFO  #8 frank (127.0.0.1:54288) registered
+2026-11-26T11:14:47.240Z INFO  #8 frank (127.0.0.1:54288) joined lab
+2026-11-26T11:14:47.245Z INFO  #8 frank (127.0.0.1:54288) disconnected: eof (abrupt) after 0.0 s (5 clients)
+2026-11-26T11:14:47.395Z INFO  #7 alice (127.0.0.1:54286) say: error FRAME_TOO_LARGE "text is too long: the message event would be over the 65536-byte frame limit"
+2026-11-26T11:14:47.400Z INFO  #7 alice (127.0.0.1:54286) say: error FRAME_TOO_LARGE "text is too long: the message event would be over the 65536-byte frame limit"
+2026-11-26T11:14:47.405Z WARN  #7 alice (127.0.0.1:54286) framing error: frame length 65537 exceeds the limit of 65536
+2026-11-26T11:14:47.405Z WARN  #7 alice (127.0.0.1:54286) framing error: frame length 65537 exceeds the limit of 65536
+2026-11-26T11:14:47.406Z INFO  #7 alice (127.0.0.1:54286) disconnected: protocol-error (by the server) after 0.2 s (4 clients)
+2026-11-26T11:14:47.411Z INFO  #9 (127.0.0.1:54290) connected (5 clients)
+2026-11-26T11:14:47.412Z INFO  #9 alice (127.0.0.1:54290) registered
+2026-11-26T11:14:47.413Z INFO  #9 alice (127.0.0.1:54290) joined lab
+2026-11-26T11:14:47.417Z WARN  #9 alice (127.0.0.1:54290) framing error: frame length 65580 exceeds the limit of 65536
+2026-11-26T11:14:47.418Z WARN  #9 alice (127.0.0.1:54290) framing error: frame length 65580 exceeds the limit of 65536
+2026-11-26T11:14:47.418Z INFO  #9 alice (127.0.0.1:54290) disconnected: protocol-error (by the server) after 0.0 s (4 clients)
+2026-11-26T11:14:47.422Z INFO  #10 (127.0.0.1:54302) connected (5 clients)
+2026-11-26T11:14:47.423Z INFO  #10 alice (127.0.0.1:54302) registered
+2026-11-26T11:14:47.424Z INFO  #10 alice (127.0.0.1:54302) joined lab
+2026-11-26T11:14:47.434Z INFO  #11 (127.0.0.1:54318) connected (6 clients)
+2026-11-26T11:14:47.435Z INFO  #11 frank (127.0.0.1:54318) registered
+2026-11-26T11:14:47.436Z INFO  #11 frank (127.0.0.1:54318) joined lab
+2026-11-26T11:14:47.439Z INFO  #11 frank (127.0.0.1:54318) disconnected: eof (abrupt) after 0.0 s (5 clients)
+2026-11-26T11:14:47.593Z INFO  #10 alice (127.0.0.1:54302) say: error FRAME_TOO_LARGE "text is too long: the message event would be over the 65536-byte frame limit"
+2026-11-26T11:14:47.599Z INFO  #10 alice (127.0.0.1:54302) say: error FRAME_TOO_LARGE "text is too long: the message event would be over the 65536-byte frame limit"
+2026-11-26T11:14:47.604Z WARN  #10 alice (127.0.0.1:54302) framing error: frame length 65537 exceeds the limit of 65536
+2026-11-26T11:14:47.604Z WARN  #10 alice (127.0.0.1:54302) framing error: frame length 65537 exceeds the limit of 65536
+2026-11-26T11:14:47.605Z INFO  #10 alice (127.0.0.1:54302) disconnected: protocol-error (by the server) after 0.2 s (4 clients)
+2026-11-26T11:14:47.609Z INFO  #12 (127.0.0.1:54330) connected (5 clients)
+2026-11-26T11:14:47.609Z INFO  #12 alice (127.0.0.1:54330) registered
+2026-11-26T11:14:47.611Z INFO  #12 alice (127.0.0.1:54330) joined lab
+2026-11-26T11:14:47.616Z WARN  #12 alice (127.0.0.1:54330) framing error: frame length 65580 exceeds the limit of 65536
+2026-11-26T11:14:47.616Z WARN  #12 alice (127.0.0.1:54330) framing error: frame length 65580 exceeds the limit of 65536
+2026-11-26T11:14:47.616Z INFO  #12 alice (127.0.0.1:54330) disconnected: protocol-error (by the server) after 0.0 s (4 clients)
+2026-11-26T11:14:47.621Z INFO  #13 (127.0.0.1:54336) connected (5 clients)
+2026-11-26T11:14:47.621Z INFO  #13 alice (127.0.0.1:54336) registered
+2026-11-26T11:14:47.623Z INFO  #13 alice (127.0.0.1:54336) joined lab
+2026-11-26T11:14:47.632Z INFO  #14 (127.0.0.1:54344) connected (6 clients)
+2026-11-26T11:14:47.632Z INFO  #14 frank (127.0.0.1:54344) registered
+2026-11-26T11:14:47.633Z INFO  #14 frank (127.0.0.1:54344) joined lab
+2026-11-26T11:14:47.637Z INFO  #14 frank (127.0.0.1:54344) disconnected: eof (abrupt) after 0.0 s (5 clients)
+2026-11-26T11:14:47.640Z INFO  #13 alice (127.0.0.1:54336) disconnected: eof (abrupt) after 0.0 s (4 clients)
+2026-11-26T11:14:47.640Z INFO  #4 erin (127.0.0.1:54262) disconnected: eof (abrupt) after 0.6 s (3 clients)
+2026-11-26T11:14:47.640Z INFO  #3 dave (127.0.0.1:54256) disconnected: eof (abrupt) after 0.6 s (2 clients)
+2026-11-26T11:14:47.640Z INFO  #2 carol (127.0.0.1:54252) disconnected: eof (abrupt) after 0.6 s (1 clients)
+2026-11-26T11:14:47.640Z INFO  #1 bob (127.0.0.1:54242) disconnected: eof (abrupt) after 0.6 s (0 clients)
+2026-11-26T11:14:47.647Z INFO  shutting down: server stopping (SIGTERM) (0 clients connected)
+2026-11-26T11:14:47.647Z INFO  server stopped
+2026-11-26T11:14:47.647Z INFO  final stats: {"clients":0,"peak":6,"accepted":14,"rejected":0,"framesIn":112,"framesOut":614,"bytesIn":1288490,"bytesOut":2528636,"relayed":78,"disconnects":{"protocol-error":6,"eof":8}}

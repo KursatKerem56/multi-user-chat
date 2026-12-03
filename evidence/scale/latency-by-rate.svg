@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" font-family="system-ui, sans-serif">
+<rect width="760" height="460" fill="#ffffff"/>
+<text x="20" y="28" fill="#191919" font-size="17" font-weight="600">p95 latency vs. clients, by send rate (100 B)</text>
+<text x="20" y="48" fill="#666666" font-size="13" >Mean of the clean runs; vertical bars show min to max</text>
+<line x1="20" y1="68" x2="42" y2="68" stroke="#257de0" stroke-width="2"/>
+<circle cx="31" cy="68" r="4" fill="#257de0"/>
+<text x="50" y="72" fill="#666666" font-size="13" >2 msg/s per client</text>
+<line x1="220" y1="68" x2="242" y2="68" stroke="#f47230" stroke-width="2"/>
+<circle cx="231" cy="68" r="4" fill="#f47230"/>
+<text x="250" y="72" fill="#666666" font-size="13" >10 msg/s per client</text>
+<line x1="90" x2="730" y1="390" y2="390" stroke="#e5e5e5"/>
+<text x="82" y="394" fill="#666666" font-size="13" text-anchor="end">0</text>
+<line x1="90" x2="730" y1="290" y2="290" stroke="#e5e5e5"/>
+<text x="82" y="294" fill="#666666" font-size="13" text-anchor="end">10</text>
+<line x1="90" x2="730" y1="190" y2="190" stroke="#e5e5e5"/>
+<text x="82" y="194" fill="#666666" font-size="13" text-anchor="end">20</text>
+<line x1="90" x2="730" y1="90" y2="90" stroke="#e5e5e5"/>
+<text x="82" y="94" fill="#666666" font-size="13" text-anchor="end">30</text>
+<text x="120.76923076923077" y="410" fill="#666666" font-size="13" text-anchor="middle">5</text>
+<text x="151.53846153846155" y="410" fill="#666666" font-size="13" text-anchor="middle">10</text>
+<text x="243.84615384615384" y="410" fill="#666666" font-size="13" text-anchor="middle">25</text>
+<text x="397.6923076923077" y="410" fill="#666666" font-size="13" text-anchor="middle">50</text>
+<text x="705.3846153846154" y="410" fill="#666666" font-size="13" text-anchor="middle">100</text>
+<line x1="90" x2="730" y1="390" y2="390" stroke="#999999"/>
+<text x="410" y="438" fill="#666666" font-size="13" text-anchor="middle">Clients in one room</text>
+<text x="0" y="0" fill="#666666" font-size="13" text-anchor="middle" transform="translate(20 240) rotate(-90)">p95 latency (ms)</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,373.50333333333333 151.53846153846155,357.2633333333333 243.84615384615384,324.48 397.6923076923077,268.71666666666664 705.3846153846154,129.74333333333334"/>
+<path d="M120.76923076923077 374.67V372.25M116.76923076923077 374.67h8M116.76923076923077 372.25h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="120.76923076923077" cy="373.50333333333333" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>2 msg/s per client, 5 clients: 1.65</title></circle>
+<path d="M151.53846153846155 361.19V352.86M147.53846153846155 361.19h8M147.53846153846155 352.86h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="151.53846153846155" cy="357.2633333333333" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>2 msg/s per client, 10 clients: 3.27</title></circle>
+<path d="M243.84615384615384 325.35V323.75M239.84615384615384 325.35h8M239.84615384615384 323.75h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="243.84615384615384" cy="324.48" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>2 msg/s per client, 25 clients: 6.55</title></circle>
+<path d="M397.6923076923077 283.38V250.39999999999998M393.6923076923077 283.38h8M393.6923076923077 250.39999999999998h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="397.6923076923077" cy="268.71666666666664" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>2 msg/s per client, 50 clients: 12.13</title></circle>
+<path d="M705.3846153846154 143.07999999999998V112.16000000000003M701.3846153846154 143.07999999999998h8M701.3846153846154 112.16000000000003h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="705.3846153846154" cy="129.74333333333334" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>2 msg/s per client, 100 clients: 26.03</title></circle>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,374.96 151.53846153846155,365.1066666666667 243.84615384615384,329.54333333333335 397.6923076923077,274.65666666666664 705.3846153846154,131.09333333333336"/>
+<path d="M120.76923076923077 376.09V374.11M116.76923076923077 376.09h8M116.76923076923077 374.11h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="120.76923076923077" cy="374.96" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>10 msg/s per client, 5 clients: 1.50</title></circle>
+<path d="M151.53846153846155 365.42V364.92M147.53846153846155 365.42h8M147.53846153846155 364.92h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="151.53846153846155" cy="365.1066666666667" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>10 msg/s per client, 10 clients: 2.49</title></circle>
+<path d="M243.84615384615384 329.76V329.36M239.84615384615384 329.76h8M239.84615384615384 329.36h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="243.84615384615384" cy="329.54333333333335" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>10 msg/s per client, 25 clients: 6.05</title></circle>
+<path d="M397.6923076923077 275.97V272.67M393.6923076923077 275.97h8M393.6923076923077 272.67h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="397.6923076923077" cy="274.65666666666664" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>10 msg/s per client, 50 clients: 11.53</title></circle>
+<path d="M705.3846153846154 132.75V128.51M701.3846153846154 132.75h8M701.3846153846154 128.51h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="705.3846153846154" cy="131.09333333333336" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>10 msg/s per client, 100 clients: 25.89</title></circle>
+</svg>

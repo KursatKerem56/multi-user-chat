@@ -1,0 +1,5 @@
+$ node client/index.js --host no-such-host.invalid --port 5050
+> (end of input)
+error: cannot connect to no-such-host.invalid:5050: unknown host "no-such-host.invalid" (check the spelling or use an IP address)
+
+[exit code 1]

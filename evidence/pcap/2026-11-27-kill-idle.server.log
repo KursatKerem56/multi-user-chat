@@ -1,0 +1,8 @@
+2026-11-27T07:49:48.647Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-27T07:49:49.089Z INFO  #1 (10.29.0.2:46402) connected (1 clients)
+2026-11-27T07:49:49.150Z INFO  #1 bob (10.29.0.2:46402) registered
+2026-11-27T07:49:49.203Z INFO  #1 bob (10.29.0.2:46402) joined lab
+2026-11-27T07:49:49.768Z INFO  #1 bob (10.29.0.2:46402) disconnected: eof (abrupt) after 0.7 s (0 clients)
+2026-11-27T07:49:50.832Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-11-27T07:49:50.833Z INFO  server stopped
+2026-11-27T07:49:50.834Z INFO  final stats: {"clients":0,"peak":1,"accepted":1,"rejected":0,"framesIn":2,"framesOut":3,"bytesIn":86,"bytesOut":178,"relayed":0,"disconnects":{"eof":1}}

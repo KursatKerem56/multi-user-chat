@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" font-family="system-ui, sans-serif">
+<rect width="760" height="460" fill="#ffffff"/>
+<text x="20" y="28" fill="#191919" font-size="17" font-weight="600">Server memory vs. clients, by message size (2 msg/s per client)</text>
+<text x="20" y="48" fill="#666666" font-size="13" >Mean of the clean runs; vertical bars show min to max</text>
+<line x1="20" y1="68" x2="42" y2="68" stroke="#257de0" stroke-width="2"/>
+<circle cx="31" cy="68" r="4" fill="#257de0"/>
+<text x="50" y="72" fill="#666666" font-size="13" >100 B</text>
+<line x1="220" y1="68" x2="242" y2="68" stroke="#f47230" stroke-width="2"/>
+<circle cx="231" cy="68" r="4" fill="#f47230"/>
+<text x="250" y="72" fill="#666666" font-size="13" >1024 B</text>
+<line x1="420" y1="68" x2="442" y2="68" stroke="#00b894" stroke-width="2"/>
+<circle cx="431" cy="68" r="4" fill="#00b894"/>
+<text x="450" y="72" fill="#666666" font-size="13" >8192 B</text>
+<line x1="90" x2="730" y1="390" y2="390" stroke="#e5e5e5"/>
+<text x="82" y="394" fill="#666666" font-size="13" text-anchor="end">0</text>
+<line x1="90" x2="730" y1="315" y2="315" stroke="#e5e5e5"/>
+<text x="82" y="319" fill="#666666" font-size="13" text-anchor="end">20</text>
+<line x1="90" x2="730" y1="240" y2="240" stroke="#e5e5e5"/>
+<text x="82" y="244" fill="#666666" font-size="13" text-anchor="end">40</text>
+<line x1="90" x2="730" y1="165" y2="165" stroke="#e5e5e5"/>
+<text x="82" y="169" fill="#666666" font-size="13" text-anchor="end">60</text>
+<line x1="90" x2="730" y1="90" y2="90" stroke="#e5e5e5"/>
+<text x="82" y="94" fill="#666666" font-size="13" text-anchor="end">80</text>
+<text x="120.76923076923077" y="410" fill="#666666" font-size="13" text-anchor="middle">5</text>
+<text x="151.53846153846155" y="410" fill="#666666" font-size="13" text-anchor="middle">10</text>
+<text x="243.84615384615384" y="410" fill="#666666" font-size="13" text-anchor="middle">25</text>
+<text x="397.6923076923077" y="410" fill="#666666" font-size="13" text-anchor="middle">50</text>
+<text x="705.3846153846154" y="410" fill="#666666" font-size="13" text-anchor="middle">100</text>
+<line x1="90" x2="730" y1="390" y2="390" stroke="#999999"/>
+<text x="410" y="438" fill="#666666" font-size="13" text-anchor="middle">Clients in one room</text>
+<text x="0" y="0" fill="#666666" font-size="13" text-anchor="middle" transform="translate(20 240) rotate(-90)">Largest resident memory (MB)</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,177.0375 151.53846153846155,171.11875 243.84615384615384,143.77375000000004 397.6923076923077,139.38375 705.3846153846154,137.72500000000005"/>
+<path d="M120.76923076923077 177.2475V176.76375M116.76923076923077 177.2475h8M116.76923076923077 176.76375h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="120.76923076923077" cy="177.0375" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>100 B, 5 clients: 56.79</title></circle>
+<path d="M151.53846153846155 172.10625000000002V170.49375M147.53846153846155 172.10625000000002h8M147.53846153846155 170.49375h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="151.53846153846155" cy="171.11875" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>100 B, 10 clients: 58.37</title></circle>
+<path d="M243.84615384615384 145.79625000000001V140.44875M239.84615384615384 145.79625000000001h8M239.84615384615384 140.44875h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="243.84615384615384" cy="143.77375000000004" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>100 B, 25 clients: 65.66</title></circle>
+<path d="M397.6923076923077 141.98625V137.59125M393.6923076923077 141.98625h8M393.6923076923077 137.59125h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="397.6923076923077" cy="139.38375" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>100 B, 50 clients: 66.83</title></circle>
+<path d="M705.3846153846154 143.01375000000002V133.46250000000003M701.3846153846154 143.01375000000002h8M701.3846153846154 133.46250000000003h8" stroke="#257de0" stroke-width="1" fill="none"/>
+<circle cx="705.3846153846154" cy="137.72500000000005" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>100 B, 100 clients: 67.27</title></circle>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,176.19625000000002 151.53846153846155,170.94750000000002 243.84615384615384,140.07874999999999 397.6923076923077,139.27375000000006 705.3846153846154,142.10875000000001"/>
+<path d="M120.76923076923077 176.99624999999997V175.79625M116.76923076923077 176.99624999999997h8M116.76923076923077 175.79625h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="120.76923076923077" cy="176.19625000000002" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>1024 B, 5 clients: 57.01</title></circle>
+<path d="M151.53846153846155 171.5625V170.06999999999996M147.53846153846155 171.5625h8M147.53846153846155 170.06999999999996h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="151.53846153846155" cy="170.94750000000002" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>1024 B, 10 clients: 58.41</title></circle>
+<path d="M243.84615384615384 140.9475V138.92624999999998M239.84615384615384 140.9475h8M239.84615384615384 138.92624999999998h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="243.84615384615384" cy="140.07874999999999" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>1024 B, 25 clients: 66.65</title></circle>
+<path d="M397.6923076923077 143.35125000000002V136.12875M393.6923076923077 143.35125000000002h8M393.6923076923077 136.12875h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="397.6923076923077" cy="139.27375000000006" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>1024 B, 50 clients: 66.86</title></circle>
+<path d="M705.3846153846154 145.45875V135.76125M701.3846153846154 145.45875h8M701.3846153846154 135.76125h8" stroke="#f47230" stroke-width="1" fill="none"/>
+<circle cx="705.3846153846154" cy="142.10875000000001" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>1024 B, 100 clients: 66.10</title></circle>
+<polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" points="120.76923076923077,171.83624999999998 151.53846153846155,168.98499999999999 243.84615384615384,141.37124999999997 397.6923076923077,137.49 705.3846153846154,140.78624999999997"/>
+<path d="M120.76923076923077 173.62875V170.41875M116.76923076923077 173.62875h8M116.76923076923077 170.41875h8" stroke="#00b894" stroke-width="1" fill="none"/>
+<circle cx="120.76923076923077" cy="171.83624999999998" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>8192 B, 5 clients: 58.18</title></circle>
+<path d="M151.53846153846155 171.3V165.90749999999997M147.53846153846155 171.3h8M147.53846153846155 165.90749999999997h8" stroke="#00b894" stroke-width="1" fill="none"/>
+<circle cx="151.53846153846155" cy="168.98499999999999" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>8192 B, 10 clients: 58.94</title></circle>
+<path d="M243.84615384615384 144.63749999999996V135.70125000000002M239.84615384615384 144.63749999999996h8M239.84615384615384 135.70125000000002h8" stroke="#00b894" stroke-width="1" fill="none"/>
+<circle cx="243.84615384615384" cy="141.37124999999997" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>8192 B, 25 clients: 66.30</title></circle>
+<path d="M397.6923076923077 141.04874999999998V135.51375000000002M393.6923076923077 141.04874999999998h8M393.6923076923077 135.51375000000002h8" stroke="#00b894" stroke-width="1" fill="none"/>
+<circle cx="397.6923076923077" cy="137.49" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>8192 B, 50 clients: 67.34</title></circle>
+<path d="M705.3846153846154 145.065V133.68M701.3846153846154 145.065h8M701.3846153846154 133.68h8" stroke="#00b894" stroke-width="1" fill="none"/>
+<circle cx="705.3846153846154" cy="140.78624999999997" r="4" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>8192 B, 100 clients: 66.46</title></circle>
+</svg>

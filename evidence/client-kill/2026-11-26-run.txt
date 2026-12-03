@@ -1,0 +1,66 @@
+server 127.0.0.1:5050
+run at 2026-11-25T21:29:37.346Z
+
+--- kill9 ---
+  K1: an idle client is killed: SIGKILL (kill -9; on Windows, Task Manager "End task")
+  pid 155965 killed: client/index.js
+  killed sat idle in lab for 500 ms
+  ok   SIGKILL to pid 155965 (killed): it exited by SIGKILL
+  ok   the room was told: left { user: killed, reason: disconnect } (5 ms after the kill)
+  ok   the name killed registers again
+  ok   the server still answers: ping gets pong
+  => PASS
+
+--- hangup ---
+  K2: the terminal of an idle client is closed: SIGHUP, which a closing terminal sends
+  pid 155973 hungup: client/index.js
+  hungup sat idle in lab for 500 ms
+  ok   SIGHUP to pid 155973 (hungup): it exited by SIGHUP
+  ok   the room was told: left { user: hungup, reason: disconnect } (3 ms after the kill)
+  ok   the name hungup registers again
+  ok   the server still answers: ping gets pong
+  => PASS
+
+--- mid-message ---
+  K3: a client is killed (SIGKILL) while sending a 60 000-character message
+  pid 156030 halfway: tools/client-kill/half-frame.js
+  halfway: ready: sent 30024 of 60048 bytes
+  ok   SIGKILL to pid 156030 (halfway): it exited by SIGKILL
+  ok   the room was told: left { user: halfway, reason: disconnect } (3 ms after the kill)
+  ok   the name halfway registers again
+  ok   the server still answers: ping gets pong
+  ok   the half message never reached the room
+  => PASS
+
+--- several ---
+  K4: five idle clients are killed at once (SIGKILL) while two others chat
+  pid 156038 gone1: client/index.js
+  pid 156039 gone2: client/index.js
+  pid 156040 gone3: client/index.js
+  pid 156041 gone4: client/index.js
+  pid 156042 gone5: client/index.js
+  SIGKILL to all five in one loop
+  ok   SIGKILL to pid 156038 (gone1): it exited by SIGKILL
+  ok   SIGKILL to pid 156039 (gone2): it exited by SIGKILL
+  ok   SIGKILL to pid 156040 (gone3): it exited by SIGKILL
+  ok   SIGKILL to pid 156041 (gone4): it exited by SIGKILL
+  ok   SIGKILL to pid 156042 (gone5): it exited by SIGKILL
+  ok   the room was told: left { user: gone1, reason: disconnect } (6 ms after the kill)
+  ok   the room was told: left { user: gone2, reason: disconnect } (5 ms after the kill)
+  ok   the room was told: left { user: gone3, reason: disconnect } (6 ms after the kill)
+  ok   the room was told: left { user: gone4, reason: disconnect } (6 ms after the kill)
+  ok   the room was told: left { user: gone5, reason: disconnect } (4 ms after the kill)
+  ok   chat1's messages still reach the room (10 in the 1000 ms after the room was told)
+  ok   chat1's messages are accepted (10 ok, 0 error)
+  ok   chat2's messages still reach the room (10 in the 1000 ms after the room was told)
+  ok   chat2's messages are accepted (10 ok, 0 error)
+  ok   neither chatter was disconnected
+  ok   the name gone1 registers again
+  ok   the name gone2 registers again
+  ok   the name gone3 registers again
+  ok   the name gone4 registers again
+  ok   the name gone5 registers again
+  ok   the server still answers: ping gets pong
+  => PASS
+
+all 4 cases passed

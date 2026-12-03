@@ -1,0 +1,13 @@
+2026-11-27T07:50:02.778Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-27T07:50:03.118Z INFO  #1 (127.0.0.1:33758) connected (1 clients)
+2026-11-27T07:50:03.123Z INFO  #1 carol (127.0.0.1:33758) registered
+2026-11-27T07:50:03.188Z INFO  #2 (10.29.0.2:40310) connected (2 clients)
+2026-11-27T07:50:03.246Z INFO  #2 bob (10.29.0.2:40310) registered
+2026-11-27T07:50:03.299Z INFO  #2 bob (10.29.0.2:40310) joined lab
+2026-11-27T07:50:03.335Z INFO  #1 carol (127.0.0.1:33758) joined lab
+2026-11-27T07:50:48.841Z WARN  #2 bob (10.29.0.2:40310) sent nothing for 45.5 s and did not answer 2 pings, disconnecting
+2026-11-27T07:50:48.843Z INFO  #2 bob (10.29.0.2:40310) disconnected: heartbeat-timeout (by the server) after 45.7 s (1 clients)
+2026-11-27T07:50:48.857Z INFO  #1 carol (127.0.0.1:33758) disconnected: quit (clean) after 45.7 s (0 clients)
+2026-11-27T07:51:08.931Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-11-27T07:51:08.931Z INFO  server stopped
+2026-11-27T07:51:08.932Z INFO  final stats: {"clients":0,"peak":2,"accepted":2,"rejected":0,"framesIn":8,"framesOut":14,"bytesIn":287,"bytesOut":601,"relayed":0,"disconnects":{"heartbeat-timeout":1,"quit":1}}

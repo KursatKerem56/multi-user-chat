@@ -1,8 +1,10 @@
 // Test helpers: start a server on a free port, and a scripted protocol client.
 // (Not a test file itself: node --test only runs *.test.js here.)
 
+import assert from 'node:assert/strict';
 import net from 'node:net';
 import { encode, FrameDecoder, parsePayload } from '../common/framing.js';
+import { MAX_ROOMS_PER_USER, nameKey } from '../common/protocol.js';
 import { ChatServer } from '../server/server.js';
 
 /** Logger that records lines instead of printing them. */
@@ -33,23 +35,51 @@ export const fakeRegister = {
 };
 
 /**
- * Stand-in for the `join` handler (#8), so disconnect cleanup can be tested
- * before #8 is merged. Follows the state contract in DESIGN.md 4.1.
+ * The four invariants of DESIGN.md section 4.3, which must hold after every
+ * handler returns and after every disconnect (#18). Works on a ChatServer or
+ * on a plain `{ users, rooms, sessions? }` object (the state.js unit tests).
  */
-export const fakeJoin = {
-  join({ server, session, message }) {
-    const key = message.room.toLowerCase();
-    let room = server.rooms.get(key);
-    if (!room) {
-      room = { name: message.room, members: new Set(), createdAt: Date.now() };
-      server.rooms.set(key, room);
+export function assertInvariants(server) {
+  const { users, rooms, sessions } = server;
+
+  // 1. users.get(key) === s  ⇔  s.username !== null, nameKey(s.username) === key, s is open
+  for (const [key, session] of users) {
+    assert.notEqual(session.username, null, `users["${key}"] has no username`);
+    assert.equal(nameKey(session.username), key, `users["${key}"] is filed under the wrong key`);
+    if (sessions) {
+      assert.ok(sessions.has(session), `users["${key}"] is not an open session`);
+      assert.ok(!session.closed, `users["${key}"] is a closed session`);
     }
-    server.broadcast(room.members, { type: 'joined', room: room.name, user: session.username });
-    room.members.add(session);
-    session.rooms.add(room);
-    session.ok(message, { room: room.name, members: [...room.members].map((s) => s.username) });
-  },
-};
+  }
+  for (const session of sessions ?? []) {
+    if (session.username !== null) {
+      assert.equal(
+        users.get(nameKey(session.username)),
+        session,
+        `${session.username} not in users`,
+      );
+    }
+  }
+
+  // 2. room.members.has(s)  ⇔  s.rooms.has(room)
+  // 3. every room in `rooms` has at least one member
+  for (const [key, room] of rooms) {
+    assert.equal(nameKey(room.name), key, `room "${room.name}" is filed under the wrong key`);
+    assert.ok(room.members.size > 0, `room "${room.name}" is empty but still listed`);
+    for (const member of room.members) {
+      assert.ok(member.rooms.has(room), `${member.username} is in "${room.name}" one-sidedly`);
+      if (sessions) assert.ok(sessions.has(member), `"${room.name}" has a member that is gone`);
+    }
+  }
+  for (const session of sessions ?? []) {
+    // 4. s.rooms.size <= MAX_ROOMS_PER_USER
+    assert.ok(session.rooms.size <= MAX_ROOMS_PER_USER, `${session.username} is in too many rooms`);
+    for (const room of session.rooms) {
+      assert.ok(room.members.has(session), `${session.username} has a stale room reference`);
+      assert.equal(rooms.get(nameKey(room.name)), room, `"${room.name}" is not in the rooms table`);
+    }
+  }
+}
 
 /** Resolve when `predicate()` is true, polling briefly; reject after `ms`. */
 export async function waitFor(predicate, ms = 2000, what = 'condition') {

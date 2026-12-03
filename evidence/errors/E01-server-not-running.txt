@@ -1,0 +1,5 @@
+$ node client/index.js --host 127.0.0.1 --port 59591
+> (end of input)
+error: cannot connect to 127.0.0.1:59591: connection refused (is the server running, and is the port right?)
+
+[exit code 1]

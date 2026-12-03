@@ -6,12 +6,13 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { encode } from '../common/framing.js';
-import { fakeJoin, fakeRegister, startServer, TestClient, waitFor } from './helpers.js';
+import { assertInvariants, startServer, TestClient, waitFor } from './helpers.js';
 
-const handlers = { ...fakeRegister, ...fakeJoin };
+// The real register and join handlers (#7, #8), so cleanup is checked against
+// the state they actually build.
 const servers = [];
 async function setup(options = {}) {
-  const ctx = await startServer({ handlers, ...options });
+  const ctx = await startServer(options);
   servers.push(ctx.server);
   return ctx;
 }
@@ -40,6 +41,7 @@ function assertGone(server, username) {
   for (const room of server.rooms.values()) {
     for (const s of room.members) assert.notEqual(s.username, username, `still in ${room.name}`);
   }
+  assertInvariants(server);
 }
 
 const ways = {
@@ -209,7 +211,7 @@ describe('slow consumers (DESIGN.md section 5)', () => {
       },
     };
     const { server, port, logs } = await setup({
-      handlers: { ...handlers, ...flood },
+      handlers: flood,
       maxOutboundBuffer: 256 * 1024,
     });
     const reader = await member(port, 'reader');
@@ -246,7 +248,7 @@ describe('slow consumers (DESIGN.md section 5)', () => {
         session.ok(message);
       },
     };
-    const { server, port } = await setup({ handlers: { ...handlers, ...burst } });
+    const { server, port } = await setup({ handlers: burst });
     const clients = [];
     for (let i = 0; i < 5; i++) clients.push(await member(port, `reader${i}`));
     // Skip the join notices of later joiners.

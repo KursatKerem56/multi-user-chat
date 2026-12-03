@@ -1,0 +1,13 @@
+$ node client/index.js --host 127.0.0.1 --port 5050 --username alice (input piped, as in the README)
+> /join general
+> <70,000 × "x">
+> after the long one
+> /quit
+> (end of input)
+Connected to multi-user-chat at 127.0.0.1:5050 (protocol version 1).
+Registered as alice. Type /help for commands, /join <room> to start.
+*** You joined #general. Members (2): bob, alice
+error: message not sent: it is too long (message is 70048 bytes, the limit is 65536)
+[21:30:07] [#general] alice: after the long one
+
+[exit code 0]

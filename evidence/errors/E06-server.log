@@ -1,0 +1,15 @@
+2026-12-02T18:30:39.197Z INFO  listening on 0.0.0.0:59670 (max 100 clients)
+2026-12-02T18:30:39.371Z INFO  #1 (127.0.0.1:59672) connected (1 clients)
+2026-12-02T18:30:39.376Z INFO  #1 alice (127.0.0.1:59672) registered
+2026-12-02T18:30:39.378Z INFO  #2 (127.0.0.1:59673) connected (2 clients)
+2026-12-02T18:30:39.382Z INFO  #2 bob (127.0.0.1:59673) registered
+2026-12-02T18:30:39.388Z INFO  #3 (127.0.0.1:59674) connected (3 clients)
+2026-12-02T18:30:39.391Z INFO  #3 carol (127.0.0.1:59674) registered
+2026-12-02T18:30:39.399Z INFO  #1 alice (127.0.0.1:59672) joined general
+2026-12-02T18:30:39.429Z INFO  #2 bob (127.0.0.1:59673) joined general
+2026-12-02T18:30:40.220Z INFO  shutting down: server stopping (SIGINT) (3 clients connected)
+2026-12-02T18:30:40.227Z INFO  #1 alice (127.0.0.1:59672) disconnected: shutdown (by the server) after 0.9 s (2 clients)
+2026-12-02T18:30:40.228Z INFO  #3 carol (127.0.0.1:59674) disconnected: shutdown (by the server) after 0.8 s (1 clients)
+2026-12-02T18:30:40.228Z INFO  #2 bob (127.0.0.1:59673) disconnected: shutdown (by the server) after 0.8 s (0 clients)
+2026-12-02T18:30:40.228Z INFO  server stopped
+2026-12-02T18:30:40.228Z INFO  final stats: {"clients":0,"peak":3,"accepted":3,"rejected":0,"framesIn":5,"framesOut":12,"bytesIn":231,"bytesOut":729,"relayed":0,"disconnects":{"shutdown":3}}

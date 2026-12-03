@@ -1,0 +1,90 @@
+2026-11-25T21:29:37.213Z INFO  listening on 0.0.0.0:5050 (max 100 clients)
+2026-11-25T21:29:37.351Z INFO  #1 (127.0.0.1:56280) connected (1 clients)
+2026-11-25T21:29:37.365Z INFO  #1 watch-killed (127.0.0.1:56280) registered
+2026-11-25T21:29:37.375Z INFO  #1 watch-killed (127.0.0.1:56280) joined lab
+2026-11-25T21:29:37.521Z INFO  #2 (127.0.0.1:56288) connected (2 clients)
+2026-11-25T21:29:37.524Z INFO  #2 killed (127.0.0.1:56288) registered
+2026-11-25T21:29:37.525Z INFO  #2 killed (127.0.0.1:56288) joined lab
+2026-11-25T21:29:38.039Z INFO  #2 killed (127.0.0.1:56288) disconnected: eof (abrupt) after 0.5 s (1 clients)
+2026-11-25T21:29:38.049Z INFO  #3 (127.0.0.1:56302) connected (2 clients)
+2026-11-25T21:29:38.060Z INFO  #3 killed (127.0.0.1:56302) registered
+2026-11-25T21:29:38.072Z INFO  #3 killed (127.0.0.1:56302) disconnected: quit (clean) after 0.0 s (1 clients)
+2026-11-25T21:29:38.084Z INFO  #1 watch-killed (127.0.0.1:56280) disconnected: quit (clean) after 0.7 s (0 clients)
+2026-11-25T21:29:38.085Z INFO  #4 (127.0.0.1:56310) connected (1 clients)
+2026-11-25T21:29:38.095Z INFO  #4 watch-hungup (127.0.0.1:56310) registered
+2026-11-25T21:29:38.105Z INFO  #4 watch-hungup (127.0.0.1:56310) joined lab
+2026-11-25T21:29:38.249Z INFO  #5 (127.0.0.1:56320) connected (2 clients)
+2026-11-25T21:29:38.254Z INFO  #5 hungup (127.0.0.1:56320) registered
+2026-11-25T21:29:38.256Z INFO  #5 hungup (127.0.0.1:56320) joined lab
+2026-11-25T21:29:38.764Z INFO  #5 hungup (127.0.0.1:56320) disconnected: eof (abrupt) after 0.5 s (1 clients)
+2026-11-25T21:29:38.765Z INFO  #6 (127.0.0.1:56334) connected (2 clients)
+2026-11-25T21:29:38.775Z INFO  #6 hungup (127.0.0.1:56334) registered
+2026-11-25T21:29:38.785Z INFO  #6 hungup (127.0.0.1:56334) disconnected: quit (clean) after 0.0 s (1 clients)
+2026-11-25T21:29:38.797Z INFO  #4 watch-hungup (127.0.0.1:56310) disconnected: quit (clean) after 0.7 s (0 clients)
+2026-11-25T21:29:38.798Z INFO  #7 (127.0.0.1:56344) connected (1 clients)
+2026-11-25T21:29:38.807Z INFO  #7 watch-halfway (127.0.0.1:56344) registered
+2026-11-25T21:29:38.818Z INFO  #7 watch-halfway (127.0.0.1:56344) joined lab
+2026-11-25T21:29:38.964Z INFO  #8 (127.0.0.1:56348) connected (2 clients)
+2026-11-25T21:29:38.966Z INFO  #8 halfway (127.0.0.1:56348) registered
+2026-11-25T21:29:38.966Z INFO  #8 halfway (127.0.0.1:56348) joined lab
+2026-11-25T21:29:38.974Z INFO  #8 halfway (127.0.0.1:56348) discarded 30024 bytes of an incomplete frame
+2026-11-25T21:29:38.974Z INFO  #8 halfway (127.0.0.1:56348) disconnected: eof (abrupt) after 0.0 s (1 clients)
+2026-11-25T21:29:38.975Z INFO  #9 (127.0.0.1:56352) connected (2 clients)
+2026-11-25T21:29:38.985Z INFO  #9 halfway (127.0.0.1:56352) registered
+2026-11-25T21:29:38.995Z INFO  #9 halfway (127.0.0.1:56352) disconnected: quit (clean) after 0.0 s (1 clients)
+2026-11-25T21:29:39.005Z INFO  #7 watch-halfway (127.0.0.1:56344) disconnected: quit (clean) after 0.2 s (0 clients)
+2026-11-25T21:29:39.006Z INFO  #10 (127.0.0.1:56356) connected (1 clients)
+2026-11-25T21:29:39.017Z INFO  #10 watch-several (127.0.0.1:56356) registered
+2026-11-25T21:29:39.027Z INFO  #10 watch-several (127.0.0.1:56356) joined lab
+2026-11-25T21:29:39.037Z INFO  #11 (127.0.0.1:56366) connected (2 clients)
+2026-11-25T21:29:39.048Z INFO  #11 chat1 (127.0.0.1:56366) registered
+2026-11-25T21:29:39.058Z INFO  #11 chat1 (127.0.0.1:56366) joined lab
+2026-11-25T21:29:39.068Z INFO  #12 (127.0.0.1:56378) connected (3 clients)
+2026-11-25T21:29:39.079Z INFO  #12 chat2 (127.0.0.1:56378) registered
+2026-11-25T21:29:39.089Z INFO  #12 chat2 (127.0.0.1:56378) joined lab
+2026-11-25T21:29:39.244Z INFO  #13 (127.0.0.1:56382) connected (4 clients)
+2026-11-25T21:29:39.249Z INFO  #13 gone3 (127.0.0.1:56382) registered
+2026-11-25T21:29:39.250Z INFO  #14 (127.0.0.1:56392) connected (5 clients)
+2026-11-25T21:29:39.250Z INFO  #13 gone3 (127.0.0.1:56382) joined lab
+2026-11-25T21:29:39.251Z INFO  #15 (127.0.0.1:56402) connected (6 clients)
+2026-11-25T21:29:39.254Z INFO  #15 gone4 (127.0.0.1:56402) registered
+2026-11-25T21:29:39.255Z INFO  #14 gone1 (127.0.0.1:56392) registered
+2026-11-25T21:29:39.256Z INFO  #15 gone4 (127.0.0.1:56402) joined lab
+2026-11-25T21:29:39.257Z INFO  #14 gone1 (127.0.0.1:56392) joined lab
+2026-11-25T21:29:39.262Z INFO  #16 (127.0.0.1:56416) connected (7 clients)
+2026-11-25T21:29:39.266Z INFO  #16 gone2 (127.0.0.1:56416) registered
+2026-11-25T21:29:39.267Z INFO  #16 gone2 (127.0.0.1:56416) joined lab
+2026-11-25T21:29:39.269Z INFO  #17 (127.0.0.1:56428) connected (8 clients)
+2026-11-25T21:29:39.273Z INFO  #17 gone5 (127.0.0.1:56428) registered
+2026-11-25T21:29:39.274Z INFO  #17 gone5 (127.0.0.1:56428) joined lab
+2026-11-25T21:29:39.587Z WARN  #16 gone2 (127.0.0.1:56416) socket error: ECONNRESET
+2026-11-25T21:29:39.587Z WARN  #17 gone5 (127.0.0.1:56428) socket error: ECONNRESET
+2026-11-25T21:29:39.588Z INFO  #17 gone5 (127.0.0.1:56428) disconnected: reset (abrupt) after 0.3 s (7 clients)
+2026-11-25T21:29:39.588Z WARN  #13 gone3 (127.0.0.1:56382) socket error: ECONNRESET
+2026-11-25T21:29:39.588Z WARN  #14 gone1 (127.0.0.1:56392) socket error: ECONNRESET
+2026-11-25T21:29:39.589Z INFO  #16 gone2 (127.0.0.1:56416) disconnected: reset (abrupt) after 0.3 s (6 clients)
+2026-11-25T21:29:39.589Z WARN  #15 gone4 (127.0.0.1:56402) socket error: ECONNRESET
+2026-11-25T21:29:39.590Z INFO  #15 gone4 (127.0.0.1:56402) disconnected: reset (abrupt) after 0.3 s (5 clients)
+2026-11-25T21:29:39.590Z INFO  #14 gone1 (127.0.0.1:56392) disconnected: reset (abrupt) after 0.3 s (4 clients)
+2026-11-25T21:29:39.590Z INFO  #13 gone3 (127.0.0.1:56382) disconnected: reset (abrupt) after 0.3 s (3 clients)
+2026-11-25T21:29:40.602Z INFO  #18 (127.0.0.1:56444) connected (4 clients)
+2026-11-25T21:29:40.613Z INFO  #18 gone1 (127.0.0.1:56444) registered
+2026-11-25T21:29:40.625Z INFO  #18 gone1 (127.0.0.1:56444) disconnected: quit (clean) after 0.0 s (3 clients)
+2026-11-25T21:29:40.625Z INFO  #19 (127.0.0.1:56446) connected (4 clients)
+2026-11-25T21:29:40.635Z INFO  #19 gone2 (127.0.0.1:56446) registered
+2026-11-25T21:29:40.646Z INFO  #19 gone2 (127.0.0.1:56446) disconnected: quit (clean) after 0.0 s (3 clients)
+2026-11-25T21:29:40.646Z INFO  #20 (127.0.0.1:56452) connected (4 clients)
+2026-11-25T21:29:40.657Z INFO  #20 gone3 (127.0.0.1:56452) registered
+2026-11-25T21:29:40.876Z INFO  #20 gone3 (127.0.0.1:56452) disconnected: quit (clean) after 0.2 s (3 clients)
+2026-11-25T21:29:40.876Z INFO  #21 (127.0.0.1:56454) connected (4 clients)
+2026-11-25T21:29:40.885Z INFO  #21 gone4 (127.0.0.1:56454) registered
+2026-11-25T21:29:41.107Z INFO  #21 gone4 (127.0.0.1:56454) disconnected: quit (clean) after 0.2 s (3 clients)
+2026-11-25T21:29:41.108Z INFO  #22 (127.0.0.1:56456) connected (4 clients)
+2026-11-25T21:29:41.118Z INFO  #22 gone5 (127.0.0.1:56456) registered
+2026-11-25T21:29:41.336Z INFO  #22 gone5 (127.0.0.1:56456) disconnected: quit (clean) after 0.2 s (3 clients)
+2026-11-25T21:29:41.556Z INFO  #11 chat1 (127.0.0.1:56366) disconnected: quit (clean) after 2.5 s (2 clients)
+2026-11-25T21:29:41.557Z INFO  #12 chat2 (127.0.0.1:56378) disconnected: quit (clean) after 2.5 s (1 clients)
+2026-11-25T21:29:41.557Z INFO  #10 watch-several (127.0.0.1:56356) disconnected: quit (clean) after 2.6 s (0 clients)
+2026-11-25T21:29:41.572Z INFO  shutting down: server stopping (SIGINT) (0 clients connected)
+2026-11-25T21:29:41.572Z INFO  server stopped
+2026-11-25T21:29:41.572Z INFO  final stats: {"clients":0,"peak":8,"accepted":22,"rejected":0,"framesIn":94,"framesOut":322,"bytesIn":34545,"bytesOut":22621,"relayed":40,"disconnects":{"eof":3,"quit":14,"reset":5}}
