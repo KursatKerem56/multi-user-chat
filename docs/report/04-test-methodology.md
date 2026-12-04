@@ -6,24 +6,25 @@ Test records are kept under `evidence/`; functional scenarios give initial condi
 
 Table 4.1 lists where each test ran.
 
-| Tests                    | Environment                                                                                       | Node.js  |
-| ------------------------ | ------------------------------------------------------------------------------------------------- | -------- |
-| #22, #27                 | Linux (kernel 7.0), i7-12700H (20 threads), 15.2 GiB; loopback                                    | v24.22.3 |
-| #23                      | Linux (kernel 7.0); loopback. CPU and memory not recorded                                         | v24.22.3 |
-| Normal operation (#21)   | Windows 11, one machine; loopback                                                                 | v22.14.0 |
-| Error conditions (#26)   | Windows 11, one machine; loopback                                                                 | v22.14.0 |
-| Existing username (#24)  | One Linux machine; loopback                                                                       | v22.23.5 |
-| Dead connection (#17)    | WSL2 on Windows; one client in a network namespace with a virtual adapter, no VM                  | v22.22.1 |
-| Client termination (#25) | WSL2 on Windows                                                                                   | v22.22.1 |
-| Packet captures (#29)    | WSL2 on Windows; two network namespaces joined by a virtual link: MTU 1,500, 25 ms delay each way | v22.22.1 |
+| Tests                    | Environment                                                                                                          | Node.js                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| #22, #27                 | Linux (kernel 7.0), i7-12700H (20 threads), 15.2 GiB; loopback                                                       | v24.22.3                         |
+| #23                      | Linux (kernel 7.0); loopback. CPU and memory not recorded                                                            | v24.22.3                         |
+| Normal operation (#21)   | Windows 11, one machine; loopback                                                                                    | v22.14.0                         |
+| Error conditions (#26)   | Windows 11, one machine; loopback                                                                                    | v22.14.0                         |
+| Existing username (#24)  | One Linux machine; loopback                                                                                          | v22.23.5                         |
+| Dead connection (#17)    | WSL2 on Windows; one client in a network namespace with a virtual adapter, no VM                                     | v22.22.1                         |
+| Client termination (#25) | WSL2 on Windows                                                                                                      | v22.22.1                         |
+| Packet captures (#29)    | WSL2 on Windows; two network namespaces joined by a virtual link: MTU 1,500, 25 ms delay each way                    | v22.22.1                         |
+| Across machines (#28)    | Ubuntu 24.04 VM as server; clients on the Windows 11 PC, in WSL2 and in a Kali VM; all on one PC, on a phone hotspot | server v22.23.2; clients v22–v24 |
 
 _Table 4.1: Test environments._
 
 ## 4.2 Scenarios
 
-Table 4.2 lists the scenarios in the three required groups: normal operation, load and scale, and error conditions.
+Table 4.2 lists the scenarios in the three required groups (normal operation, load and scale, and error conditions) and the run across machines.
 
-| Test                                                                                                                                 | Issue | Status, 3 Dec |
+| Test                                                                                                                                 | Issue | Status, 4 Dec |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ----- | ------------- |
 | **Normal:** 13 steps (N1–N13) with five real clients covering every chat command                                                     | #21   | Done          |
 | **Normal:** five clients each send 20,000 messages of 100 B at once; 3 runs                                                          | #22   | Done          |
@@ -33,10 +34,9 @@ Table 4.2 lists the scenarios in the three required groups: normal operation, lo
 | **Error:** adapter disabled without FIN or RST; heartbeat must detect it                                                             | #17   | Done          |
 | **Error:** clients killed while idle, mid-message and five at once, and an adapter disconnected (K1–K5)                              | #25   | Done          |
 | **Error:** 14 cases (E1–E14): unreachable server, invalid names, server stopped or killed, malformed frames, invalid commands        | #26   | Done          |
+| **Across machines:** normal operation (N1–N13) and malformed frames (E8) from other machines, and latency compared with localhost    | #28   | Done          |
 
-_Table 4.2: Test scenarios and their status on 3 December._
-
-Testing across physical machines or VMs (#28) is still open.
+_Table 4.2: Test scenarios and their status on 4 December._
 
 ## 4.3 Tools
 
@@ -55,4 +55,4 @@ Testing across physical machines or VMs (#28) is still open.
 - **Memory:** the server's largest resident memory, sampled every 200 ms.
 - **Load runs:** fixed-rate runs send for about 10 s, with all bots on the same schedule, causing bursts. No-delay runs plan 2,000,000 deliveries each, so each receiver gets 2,000,000/_n_ and client counts are not directly comparable.
 - **Repetitions:** each of the 25 load configurations (#27) runs 3 times, each on a new server; #22's three runs share one server. #27 reports the mean (with sample standard deviation) of clean runs; runs with losses or disconnects are reported separately and kept in the raw data.
-- **Limits:** loopback has no real network delay, loss or bandwidth limit. All bots share one thread, so near 100% generator CPU the results do not prove the server's limit.
+- **Limits:** loopback has no real network delay, loss or bandwidth limit. The run across machines (#28) used virtual machines on one PC. The PC's traffic to the server VM did not leave the PC, and the path between the VMs was not checked, so this run does not show the chat over a real network. All bots share one thread, so near 100% generator CPU the results do not prove the server's limit.
