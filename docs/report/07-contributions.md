@@ -1,4 +1,4 @@
-| @mustafacocgun | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot reviewed three pull requests || @Ammarito9 | Claude (Anthropic) | Help with writing tests and documentation || @ismailkeremerkul | Claude (Anthropic) | Help with writing tests and documentation, and with the client code || @ziyad-alboghdady | Claude (Anthropic) | Help with writing tests and documentation, and with server code || @KursatKerem56 | Claude (Anthropic) | Help with writing tests and documentation |# 7. Contributions and resources
+# 7. Contributions and resources
 
 ## 7.1 Contribution statement
 
@@ -38,14 +38,14 @@ _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
 Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic pull-request review commented on three pull requests (#62, #71, #95).
 
-| Member            | AI-assisted tools  | Used for                                  |
-| ----------------- | ------------------ | ----------------------------------------- |
-| @KursatKerem56    | _(#38)_            | _(#38)_                                   |
-| @ziyad-alboghdady | _(#38)_            | _(#38)_                                   |
-| @ismailkeremerkul | _(#38)_            | _(#38)_                                   |
-| @Ammarito9        | _(#38)_            | _(#38)_                                   |
-| @mustafacocgun    | _(#38)_            | _(#38)_                                   |
-| @AlperYildrm      | Claude (Anthropic) | Help with writing tests and documentation |
+| Member            | AI-assisted tools                  | Used for                                                                        |
+| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| @KursatKerem56    | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
+| @ziyad-alboghdady | Claude (Anthropic)                 | Help with writing tests and documentation, and with server code                 |
+| @ismailkeremerkul | Claude (Anthropic)                 | Help with writing tests and documentation, and with the client code             |
+| @Ammarito9        | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
+| @mustafacocgun    | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot reviewed three pull requests |
+| @AlperYildrm      | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
 
 _Table 7.3: AI-assisted tools._
 
