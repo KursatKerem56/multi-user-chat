@@ -1,4 +1,4 @@
-# 7. Contributions and resources
+| @mustafacocgun | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot reviewed three pull requests || @Ammarito9 | Claude (Anthropic) | Help with writing tests and documentation || @ismailkeremerkul | Claude (Anthropic) | Help with writing tests and documentation, and with the client code || @ziyad-alboghdady | Claude (Anthropic) | Help with writing tests and documentation, and with server code || @KursatKerem56 | Claude (Anthropic) | Help with writing tests and documentation |# 7. Contributions and resources
 
 ## 7.1 Contribution statement
 
@@ -36,7 +36,7 @@ _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
 ## 7.3 AI-assisted tools
 
-Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires; each member wrote their own row. GitHub Copilot's automatic pull-request review also commented on three pull requests (#62, #71, #95).
+Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic pull-request review commented on three pull requests (#62, #71, #95).
 
 | Member            | AI-assisted tools  | Used for                                  |
 | ----------------- | ------------------ | ----------------------------------------- |
@@ -47,7 +47,7 @@ Table 7.3 lists every AI-assisted tool used and what it was used for, as the ass
 | @mustafacocgun    | _(#38)_            | _(#38)_                                   |
 | @AlperYildrm      | Claude (Anthropic) | Help with writing tests and documentation |
 
-_Table 7.3: AI-assisted tools. "None" where a member used none._
+_Table 7.3: AI-assisted tools._
 
 ## 7.4 References
 
