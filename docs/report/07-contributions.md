@@ -38,14 +38,14 @@ _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
 Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires; each member wrote their own row. GitHub Copilot's automatic pull-request review also commented on three pull requests (#62, #71, #95).
 
-| Member            | AI-assisted tools | Used for |
-| ----------------- | ----------------- | -------- |
-| @KursatKerem56    | _(#38)_           | _(#38)_  |
-| @ziyad-alboghdady | _(#38)_           | _(#38)_  |
-| @ismailkeremerkul | _(#38)_           | _(#38)_  |
-| @Ammarito9        | _(#38)_           | _(#38)_  |
-| @mustafacocgun    | _(#38)_           | _(#38)_  |
-| @AlperYildrm      | _(#38)_           | _(#38)_  |
+| Member            | AI-assisted tools  | Used for                                  |
+| ----------------- | ------------------ | ----------------------------------------- |
+| @KursatKerem56    | _(#38)_            | _(#38)_                                   |
+| @ziyad-alboghdady | _(#38)_            | _(#38)_                                   |
+| @ismailkeremerkul | _(#38)_            | _(#38)_                                   |
+| @Ammarito9        | _(#38)_            | _(#38)_                                   |
+| @mustafacocgun    | _(#38)_            | _(#38)_                                   |
+| @AlperYildrm      | Claude (Anthropic) | Help with writing tests and documentation |
 
 _Table 7.3: AI-assisted tools. "None" where a member used none._
 
