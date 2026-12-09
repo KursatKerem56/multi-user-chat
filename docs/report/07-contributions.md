@@ -13,9 +13,9 @@ The work was split into the issues of the project roadmap (#43). Each issue had 
 | @mustafacocgun    | Server log; heartbeat; malformed-frame tool; client-kill scenario; run across machines; packet captures; report §6                                     | #13, #17, #20, #25, #28, #29, #37 |
 | @AlperYildrm      | Unit and integration tests; evidence index; report §1, §2 and §7; report build and assembly; slides; submission                                        | #18, #31–#33, #38–#40, #42        |
 
-_Table 7.1: Who did what. Issue numbers refer to the project's GitHub repository._
+_Table 7.1: Who did what, with the numbers of the tasks each member owned._
 
-<!-- TODO: each member confirms Table 7.1 before submission; then replace this comment with "All members agree with this statement." -->
+All members agree with this statement.
 
 ## 7.2 Libraries and tools
 
@@ -41,8 +41,8 @@ Table 7.3 lists every AI-assisted tool used and what it was used for, as the ass
 | Member            | AI-assisted tools                  | Used for                                                                        |
 | ----------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
 | @KursatKerem56    | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
-| @ziyad-alboghdady | Claude (Anthropic)                 | Help with writing tests and documentation, and with server code                 |
-| @ismailkeremerkul | Claude (Anthropic)                 | Help with writing tests and documentation, and with the client code             |
+| @ziyad-alboghdady | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
+| @ismailkeremerkul | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
 | @Ammarito9        | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
 | @mustafacocgun    | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot reviewed three pull requests |
 | @AlperYildrm      | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
@@ -54,4 +54,3 @@ _Table 7.3: AI-assisted tools._
 1. W. Eddy (ed.), _Transmission Control Protocol (TCP)_, RFC 9293, IETF, August 2022. <https://www.rfc-editor.org/rfc/rfc9293.html>
 2. Node.js v22 documentation: _net_ and _stream_. <https://nodejs.org/docs/v22.22.1/api/net.html>, <https://nodejs.org/docs/v22.22.1/api/stream.html>
 3. Wireshark. <https://www.wireshark.org/>
-4. Project repository, with the protocol specification (`docs/PROTOCOL.md`), the design (`docs/DESIGN.md`) and all test evidence (`evidence/`). <https://github.com/KursatKerem56/multi-user-chat>

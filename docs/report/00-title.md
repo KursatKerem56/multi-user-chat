@@ -12,5 +12,3 @@
 | @Ammarito9        | Load generator, concurrency, long-message and scale measurements; report §4–§5 |
 | @mustafacocgun    | Logging, heartbeat, malformed frames, client-kill tests, captures; report §6   |
 | @AlperYildrm      | Integration tests, evidence package, report §1, §2, §7, assembly               |
-
-Repository: `github.com/KursatKerem56/multi-user-chat`
