@@ -2,18 +2,18 @@
 
 ## 7.1 Contribution statement
 
-The work was split into tasks, each with one owner who did it. Table 7.1 lists them by area: the code, the tests and evidence, and the documents. All code and documents were kept in one shared Git repository. Each change by the other members was approved by a second member, mostly the lead, before it was merged, and automated checks (lint, formatting and the whole test suite on Node.js 22 and 24) ran on every change once they were set up in the first week.
+The work was split into tasks, each with one owner who did it. Table 7.1 lists them by area: the code, the tests and evidence, and the documents. All code and documents were kept in one shared Git repository. Each change by the other members was approved by a second member, mostly the lead, before it was merged, and automated checks (lint, formatting and the whole test suite on Node.js 22 and 24) ran on every change once they were set up in the first week. The repository (reference 4) keeps the full record: every task with its owner, and every change with its review.
 
-| Member            | Implementation                                                                                                                                                  | Tests and evidence                                                          | Documents and presentation                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| @KursatKerem56    | Lead. Project structure and automated checks; framing codec; server: listener, request dispatch, cleanup after disconnects, closing connections that do not end | Reviewed most of the others' changes                                        | Protocol specification; concurrency model and server state design |
-| @ziyad-alboghdady | Server: username registration and duplicate rejection; rooms (join, leave, list); room messages; private messages; user list                                    | Connecting with an existing username                                        | Report §3                                                         |
-| @ismailkeremerkul | Client: connecting and registering, chat commands, sending while receiving, reporting a lost connection                                                         | Normal operation; error conditions                                          | Operational instructions (README); live demo                      |
-| @Ammarito9        | Load generator                                                                                                                                                  | Simultaneous senders; long messages; load and scale measurements and graphs | Report §4 and §5                                                  |
-| @mustafacocgun    | Server log; heartbeat that drops dead connections; malformed-frame tool                                                                                         | Clients killed suddenly; run across machines; packet captures               | Report §6                                                         |
-| @AlperYildrm      | Report build and checks                                                                                                                                         | Unit and integration tests; test evidence package                           | Report §1, §2 and §7; final report; slides; submission            |
+| Member               | Implementation                                                                                                                                                  | Tests and evidence                                                          | Documents and presentation                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Kürşat Kerem Çevlik  | Lead. Project structure and automated checks; framing codec; server: listener, request dispatch, cleanup after disconnects, closing connections that do not end | Reviewed most of the others' changes                                        | Protocol specification; concurrency model and server state design |
+| Ziyad Alboghdady     | Server: username registration and duplicate rejection; rooms (join, leave, list); room messages; private messages; user list                                    | Connecting with an existing username                                        | Report §3                                                         |
+| İsmail Kerem Erkul   | Client: connecting and registering, chat commands, sending while receiving, reporting a lost connection                                                         | Normal operation; error conditions                                          | Operational instructions (README); live demo                      |
+| Ammar                | Load generator                                                                                                                                                  | Simultaneous senders; long messages; load and scale measurements and graphs | Report §4 and §5                                                  |
+| Mustafa Yigit Cocgun | Server log; heartbeat that drops dead connections; malformed-frame tool                                                                                         | Clients killed suddenly; run across machines; packet captures               | Report §6                                                         |
+| Alper Yıldırım       | Report build and checks                                                                                                                                         | Unit and integration tests; test evidence package                           | Report §1, §2 and §7; final report; slides; submission            |
 
-_Table 7.1: Tasks undertaken by each member. Members are named by the handles on the title page._
+_Table 7.1: Tasks undertaken by each member._
 
 All members agree with this statement.
 
@@ -36,16 +36,16 @@ _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
 ## 7.3 AI-assisted tools
 
-Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic code review also commented on three of @mustafacocgun's changes.
+Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic code review also commented on three of Mustafa Yigit Cocgun's changes.
 
-| Member            | AI-assisted tools                  | Used for                                                                              |
-| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
-| @KursatKerem56    | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
-| @ziyad-alboghdady | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
-| @ismailkeremerkul | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
-| @Ammarito9        | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
-| @mustafacocgun    | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot: automatic review of three changes |
-| @AlperYildrm      | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
+| Member               | AI-assisted tools                | Used for                                                                                                                                   |
+| -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Kürşat Kerem Çevlik  | Claude (Anthropic)               | Help with tests for the framing codec and disconnect handling, and with the protocol specification and design document                     |
+| Ziyad Alboghdady     | Claude (Anthropic)               | Help with tests for usernames, rooms and private messages, and with report §3                                                              |
+| İsmail Kerem Erkul   | Gemini (Google)                  | Help with tests for the client commands, the README and the live-demo script                                                               |
+| Ammar                | Claude (Anthropic)               | Help with the measurement tests for simultaneous senders, long messages and load, and with report §4 and §5                                |
+| Mustafa Yigit Cocgun | ChatGPT (OpenAI); GitHub Copilot | ChatGPT: help with the heartbeat and client-kill tests, the packet-capture notes and report §6. Copilot: automatic review of three changes |
+| Alper Yıldırım       | Claude (Anthropic)               | Help with the unit and integration tests, the test evidence index, report §1, §2 and §7, and the report build                              |
 
 _Table 7.3: AI-assisted tools._
 
@@ -54,3 +54,4 @@ _Table 7.3: AI-assisted tools._
 1. W. Eddy (ed.), _Transmission Control Protocol (TCP)_, RFC 9293, IETF, August 2022. <https://www.rfc-editor.org/rfc/rfc9293.html>
 2. Node.js v22 documentation: _net_ and _stream_. <https://nodejs.org/docs/v22.22.1/api/net.html>, <https://nodejs.org/docs/v22.22.1/api/stream.html>
 3. Wireshark. <https://www.wireshark.org/>
+4. Project repository: source code, protocol specification, design, test evidence, and the history of every task and review. <https://github.com/KursatKerem56/multi-user-chat>
