@@ -9,7 +9,7 @@
 | Kürşat Kerem Çevlik  | Protocol, concurrency model, framing codec, server core, disconnect handling   |
 | Ziyad Alboghdady     | Usernames, rooms, broadcast, private messages; report §3                       |
 | İsmail Kerem Erkul   | Client, README, functional and error tests, live demo                          |
-| Ammar                | Load generator, concurrency, long-message and scale measurements; report §4–§5 |
+| Ammar Al Baghajati   | Load generator, concurrency, long-message and scale measurements; report §4–§5 |
 | Mustafa Yigit Cocgun | Logging, heartbeat, malformed frames, client-kill tests, captures; report §6   |
 | Alper Yıldırım       | Integration tests, evidence package, report §1, §2, §7, assembly               |
 
