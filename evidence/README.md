@@ -4,20 +4,20 @@ Deliverable 4 of the assignment: _"Measurement tables, relevant screenshots, log
 
 ## Status at a glance
 
-| Scenario                                                   | Folder                                                | Issue | Cases                    | Result               | Run on                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------- | ----- | ------------------------ | -------------------- | --------------------------------------- |
-| Normal operation                                           | [`normal/`](normal/README.md)                         | #21   | N1–N13                   | – (planned, not run) | –                                       |
-| Multiple users sending simultaneously                      | [`concurrent/`](concurrent/README.md)                 | #22   | 3 runs × 5 senders       | PASS                 | 2026-11-26, one Linux machine, loopback |
-| Long messages and message boundaries                       | [`long/`](long/README.md)                             | #23   | 12 cases × 3 repetitions | PASS (36/36 checks)  | 2026-11-26, one Linux machine, loopback |
-| Connecting with an existing username                       | [`duplicate-username/`](duplicate-username/README.md) | #24   | D1–D6                    | PASS (6/6)           | 2026-11-23, one Linux machine, loopback |
-| Sudden termination of a client                             | [`client-kill/`](client-kill/README.md)               | #25   | K1–K5                    | PASS (5/5)           | 2026-11-26, Windows PC with WSL2        |
-| Error conditions                                           | [`errors/`](errors/README.md)                         | #26   | E1–E14                   | – (planned, not run) | –                                       |
-| Load and scale variation | [`scale/`](scale/README.md) | #27 | 25 configurations × 3 runs | 73/75 clean; 2 runs with slow-consumer disconnects | 2026-11-26, one Linux machine, loopback |
-| Several physical machines                                  | [`multi-machine/`](multi-machine/README.md)           | #28   | M1–M3                    | PASS (3/3)           | 2026-12-03, Windows PC with WSL2, 2 VMs |
-| Packet captures                                            | [`pcap/`](pcap/README.md)                             | #29   | P1–P6                    | PASS (6/6)           | 2026-11-27, Windows PC with WSL2        |
-| A client whose network adapter is disconnected (heartbeat) | [`heartbeat/`](heartbeat/README.md)                   | #17   | H1–H2                    | PASS (2/2)           | 2026-11-25, Windows PC with WSL2        |
+| Scenario                                                   | Folder                                                | Issue | Cases                      | Result                                             | Run on                                  |
+| ---------------------------------------------------------- | ----------------------------------------------------- | ----- | -------------------------- | -------------------------------------------------- | --------------------------------------- |
+| Normal operation                                           | [`normal/`](normal/README.md)                         | #21   | N1–N13                     | PASS (13/13)                                       | 2026-12-02, Windows 11, loopback        |
+| Multiple users sending simultaneously                      | [`concurrent/`](concurrent/README.md)                 | #22   | 3 runs × 5 senders         | PASS                                               | 2026-11-26, one Linux machine, loopback |
+| Long messages and message boundaries                       | [`long/`](long/README.md)                             | #23   | 12 cases × 3 repetitions   | PASS (36/36 checks)                                | 2026-11-26, one Linux machine, loopback |
+| Connecting with an existing username                       | [`duplicate-username/`](duplicate-username/README.md) | #24   | D1–D6                      | PASS (6/6)                                         | 2026-11-23, one Linux machine, loopback |
+| Sudden termination of a client                             | [`client-kill/`](client-kill/README.md)               | #25   | K1–K5                      | PASS (5/5)                                         | 2026-11-26, Windows PC with WSL2        |
+| Error conditions                                           | [`errors/`](errors/README.md)                         | #26   | E1–E14                     | PASS (14/14)                                       | 2026-12-02, Windows 11, loopback        |
+| Load and scale variation                                   | [`scale/`](scale/README.md)                           | #27   | 25 configurations × 3 runs | 73/75 clean; 2 runs with slow-consumer disconnects | 2026-11-26, one Linux machine, loopback |
+| Several physical machines                                  | [`multi-machine/`](multi-machine/README.md)           | #28   | M1–M3                      | PASS (3/3)                                         | 2026-12-03, Windows PC with WSL2, 2 VMs |
+| Packet captures                                            | [`pcap/`](pcap/README.md)                             | #29   | P1–P6                      | PASS (6/6)                                         | 2026-11-27, Windows PC with WSL2        |
+| A client whose network adapter is disconnected (heartbeat) | [`heartbeat/`](heartbeat/README.md)                   | #17   | H1–H2                      | PASS (2/2)                                         | 2026-11-25, Windows PC with WSL2        |
 
-`–` means not run yet. When a scenario is run, its owner updates its row here in the same PR as the results.
+Every scenario has been run. If one is run again, its owner updates its row here in the same PR as the new results.
 
 ## By assignment requirement
 
