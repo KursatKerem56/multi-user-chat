@@ -2,18 +2,18 @@
 
 ## 7.1 Contribution statement
 
-The work was split into the issues of the project roadmap (#43). Each issue had one owner, who did the work and opened its pull request; Table 7.1 lists them. Once CI was set up (#2), it ran lint, the format check and the tests on Node.js 22 and 24 for every pull request. All 38 pull requests from the other members were approved by a second member before they were merged; @KursatKerem56, as lead, reviewed 35 of them and merged their own 11 without a second approval.
+The work was split into tasks, each with one owner who did it. Table 7.1 lists them by area: the code, the tests and evidence, and the documents. All code and documents were kept in one shared Git repository. Each change by the other members was approved by a second member, mostly the lead, before it was merged, and automated checks (lint, formatting and the whole test suite on Node.js 22 and 24) ran on every change once they were set up in the first week.
 
-| Member            | Tasks                                                                                                                                                  | Issues                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| @KursatKerem56    | Project setup and CI; protocol specification and concurrency model; framing codec; server listener and dispatch; disconnect cleanup; most code reviews | #1–#6, #12, #72                   |
-| @ziyad-alboghdady | Usernames, rooms, room messages, private messages and the user list; existing-username scenario; report §3                                             | #7–#11, #24, #34                  |
-| @ismailkeremerkul | Client: connecting, commands, sending while receiving, lost connections; README; normal-operation and error scenarios; live demo                       | #14–#16, #21, #26, #30, #41       |
-| @Ammarito9        | Load generator; simultaneous senders, long messages, load and scale measurements and graphs; report §4 and §5                                          | #19, #22, #23, #27, #35, #36      |
-| @mustafacocgun    | Server log; heartbeat; malformed-frame tool; client-kill scenario; run across machines; packet captures; report §6                                     | #13, #17, #20, #25, #28, #29, #37 |
-| @AlperYildrm      | Unit and integration tests; evidence index; report §1, §2 and §7; report build and assembly; slides; submission                                        | #18, #31–#33, #38–#40, #42        |
+| Member            | Implementation                                                                                                                                                  | Tests and evidence                                                          | Documents and presentation                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| @KursatKerem56    | Lead. Project structure and automated checks; framing codec; server: listener, request dispatch, cleanup after disconnects, closing connections that do not end | Reviewed most of the others' changes                                        | Protocol specification; concurrency model and server state design |
+| @ziyad-alboghdady | Server: username registration and duplicate rejection; rooms (join, leave, list); room messages; private messages; user list                                    | Connecting with an existing username                                        | Report §3                                                         |
+| @ismailkeremerkul | Client: connecting and registering, chat commands, sending while receiving, reporting a lost connection                                                         | Normal operation; error conditions                                          | Operational instructions (README); live demo                      |
+| @Ammarito9        | Load generator                                                                                                                                                  | Simultaneous senders; long messages; load and scale measurements and graphs | Report §4 and §5                                                  |
+| @mustafacocgun    | Server log; heartbeat that drops dead connections; malformed-frame tool                                                                                         | Clients killed suddenly; run across machines; packet captures               | Report §6                                                         |
+| @AlperYildrm      | Report build and checks                                                                                                                                         | Unit and integration tests; test evidence package                           | Report §1, §2 and §7; final report; slides; submission            |
 
-_Table 7.1: Who did what, with the numbers of the tasks each member owned._
+_Table 7.1: Tasks undertaken by each member. Members are named by the handles on the title page._
 
 All members agree with this statement.
 
@@ -21,31 +21,31 @@ All members agree with this statement.
 
 The server and the client use only Node.js (22 or later) and its built-in modules, such as `node:net` and `node:readline`: there is no third-party library at run time. The tools used to build, test and document the project are in Table 7.2. The load graphs were drawn by our own script (`evidence/scale/analyze.js`), without a plotting library.
 
-| Library or tool                             | Version | Used for                                                          |
-| ------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| ESLint, `@eslint/js`, `globals`             | 10.15.0 | Lint (npm, development only)                                      |
-| Prettier                                    | 3.10.1  | Code and document formatting (npm, development only)              |
-| marked                                      | 18.4.0  | Report: Markdown to HTML (npm, development only)                  |
-| Mermaid                                     | 12.4.1  | Report: the diagrams of section 2 (npm, development only)         |
-| puppeteer-core                              | 26.0.0  | Report: printing to PDF through an installed Chrome or Edge (npm) |
-| Wireshark, `tcpdump`, `tshark`              | –       | Packet captures and their annotation (#29)                        |
-| VirtualBox, Ubuntu 24.04 and Kali VMs, WSL2 | –       | Run across machines (#28); network namespaces for #17 and #29     |
-| GitHub: issues, pull requests, Actions      | –       | Planning, code review and CI                                      |
+| Library or tool                             | Version | Used for                                                                              |
+| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| ESLint, `@eslint/js`, `globals`             | 10.15.0 | Lint (npm, development only)                                                          |
+| Prettier                                    | 3.10.1  | Code and document formatting (npm, development only)                                  |
+| marked                                      | 18.4.0  | Report: Markdown to HTML (npm, development only)                                      |
+| Mermaid                                     | 12.4.1  | Report: the diagrams of section 2 (npm, development only)                             |
+| puppeteer-core                              | 26.0.0  | Report: printing to PDF through an installed Chrome or Edge (npm)                     |
+| Wireshark, `tcpdump`, `tshark`              | –       | Packet captures and their annotation                                                  |
+| VirtualBox, Ubuntu 24.04 and Kali VMs, WSL2 | –       | Run across machines; network namespaces for the dead-connection test and the captures |
+| GitHub: issues, pull requests, Actions      | –       | Planning, code review and CI                                                          |
 
 _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
 ## 7.3 AI-assisted tools
 
-Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic pull-request review commented on three pull requests (#62, #71, #95).
+Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic code review also commented on three of @mustafacocgun's changes.
 
-| Member            | AI-assisted tools                  | Used for                                                                        |
-| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
-| @KursatKerem56    | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
-| @ziyad-alboghdady | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
-| @ismailkeremerkul | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
-| @Ammarito9        | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
-| @mustafacocgun    | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot reviewed three pull requests |
-| @AlperYildrm      | Claude (Anthropic)                 | Help with writing tests and documentation                                       |
+| Member            | AI-assisted tools                  | Used for                                                                              |
+| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
+| @KursatKerem56    | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
+| @ziyad-alboghdady | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
+| @ismailkeremerkul | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
+| @Ammarito9        | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
+| @mustafacocgun    | Claude (Anthropic); GitHub Copilot | Help with writing tests and documentation; Copilot: automatic review of three changes |
+| @AlperYildrm      | Claude (Anthropic)                 | Help with writing tests and documentation                                             |
 
 _Table 7.3: AI-assisted tools._
 
