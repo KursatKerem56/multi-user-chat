@@ -10,7 +10,7 @@ The work was split into tasks, each with one owner who did it. Table 7.1 lists t
 | Ziyad Alboghdady     | Server: username registration and duplicate rejection; rooms (join, leave, list); room messages; private messages; user list                                    | Connecting with an existing username                                        | Report §3                                                         |
 | İsmail Kerem Erkul   | Client: connecting and registering, chat commands, sending while receiving, reporting a lost connection                                                         | Normal operation; error conditions                                          | Operational instructions (README); live demo                      |
 | Ammar Al Baghajati   | Load generator                                                                                                                                                  | Simultaneous senders; long messages; load and scale measurements and graphs | Report §4 and §5                                                  |
-| Mustafa Yigit Cocgun | Server log; heartbeat that drops dead connections; malformed-frame tool                                                                                         | Clients killed suddenly; run across machines; packet captures               | Report §6                                                         |
+| Mustafa Yiğit Çoçgun | Server log; heartbeat that drops dead connections; malformed-frame tool                                                                                         | Clients killed suddenly; run across machines; packet captures               | Report §6                                                         |
 | Alper Yıldırım       | Report build and checks                                                                                                                                         | Unit and integration tests; test evidence package                           | Report §1, §2 and §7; final report; slides; submission            |
 
 _Table 7.1: Tasks undertaken by each member._
@@ -36,7 +36,7 @@ _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
 ## 7.3 AI-assisted tools
 
-Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic code review also commented on three of Mustafa Yigit Cocgun's changes.
+Table 7.3 lists every AI-assisted tool used and what it was used for, as the assignment requires. GitHub Copilot's automatic code review also commented on three of Mustafa Yiğit Çoçgun's changes.
 
 | Member               | AI-assisted tools                | Used for                                                                                                                                   |
 | -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -44,7 +44,7 @@ Table 7.3 lists every AI-assisted tool used and what it was used for, as the ass
 | Ziyad Alboghdady     | Claude (Anthropic)               | Help with tests for usernames, rooms and private messages, and with report §3                                                              |
 | İsmail Kerem Erkul   | Gemini (Google)                  | Help with tests for the client commands, the README and the live-demo script                                                               |
 | Ammar Al Baghajati   | Claude (Anthropic)               | Help with the measurement tests for simultaneous senders, long messages and load, and with report §4 and §5                                |
-| Mustafa Yigit Cocgun | ChatGPT (OpenAI); GitHub Copilot | ChatGPT: help with the heartbeat and client-kill tests, the packet-capture notes and report §6. Copilot: automatic review of three changes |
+| Mustafa Yiğit Çoçgun | ChatGPT (OpenAI); GitHub Copilot | ChatGPT: help with the heartbeat and client-kill tests, the packet-capture notes and report §6. Copilot: automatic review of three changes |
 | Alper Yıldırım       | Claude (Anthropic)               | Help with the unit and integration tests, the test evidence index, report §1, §2 and §7, and the report build                              |
 
 _Table 7.3: AI-assisted tools._
