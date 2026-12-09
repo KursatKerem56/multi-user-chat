@@ -74,7 +74,7 @@ const STYLE = `
   code { font: 9pt Consolas, "DejaVu Sans Mono", monospace; }
   pre { font-size: 8.5pt; background: #f5f5f5; padding: 6pt 8pt; overflow-wrap: anywhere;
         white-space: pre-wrap; break-inside: avoid; margin: 0 0 6pt; }
-  pre.mermaid { background: none; text-align: center; padding: 0; }
+  pre.mermaid { background: none; text-align: center; padding: 0; overflow-wrap: normal; }
   /* Mermaid sets an inline max-width; cap the height too, keeping the aspect ratio. */
   pre.mermaid svg { max-width: 100% !important; max-height: 85mm !important; width: auto !important; height: auto; }
   table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9pt; break-inside: avoid; }
@@ -130,7 +130,7 @@ async function printPdf(browser, html, workDir) {
       // A string, so the browser-side names (mermaid, document) stay out of the linted code.
       await page.evaluate(`(async () => {
         mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict',
-                             flowchart: { htmlLabels: true }, fontFamily: 'Arial, sans-serif' });
+                             flowchart: { htmlLabels: true, wrappingWidth: 400 }, fontFamily: 'Arial, sans-serif' });
         await mermaid.run({ querySelector: 'pre.mermaid' });
       })()`);
     }
