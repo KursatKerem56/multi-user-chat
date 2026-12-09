@@ -4,67 +4,54 @@ The system is a classic client–server chat: one server process holds all state
 
 ## 2.1 Topology and setup
 
+The server listens on every interface (`0.0.0.0`) on TCP port **5050** by default (`--host`, `--port`), and accepts up to 100 clients at once (`--max-clients`, at most 2 000). Each client connects with `--host <server> --port 5050`, so a session is identified on the wire by the 4-tuple _(client IP, ephemeral port, server IP, 5050)_. Several clients on one machine differ only in their ephemeral ports.
+
+Figure 2.1 and Table 2.1 show the setup of the run across machines (#28). The server ran in an Ubuntu VM; the clients ran on the Windows PC hosting it, in WSL2 on that PC and in a Kali VM. Both VMs were bridged to the PC's Wi-Fi adapter, so the phone hotspot gave each its own address. WSL2 sits behind NAT, so the server saw its connections coming from the PC's address and told them apart by port alone.
+
 ```mermaid
-flowchart LR
-    subgraph A["Machine A: server"]
-        S["node server/index.js<br/>listens on 0.0.0.0:5050"]
-        W["Wireshark<br/>(capture on the LAN interface)"]
-    end
-    subgraph B["Machine B: clients"]
-        C1["client alice<br/>ephemeral port"]
-        C2["client bob<br/>ephemeral port"]
-    end
-    subgraph C["Machine C: client"]
-        C3["client carol<br/>ephemeral port"]
-    end
-    C1 -- "TCP" --- S
-    C2 -- "TCP" --- S
-    C3 -- "TCP" --- S
+flowchart TB
+    PC["Windows 11 PC: clients<br/>192.168.136.101"]
+    WSL["WSL2 on the PC: clients<br/>NAT, seen as .101"]
+    K["Kali VM: clients, raw frames<br/>192.168.136.204"]
+    S["Ubuntu VM: server, TCP 5050<br/>192.168.136.210"]
+    PC -- TCP --> S
+    WSL -- TCP --> S
+    K -- TCP --> S
 ```
 
-_Figure 2.1: Test and demo topology. All machines are on one local network (a phone hotspot we control); the load generator (`tools/load/`) runs on B or C in place of the interactive clients._
+_Figure 2.1: Topology of the run across machines, on a phone hotspot (192.168.136.0/24). Every client opens one TCP connection to the server._
 
-| Machine | Role                                   | IP address | Port                        |
-| ------- | -------------------------------------- | ---------- | --------------------------- |
-| A       | Server, Wireshark                      | _(#28)_    | TCP 5050 (listening)        |
-| B       | Clients `alice`, `bob`; load generator | _(#28)_    | ephemeral, chosen by the OS |
-| C       | Client `carol`; malformed-frame tool   | _(#28)_    | ephemeral, chosen by the OS |
+| Machine            | OS                     | IPv4 address                | Role                          |
+| ------------------ | ---------------------- | --------------------------- | ----------------------------- |
+| Ubuntu VM, bridged | Ubuntu 24.04.4 LTS     | 192.168.136.210             | server, listening on TCP 5050 |
+| Windows PC         | Windows 11             | 192.168.136.101             | clients                       |
+| WSL2 on the PC     | Ubuntu 26.04.1 LTS     | 192.168.160.224, behind NAT | clients                       |
+| Kali VM, bridged   | Kali GNU/Linux Rolling | 192.168.136.204             | clients, malformed-frame tool |
 
-The server listens on every interface (`0.0.0.0`) on TCP port **5050** by default (`--host`, `--port`), and accepts up to 100 clients at once (`--max-clients`, at most 2 000). Each client opens a connection with `--host <A> --port 5050`, so a session is identified on the wire by the 4-tuple _(client IP, ephemeral port, server IP, 5050)_. Several clients on one machine are distinguished by their ephemeral ports alone.
+_Table 2.1: Machines of the run across machines, 3 December 2026 (`evidence/multi-machine/`)._
 
-The scenarios that need no second machine — duplicate usernames, malformed frames, unit and integration tests — were also run on a single machine over loopback (`127.0.0.1`). The dead-connection test (#17) needed a link that could disappear without a FIN or RST, so it used a separate network namespace inside WSL2 whose virtual adapter (`10.17.0.2`) was taken down (`evidence/heartbeat/`).
+All four ran on one PC, so their traffic may never have crossed the Wi-Fi (§4.4). The other scenarios ran on one machine over loopback, except the dead-connection test (#17) and the packet captures (#29), which used network namespaces in WSL2; Table 4.1 lists each environment.
 
 ## 2.2 Components
 
+Figure 2.2 shows the modules of the client and the server, and Table 2.2 what each is responsible for.
+
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Client["Client process (client/)"]
-        UI["Command line<br/>readline + printer"]
-        CN["ChatConnection<br/>requests · replies · events"]
-        CC1["Codec<br/>common/framing.js"]
-        UI <--> CN <--> CC1
-    end
-    subgraph Common["Shared (common/)"]
-        P["protocol.js<br/>types · error codes · limits · name rules"]
-        F["framing.js<br/>encode() · FrameDecoder"]
+        direction LR
+        UI["Command line"] <--> CN["ChatConnection<br/>requests · replies · events"] <--> CC["Codec"]
     end
     subgraph Server["Server process (server/): one thread, one event loop"]
-        L["ChatServer<br/>accept · client limit · shutdown"]
-        SE["Session (one per connection)<br/>decoder · send queue · timers"]
-        H["Request handlers<br/>register · join · leave · say · pm · …"]
-        ST[("State<br/>sessions · users · rooms")]
-        HB["Heartbeat"]
-        LG["Logger + counters"]
-        L --> SE --> H <--> ST
-        HB --> SE
-        H --> LG
+        direction LR
+        L["ChatServer<br/>accept · limit · shutdown"] --> SE["Session<br/>one per connection"] --> H["Handlers<br/>one per request"] <--> ST[("State<br/>users · rooms")]
+        HB["Heartbeat"] --> SE
+        H --> LG["Logger"]
     end
-    CC1 <==>|TCP :5050| L
-    Common -.- Client
-    Common -.- Server
+    Client <==>|"TCP :5050"| Server
 ```
 
-_Figure 2.2: Components. Solid arrows are calls within a process; the double arrow is the TCP connection._
+_Figure 2.2: Components. Solid arrows are calls within a process; the double arrow is the TCP connection. Both sides use the same codec and protocol constants from `common/`._
 
 | Component | Module                | Responsibility                                                                                                             |
 | --------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -78,6 +65,8 @@ _Figure 2.2: Components. Solid arrows are calls within a process; the double arr
 | Logger    | `server/logger.js`    | Timestamped log lines and counters used as test evidence                                                                   |
 | Client    | `client/`             | Connects and registers, matches replies to requests, prints events, reads commands such as `/join` and `/msg`              |
 
+_Table 2.2: Components and their modules._
+
 The same codec is used on both sides, so a frame is built and parsed by one piece of code.
 
 ## 2.3 Application-level protocol
@@ -86,7 +75,7 @@ The full specification is `docs/PROTOCOL.md`; this section summarises it.
 
 ### 2.3.1 Framing
 
-TCP carries a byte stream with no message boundaries, so every message is sent as a **frame**: a 4-byte unsigned length in network byte order, followed by that many bytes of UTF-8 JSON.
+TCP carries a byte stream with no message boundaries, so every message is sent as a **frame** (Figure 2.3): a 4-byte unsigned length in network byte order, followed by that many bytes of UTF-8 JSON.
 
 ```
  0               1               2               3
@@ -109,6 +98,8 @@ Every payload is a JSON object with a `type`. There are three kinds of message:
 - **Replies** (`ok`, `error`, `pong`) copy that `id`, so the client can match them to requests. Every request gets exactly one reply, and replies on one connection come in request order.
 - **Events** (server → client) are unsolicited and have no `id`: a room message, a private message, a join or leave notice.
 
+Table 2.3 lists the requests and Table 2.4 the events.
+
 | Request    | Fields         | Before `register`? | Success reply and side effects                                 |
 | ---------- | -------------- | ------------------ | -------------------------------------------------------------- |
 | `register` | `username`     | only then          | `ok {username}`                                                |
@@ -122,7 +113,7 @@ Every payload is a JSON object with a `type`. There are three kinds of message:
 | `ping`     | –              | yes                | `pong`                                                         |
 | `quit`     | –              | yes                | `ok`, then the server closes the connection                    |
 
-_Table 2.1: Requests._
+_Table 2.3: Requests._
 
 | Event      | Fields                              | Sent to                             |
 | ---------- | ----------------------------------- | ----------------------------------- |
@@ -134,7 +125,7 @@ _Table 2.1: Requests._
 | `shutdown` | `reason`                            | every client, when the server stops |
 | `ping`     | –                                   | a client silent for 15 s            |
 
-_Table 2.2: Events._
+_Table 2.4: Events._
 
 Usernames (1–20 characters) and room names (1–32) use only `A–Z a–z 0–9 _ -`, compare case-insensitively and are displayed in the spelling first used. Timestamps `ts` are milliseconds from the server clock, so every member sees one time line, and the `say` echo to the sender doubles as a delivery confirmation. Unknown extra fields are ignored, so fields can be added without breaking older peers.
 
@@ -156,7 +147,7 @@ server → bob    {"type":"left","room":"networks","user":"alice","reason":"disc
 
 ### 2.3.3 Error codes
 
-An `error` carries a machine-readable `code` and a human-readable `message`; clients act on the code only. A **framing** error closes the connection, because the stream can no longer be trusted. Every other error leaves it open (§3.4).
+An `error` carries a machine-readable `code` (Table 2.5) and a human-readable `message`; clients act on the code only. A **framing** error closes the connection, because the stream can no longer be trusted. Every other error leaves it open (§3.4), including a `FRAME_TOO_LARGE` reply to a `say` or `pm` whose event would not fit in one frame.
 
 | Code                 | Cause                                                                 | Connection |
 | -------------------- | --------------------------------------------------------------------- | ---------- |
@@ -177,13 +168,14 @@ An `error` carries a machine-readable `code` and a human-readable `message`; cli
 | `NO_SUCH_ROOM`       | `members` for a room that does not exist                              | open       |
 | `NO_SUCH_USER`       | `pm` to a user who is not online                                      | open       |
 | `INVALID_TARGET`     | `pm` to yourself                                                      | open       |
+| `FRAME_TOO_LARGE`    | The `message` or `private` event would be above 64 KiB                | open       |
 | `INTERNAL_ERROR`     | A bug in the server while handling the request                        | open       |
 
-_Table 2.3: Error codes, in the order the server checks them._
+_Table 2.5: Error codes, in the order the server checks them._
 
 ### 2.3.4 Order of checks
 
-A request can break several rules at once, so the server checks them in the order of Table 2.3 — framing, payload, type, session state, fields, field values, server state — and reports only the first. Every request therefore has one well-defined reply: `{"type":"join"}` is `NOT_REGISTERED` before registering and `BAD_REQUEST` after, and a `say` with blank text to a room the sender is not in is `EMPTY_MESSAGE`, not `NOT_IN_ROOM`.
+A request can break several rules at once, so the server checks them in the order of Table 2.5 — framing, payload, type, session state, fields, field values, server state and, for `say` and `pm`, the size of the event — and reports only the first. Every request therefore has one well-defined reply: `{"type":"join"}` is `NOT_REGISTERED` before registering and `BAD_REQUEST` after, and a `say` with blank text to a room the sender is not in is `EMPTY_MESSAGE`, not `NOT_IN_ROOM`.
 
 ## 2.4 Session state machine
 
@@ -206,8 +198,8 @@ _Figure 2.4: Session state machine._
 | `Registered` | everything except `register` | `register` → `ALREADY_REGISTERED` |
 | `Closed`     | –                            | –                                 |
 
-_Table 2.4: Requests accepted in each state._
+_Table 2.6: Requests accepted in each state._
 
-A connection starts in `Connected`, where the only useful request is `register`. A rejected name keeps the connection, so the user can simply try another. A client that has not registered within 30 s is disconnected, so idle connections cannot hold server resources. In `Registered` the user can join rooms and send messages; the name cannot be changed.
+Figure 2.4 shows the states of a session and Table 2.6 the requests each accepts. A connection starts in `Connected`, where the only useful request is `register`. A rejected name keeps the connection, so the user can simply try another. A client that has not registered within 30 s is disconnected, so idle connections cannot hold server resources. In `Registered` the user can join rooms and send messages; the name cannot be changed.
 
 Every way out leads to `Closed`: a `quit`, the peer closing or resetting the connection, a framing error, the register timeout, two unanswered heartbeat pings (about 45 s of silence, which catches a link that vanished without FIN or RST), or a send queue that stays over 1 MiB (a client that stopped reading). The server then runs one cleanup: it removes the user from every room, sends `left` with `reason: "disconnect"` to the remaining members, deletes rooms left empty, and frees the username at once, so it can be registered again immediately.
