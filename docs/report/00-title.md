@@ -2,7 +2,7 @@
 
 **Computer Networks, Project 4: project report**
 
-<!-- TODO: add the submission date. -->
+Submitted on 16.12.2026
 
 | Member               | Student number | GitHub             | Main areas                                                                     |
 | -------------------- | -------------- | ------------------ | ------------------------------------------------------------------------------ |
