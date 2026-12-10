@@ -36,4 +36,4 @@ Section 1 lists the limits we accepted; the results show their cost.
 - **Limits on senders.** Cap each client's send rate, so an overloaded server slows senders instead of dropping readers.
 - **A real network.** Repeat the run between separate computers over Wi-Fi with packet loss, captured, to see loss recovery and head-of-line blocking.
 
-**Sources.** RFC 9293, _Transmission Control Protocol (TCP)_, W. Eddy (Ed.), August 2022, <https://www.rfc-editor.org/rfc/rfc9293.html>. Node.js v22.22.1 documentation, `net` and `stream` modules: <https://nodejs.org/docs/v22.22.1/api/net.html>, <https://nodejs.org/docs/v22.22.1/api/stream.html>.
+**Sources.** RFC 9293 and the Node.js `net` and `stream` documentation: references 1 and 2 in section 7.4.

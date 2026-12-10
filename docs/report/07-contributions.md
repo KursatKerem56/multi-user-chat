@@ -21,16 +21,16 @@ All members agree with this statement.
 
 The server and the client use only Node.js (22 or later) and its built-in modules, such as `node:net` and `node:readline`: there is no third-party library at run time. The tools used to build, test and document the project are in Table 7.2. The load graphs were drawn by our own script (`evidence/scale/analyze.js`), without a plotting library.
 
-| Library or tool                             | Version | Used for                                                                              |
-| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
-| ESLint, `@eslint/js`, `globals`             | 10.15.0 | Lint (npm, development only)                                                          |
-| Prettier                                    | 3.10.1  | Code and document formatting (npm, development only)                                  |
-| marked                                      | 18.4.0  | Report: Markdown to HTML (npm, development only)                                      |
-| Mermaid                                     | 12.4.1  | Report: the diagrams of section 2 (npm, development only)                             |
-| puppeteer-core                              | 26.0.0  | Report: printing to PDF through an installed Chrome or Edge (npm)                     |
-| Wireshark, `tcpdump`, `tshark`              | –       | Packet captures and their annotation                                                  |
-| VirtualBox, Ubuntu 24.04 and Kali VMs, WSL2 | –       | Run across machines; network namespaces for the dead-connection test and the captures |
-| GitHub: issues, pull requests, Actions      | –       | Planning, code review and CI                                                          |
+| Library or tool                             | Version                  | Used for                                                                              |
+| ------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| ESLint, `@eslint/js`, `globals`             | 10.15.0, 10.0.1, 17.14.0 | Lint (npm, development only)                                                          |
+| Prettier                                    | 3.10.1                   | Code and document formatting (npm, development only)                                  |
+| marked                                      | 18.4.0                   | Report: Markdown to HTML (npm, development only)                                      |
+| Mermaid                                     | 12.4.1                   | Report: the diagrams of section 2 (npm, development only)                             |
+| puppeteer-core                              | 26.0.0                   | Report: printing to PDF through an installed Chrome or Edge (npm, development only)   |
+| Wireshark, `tcpdump`, `tshark`              | –                        | Packet captures and their annotation                                                  |
+| VirtualBox, Ubuntu 24.04 and Kali VMs, WSL2 | –                        | Run across machines; network namespaces for the dead-connection test and the captures |
+| GitHub: issues, pull requests, Actions      | –                        | Planning, code review and CI                                                          |
 
 _Table 7.2: Libraries and tools, with the versions pinned in `package.json`._
 
