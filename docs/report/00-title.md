@@ -2,15 +2,15 @@
 
 **Computer Networks, Project 4: project report**
 
-<!-- TODO: add each member's full name and student number, and the submission date. -->
+Submitted on 16.12.2026
 
-| Member            | Main areas                                                                     |
-| ----------------- | ------------------------------------------------------------------------------ |
-| @KursatKerem56    | Protocol, concurrency model, framing codec, server core, disconnect handling   |
-| @ziyad-alboghdady | Usernames, rooms, broadcast, private messages; report §3                       |
-| @ismailkeremerkul | Client, README, functional and error tests, live demo                          |
-| @Ammarito9        | Load generator, concurrency, long-message and scale measurements; report §4–§5 |
-| @mustafacocgun    | Logging, heartbeat, malformed frames, client-kill tests, captures; report §6   |
-| @AlperYildrm      | Integration tests, evidence package, report §1, §2, §7, assembly               |
+| Member               | Student number | GitHub             | Main areas                                                                     |
+| -------------------- | -------------- | ------------------ | ------------------------------------------------------------------------------ |
+| Kürşat Kerem Çevlik  | B231202053     | `KursatKerem56`    | Protocol, concurrency model, framing codec, server core, disconnect handling   |
+| Ziyad Alboghdady     | B231202560     | `ziyad-alboghdady` | Usernames, rooms, broadcast, private messages; report §3                       |
+| İsmail Kerem Erkul   | B231202068     | `ismailkeremerkul` | Client, README, functional and error tests, live demo                          |
+| Ammar Al Baghajati   | B231202553     | `Ammarito9`        | Load generator, concurrency, long-message and scale measurements; report §4–§5 |
+| Mustafa Yiğit Çoçgun | B231202012     | `mustafacocgun`    | Logging, heartbeat, malformed frames, client-kill tests, captures; report §6   |
+| Alper Yıldırım       | B231202001     | `AlperYildrm`      | Integration tests, evidence package, report §1, §2, §7, assembly               |
 
-Repository: `github.com/KursatKerem56/multi-user-chat`
+Repository: <https://github.com/KursatKerem56/multi-user-chat>
