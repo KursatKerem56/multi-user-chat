@@ -76,8 +76,9 @@ const STYLE = `
         white-space: pre-wrap; break-inside: avoid; margin: 0 0 6pt; }
   pre.mermaid { background: none; text-align: center; padding: 0; overflow-wrap: normal; }
   /* Mermaid sets an inline max-width; cap the height too, keeping the aspect ratio. */
-  pre.mermaid svg { max-width: 100% !important; max-height: 85mm !important; width: auto !important; height: auto; }
-  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9pt; break-inside: avoid; }
+  pre.mermaid svg { max-width: 100% !important; max-height: 55mm !important; width: auto !important; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9pt; }
+  tr { break-inside: avoid; }
   th, td { border: 0.5pt solid #999; padding: 2pt 4pt; text-align: left; vertical-align: top; }
   th { background: #eee; }
   td code, th code { font-size: 8.5pt; }
@@ -85,7 +86,8 @@ const STYLE = `
   .title-page { break-after: page; }
   .title-page h1 { font-size: 22pt; margin-top: 60mm; }
   .appendices h1 { break-before: page; }
-  img { max-width: 100%; }
+  .appendices img { max-height: 150mm; }
+  img { display: block; max-width: 100%; max-height: 62mm; margin: 0 auto; }
 `;
 
 /** Markdown of one part to HTML, with captions and Mermaid blocks marked up. */

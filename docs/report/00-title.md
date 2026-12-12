@@ -2,8 +2,6 @@
 
 **Computer Networks, Project 4: project report**
 
-Submitted on 16.12.2026
-
 | Member               | Student number | GitHub             | Main areas                                                                     |
 | -------------------- | -------------- | ------------------ | ------------------------------------------------------------------------------ |
 | Kürşat Kerem Çevlik  | B231202053     | `KursatKerem56`    | Protocol, concurrency model, framing codec, server core, disconnect handling   |
